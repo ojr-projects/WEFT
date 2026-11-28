@@ -1,0 +1,168 @@
+{
+  "seed": 20261128,
+  "n_specimens": 1951,
+  "n_donors_discovery": 920,
+  "n_donors_validation": 911,
+  "families": [
+    {
+      "family": "SBS1_CpG",
+      "sigs": "SBS1",
+      "disc_donors_25": 53,
+      "val_donors_25": 55,
+      "disc_muts_25": 69092,
+      "val_muts_25": 85065,
+      "disc_donors_40": 1,
+      "val_donors_40": 1
+    },
+    {
+      "family": "SBS2_13_APOBEC",
+      "sigs": "SBS2,SBS13",
+      "disc_donors_25": 22,
+      "val_donors_25": 20,
+      "disc_muts_25": 157037,
+      "val_muts_25": 151168,
+      "disc_donors_40": 12,
+      "val_donors_40": 11
+    },
+    {
+      "family": "SBS3_HRD",
+      "sigs": "SBS3",
+      "disc_donors_25": 113,
+      "val_donors_25": 109,
+      "disc_muts_25": 457694,
+      "val_muts_25": 441066,
+      "disc_donors_40": 56,
+      "val_donors_40": 62
+    },
+    {
+      "family": "SBS4_Smoking",
+      "sigs": "SBS4",
+      "disc_donors_25": 4,
+      "val_donors_25": 2,
+      "disc_muts_25": 20410,
+      "val_muts_25": 14189,
+      "disc_donors_40": 0,
+      "val_donors_40": 0
+    },
+    {
+      "family": "SBS5_Clock",
+      "sigs": "SBS5",
+      "disc_donors_25": 542,
+      "val_donors_25": 541,
+      "disc_muts_25": 2142298,
+      "val_muts_25": 2101204,
+      "disc_donors_40": 323,
+      "val_donors_40": 319
+    },
+    {
+      "family": "SBS7_UV",
+      "sigs": "SBS7a,SBS7b,SBS7c,SBS7d",
+      "disc_donors_25": 26,
+      "val_donors_25": 26,
+      "disc_muts_25": 4625605,
+      "val_muts_25": 2740165,
+      "disc_donors_40": 25,
+      "val_donors_40": 25
+    },
+    {
+      "family": "SBS8_Unknown",
+      "sigs": "SBS8",
+      "disc_donors_25": 5,
+      "val_donors_25": 4,
+      "disc_muts_25": 9757,
+      "val_muts_25": 3546,
+      "disc_donors_40": 1,
+      "val_donors_40": 1
+    },
+    {
+      "family": "SBS9_POLH",
+      "sigs": "SBS9",
+      "disc_donors_25": 30,
+      "val_donors_25": 24,
+      "disc_muts_25": 90755,
+      "val_muts_25": 86505,
+      "disc_donors_40": 10,
+      "val_donors_40": 10
+    },
+    {
+      "family": "SBS12_Liver",
+      "sigs": "SBS12",
+      "disc_donors_25": 32,
+      "val_donors_25": 18,
+      "disc_muts_25": 140383,
+      "val_muts_25": 81099,
+      "disc_donors_40": 0,
+      "val_donors_40": 1
+    },
+    {
+      "family": "SBS17_EsophStom",
+      "sigs": "SBS17a,SBS17b",
+      "disc_donors_25": 38,
+      "val_donors_25": 40,
+      "disc_muts_25": 617929,
+      "val_muts_25": 595495,
+      "disc_donors_40": 20,
+      "val_donors_40": 18
+    },
+    {
+      "family": "SBS18_ROS",
+      "sigs": "SBS18",
+      "disc_donors_25": 14,
+      "val_donors_25": 13,
+      "disc_muts_25": 34303,
+      "val_muts_25": 31503,
+      "disc_donors_40": 1,
+      "val_donors_40": 1
+    },
+    {
+      "family": "SBS22_Aristolochic",
+      "sigs": "SBS22",
+      "disc_donors_25": 2,
+      "val_donors_25": 3,
+      "disc_muts_25": 47110,
+      "val_muts_25": 28518,
+      "disc_donors_40": 2,
+      "val_donors_40": 3
+    },
+    {
+      "family": "SBS35_Platinum",
+      "sigs": "SBS35",
+      "disc_donors_25": 3,
+      "val_donors_25": 1,
+      "disc_muts_25": 21345,
+      "val_muts_25": 7231,
+      "disc_donors_40": 0,
+      "val_donors_40": 0
+    },
+    {
+      "family": "SBS36_MUTYH",
+      "sigs": "SBS36",
+      "disc_donors_25": 3,
+      "val_donors_25": 2,
+      "disc_muts_25": 26986,
+      "val_muts_25": 15680,
+      "disc_donors_40": 2,
+      "val_donors_40": 2
+    },
+    {
+      "family": "SBS40_Clock",
+      "sigs": "SBS40",
+      "disc_donors_25": 337,
+      "val_donors_25": 351,
+      "disc_muts_25": 1325269,
+      "val_muts_25": 1354405,
+      "disc_donors_40": 234,
+      "val_donors_40": 238
+    },
+    {
+      "family": "MMR_MSI",
+      "sigs": "SBS6,SBS15,SBS21,SBS26,SBS44",
+      "disc_donors_25": 4,
+      "val_donors_25": 7,
+      "disc_muts_25": 76258,
+      "val_muts_25": 220369,
+      "disc_donors_40": 4,
+      "val_donors_40": 4
+    }
+  ]
+}
