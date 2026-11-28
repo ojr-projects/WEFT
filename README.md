@@ -17,6 +17,6 @@ WEFT unifies the surviving mathematical and computational cores of **Comsequent*
 
 ## Status
 
-**Day 0–1 (Falsification Pilot).** Following `docs/DEV_INSIGHTS.md`, we validate real-genome null calibration (`P1`/`P2`) and biological positive controls (`P3` APOBEC3A hairpins; `P7` 5' splice-site epistasis) in a compact Python pilot before writing the production Rust PEXT engine.
+**Day 1–2 Falsification Pilot PASSED (GO).** All real-genome null calibration (`P1`/`P2`) and biological pilot gates (`P3` TCGA-BLCA APOBEC3A hairpins, `P4` BLCA vs. SKCM 2×2 factorial `dd`, `P7` Wong 2018 5'SS residual audit) passed in Python (`pilot/PILOT_RESULTS.md`). Ready for Day 3+ Rust PEXT core and locked discovery scans — see `docs/HANDOFF.md`.
 
 See `docs/THEORY_AND_PLAN.md` for the full novelty audit, mathematical unification, benchmark comparators, prediction registry, and kill criteria.
