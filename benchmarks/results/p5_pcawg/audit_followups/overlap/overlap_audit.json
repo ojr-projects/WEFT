@@ -1,0 +1,74 @@
+[
+  {
+    "cohort": "SBS2",
+    "n_fg": 46113,
+    "uniq_30mer": 0.99998,
+    "overlap_18mer_frac": 0.0001,
+    "n_overlap": 6,
+    "no_ov_lam2": 1.178,
+    "no_ov_sig_o2": 18,
+    "no_ov_top": "(-4,+2) G2=834; (+2,+3) G2=200; (-5,+2) G2=166"
+  },
+  {
+    "cohort": "SBS13",
+    "n_fg": 42820,
+    "uniq_30mer": 0.99991,
+    "overlap_18mer_frac": 0.0002,
+    "n_overlap": 8
+  },
+  {
+    "cohort": "SBS7a",
+    "n_fg": 94075,
+    "uniq_30mer": 0.99996,
+    "overlap_18mer_frac": 0.0006,
+    "n_overlap": 59,
+    "no_ov_lam2": 1.661,
+    "no_ov_sig_o2": 47,
+    "no_ov_top": "(-3,-2) G2=2326; (-4,-3) G2=1187; (-5,-4) G2=916"
+  },
+  {
+    "cohort": "SBS17a",
+    "n_fg": 66815,
+    "uniq_30mer": 0.99987,
+    "overlap_18mer_frac": 0.0006,
+    "n_overlap": 40
+  },
+  {
+    "cohort": "SBS17b",
+    "n_fg": 99304,
+    "uniq_30mer": 0.99992,
+    "overlap_18mer_frac": 0.0006,
+    "n_overlap": 63,
+    "no_ov_lam2": 2.116,
+    "no_ov_sig_o2": 106,
+    "no_ov_top": "(-3,-2) G2=4214; (+2,+3) G2=3037; (-4,-3) G2=1826"
+  },
+  {
+    "cohort": "MMR_MSI_T",
+    "n_fg": 41167,
+    "uniq_30mer": 0.99998,
+    "overlap_18mer_frac": 0.0009,
+    "n_overlap": 35
+  },
+  {
+    "cohort": "SBS9",
+    "n_fg": 21752,
+    "uniq_30mer": 1.0,
+    "overlap_18mer_frac": 0.0002,
+    "n_overlap": 4
+  },
+  {
+    "cohort": "SBS18",
+    "n_fg": 26809,
+    "uniq_30mer": 0.99996,
+    "overlap_18mer_frac": 0.0001,
+    "n_overlap": 4
+  },
+  {
+    "cohort": "SBS5_C",
+    "n_fg": 95875,
+    "uniq_30mer": 0.99999,
+    "overlap_18mer_frac": 0.0001,
+    "n_overlap": 14
+  }
+]

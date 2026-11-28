@@ -524,6 +524,477 @@ pub fn ipf_factorial_dd_order2(
     (2.0 * acc).max(0.0)
 }
 
+/// Exact stratified Sx2x2x4 common-interaction IPF testing a shared order-1 dd effect (3 df)
+/// conditional on stratum s (eliminating Simpson/non-collapsibility pooling bias across strata).
+pub fn ipf_stratified_dd_order1(
+    strata_tables: &[([[f64; 4]; 2], [[f64; 4]; 2])], // per stratum: ([a1, b1], [a2, b2])
+    n_iter: usize,
+    tol: f64,
+) -> f64 {
+    // Filter to informative strata where all 4 (cond, grp) totals > 0
+    let mut active: Vec<[[[f64; 4]; 2]; 2]> = Vec::new();
+    for &(g0, g1) in strata_tables {
+        let c = [g0, g1];
+        let mut ok = true;
+        for ci in 0..2 {
+            for gi in 0..2 {
+                if c[ci][gi].iter().sum::<f64>() <= 0.0 {
+                    ok = false;
+                }
+            }
+        }
+        if ok {
+            active.push(c);
+        }
+    }
+    if active.is_empty() {
+        return 0.0;
+    }
+    if active.len() == 1 {
+        let c = &active[0];
+        return ipf_factorial_dd_order1(&c[0][0], &c[0][1], &c[1][0], &c[1][1], n_iter, tol);
+    }
+
+    let ns = active.len();
+    let mut m_cg = vec![[[0.0f64; 2]; 2]; ns];
+    let mut m_ca = vec![[[0.0f64; 4]; 2]; ns];
+    let mut m_ga = vec![[[0.0f64; 4]; 2]; ns];
+    let mut m_pool = [[[0.0f64; 4]; 2]; 2];
+    let mut mu0 = vec![[[[0.0f64; 4]; 2]; 2]; ns];
+
+    for (s, c) in active.iter().enumerate() {
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for a in 0..4 {
+                    let v = c[ci][gi][a];
+                    m_cg[s][ci][gi] += v;
+                    m_ca[s][ci][a] += v;
+                    m_ga[s][gi][a] += v;
+                    m_pool[ci][gi][a] += v;
+                }
+            }
+        }
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for a in 0..4 {
+                    if m_cg[s][ci][gi] > 0.0 && m_ca[s][ci][a] > 0.0 && m_ga[s][gi][a] > 0.0 {
+                        mu0[s][ci][gi][a] = 1.0;
+                    }
+                }
+            }
+        }
+        // Fit H0 per stratum
+        for it in 0..n_iter {
+            for ci in 0..2 {
+                for gi in 0..2 {
+                    let sm: f64 = mu0[s][ci][gi].iter().sum();
+                    if sm > 0.0 {
+                        let f = m_cg[s][ci][gi] / sm;
+                        for a in 0..4 {
+                            mu0[s][ci][gi][a] *= f;
+                        }
+                    }
+                }
+            }
+            for ci in 0..2 {
+                for a in 0..4 {
+                    let sm = mu0[s][ci][0][a] + mu0[s][ci][1][a];
+                    if sm > 0.0 {
+                        let f = m_ca[s][ci][a] / sm;
+                        mu0[s][ci][0][a] *= f;
+                        mu0[s][ci][1][a] *= f;
+                    }
+                }
+            }
+            for gi in 0..2 {
+                for a in 0..4 {
+                    let sm = mu0[s][0][gi][a] + mu0[s][1][gi][a];
+                    if sm > 0.0 {
+                        let f = m_ga[s][gi][a] / sm;
+                        mu0[s][0][gi][a] *= f;
+                        mu0[s][1][gi][a] *= f;
+                    }
+                }
+            }
+            if it >= 5 && it % 5 == 0 {
+                let mut err = 0.0f64;
+                for ci in 0..2 {
+                    for gi in 0..2 {
+                        let sm: f64 = mu0[s][ci][gi].iter().sum();
+                        err = err.max((sm - m_cg[s][ci][gi]).abs());
+                    }
+                }
+                if err < tol {
+                    break;
+                }
+            }
+        }
+    }
+
+    // Fit H1: H0 margins + pooled (c, g, a) margin
+    let mut mu1 = mu0.clone();
+    for it in 0..n_iter {
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for a in 0..4 {
+                    let mut sm = 0.0;
+                    for s in 0..ns {
+                        sm += mu1[s][ci][gi][a];
+                    }
+                    if sm > 0.0 {
+                        let f = m_pool[ci][gi][a] / sm;
+                        for s in 0..ns {
+                            mu1[s][ci][gi][a] *= f;
+                        }
+                    }
+                }
+            }
+        }
+        for s in 0..ns {
+            for ci in 0..2 {
+                for gi in 0..2 {
+                    let sm: f64 = mu1[s][ci][gi].iter().sum();
+                    if sm > 0.0 {
+                        let f = m_cg[s][ci][gi] / sm;
+                        for a in 0..4 {
+                            mu1[s][ci][gi][a] *= f;
+                        }
+                    }
+                }
+            }
+            for ci in 0..2 {
+                for a in 0..4 {
+                    let sm = mu1[s][ci][0][a] + mu1[s][ci][1][a];
+                    if sm > 0.0 {
+                        let f = m_ca[s][ci][a] / sm;
+                        mu1[s][ci][0][a] *= f;
+                        mu1[s][ci][1][a] *= f;
+                    }
+                }
+            }
+            for gi in 0..2 {
+                for a in 0..4 {
+                    let sm = mu1[s][0][gi][a] + mu1[s][1][gi][a];
+                    if sm > 0.0 {
+                        let f = m_ga[s][gi][a] / sm;
+                        mu1[s][0][gi][a] *= f;
+                        mu1[s][1][gi][a] *= f;
+                    }
+                }
+            }
+        }
+        if it >= 5 && it % 5 == 0 {
+            let mut err = 0.0f64;
+            for ci in 0..2 {
+                for gi in 0..2 {
+                    for a in 0..4 {
+                        let mut sm = 0.0;
+                        for s in 0..ns {
+                            sm += mu1[s][ci][gi][a];
+                        }
+                        err = err.max((sm - m_pool[ci][gi][a]).abs());
+                    }
+                }
+            }
+            if err < tol {
+                break;
+            }
+        }
+    }
+
+    // Exact nested LRT: 2 * KL(mu1 || mu0) >= 0 (Pythagorean identity)
+    let mut acc = 0.0;
+    for s in 0..ns {
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for a in 0..4 {
+                    let m1 = mu1[s][ci][gi][a];
+                    let m0 = mu0[s][ci][gi][a];
+                    if m1 > 0.0 && m0 > 0.0 {
+                        acc += m1 * (m1 / m0).ln();
+                    }
+                }
+            }
+        }
+    }
+    (2.0 * acc).max(0.0)
+}
+
+/// Exact stratified Sx2x2x4x4 common-interaction IPF testing a shared order-2 dd effect (9 df)
+/// conditional on stratum s. Eliminates Simpson/non-collapsibility bias when conditions have
+/// different stratum (e.g. trinucleotide) mixtures.
+pub fn ipf_stratified_dd_order2(
+    strata_tables: &[([[f64; 16]; 2], [[f64; 16]; 2])], // per stratum: ([a1, b1], [a2, b2])
+    n_iter: usize,
+    tol: f64,
+) -> f64 {
+    let mut active: Vec<[[[f64; 16]; 2]; 2]> = Vec::new();
+    for &(g0, g1) in strata_tables {
+        let c = [g0, g1];
+        let mut ok = true;
+        for ci in 0..2 {
+            for gi in 0..2 {
+                if c[ci][gi].iter().sum::<f64>() <= 0.0 {
+                    ok = false;
+                }
+            }
+        }
+        if ok {
+            active.push(c);
+        }
+    }
+    if active.is_empty() {
+        return 0.0;
+    }
+    if active.len() == 1 {
+        let c = &active[0];
+        return ipf_factorial_dd_order2(&c[0][0], &c[0][1], &c[1][0], &c[1][1], n_iter, tol);
+    }
+
+    let ns = active.len();
+    let mut m_cga = vec![[[[0.0f64; 4]; 2]; 2]; ns];
+    let mut m_cgb = vec![[[[0.0f64; 4]; 2]; 2]; ns];
+    let mut m_cab = vec![[[0.0f64; 16]; 2]; ns];
+    let mut m_gab = vec![[[0.0f64; 16]; 2]; ns];
+    let mut m_pool = [[[0.0f64; 16]; 2]; 2];
+    let mut mu0 = vec![[[[0.0f64; 16]; 2]; 2]; ns];
+
+    for (s, c) in active.iter().enumerate() {
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for a in 0..4 {
+                    for b in 0..4 {
+                        let idx = 4 * a + b;
+                        let v = c[ci][gi][idx];
+                        m_cga[s][ci][gi][a] += v;
+                        m_cgb[s][ci][gi][b] += v;
+                        m_cab[s][ci][idx] += v;
+                        m_gab[s][gi][idx] += v;
+                        m_pool[ci][gi][idx] += v;
+                    }
+                }
+            }
+        }
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for a in 0..4 {
+                    for b in 0..4 {
+                        let idx = 4 * a + b;
+                        if m_cga[s][ci][gi][a] > 0.0
+                            && m_cgb[s][ci][gi][b] > 0.0
+                            && m_cab[s][ci][idx] > 0.0
+                            && m_gab[s][gi][idx] > 0.0
+                        {
+                            mu0[s][ci][gi][idx] = 1.0;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Fit H0 per stratum
+        for it in 0..n_iter {
+            ipf_step_2216(&mut mu0[s], &m_cga[s], &m_cgb[s], &m_cab[s], &m_gab[s]);
+            if it >= 6 && it % 6 == 0 {
+                let err = max_err_2216(&mu0[s], &m_cga[s], &m_cgb[s], &m_cab[s]);
+                if err < tol {
+                    break;
+                }
+            }
+        }
+    }
+
+    // Fit H1: H0 margins + pooled (c, g, a, b) margin
+    let mut mu1 = mu0.clone();
+    for it in 0..n_iter {
+        // Pooled (c, g, a, b) scaling step
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for idx in 0..16 {
+                    let mut sm = 0.0;
+                    for s in 0..ns {
+                        sm += mu1[s][ci][gi][idx];
+                    }
+                    if sm > 0.0 {
+                        let f = m_pool[ci][gi][idx] / sm;
+                        for s in 0..ns {
+                            mu1[s][ci][gi][idx] *= f;
+                        }
+                    }
+                }
+            }
+        }
+        // Per-stratum 3-way margin scaling
+        for s in 0..ns {
+            ipf_step_2216(&mut mu1[s], &m_cga[s], &m_cgb[s], &m_cab[s], &m_gab[s]);
+        }
+        if it >= 6 && it % 6 == 0 {
+            let mut err = 0.0f64;
+            for ci in 0..2 {
+                for gi in 0..2 {
+                    for idx in 0..16 {
+                        let mut sm = 0.0;
+                        for s in 0..ns {
+                            sm += mu1[s][ci][gi][idx];
+                        }
+                        err = err.max((sm - m_pool[ci][gi][idx]).abs());
+                    }
+                }
+            }
+            if err < tol {
+                break;
+            }
+        }
+    }
+
+    // Exact nested LRT: 2 * KL(mu1 || mu0) >= 0 (Pythagorean identity, 9 df)
+    let mut acc = 0.0;
+    for s in 0..ns {
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for idx in 0..16 {
+                    let m1 = mu1[s][ci][gi][idx];
+                    let m0 = mu0[s][ci][gi][idx];
+                    if m1 > 0.0 && m0 > 0.0 {
+                        acc += m1 * (m1 / m0).ln();
+                    }
+                }
+            }
+        }
+    }
+    (2.0 * acc).max(0.0)
+}
+
+#[inline]
+fn ipf_step_2216(
+    mu: &mut [[[f64; 16]; 2]; 2],
+    m_cga: &[[[f64; 4]; 2]; 2],
+    m_cgb: &[[[f64; 4]; 2]; 2],
+    m_cab: &[[f64; 16]; 2],
+    m_gab: &[[f64; 16]; 2],
+) {
+    for ci in 0..2 {
+        for gi in 0..2 {
+            for a in 0..4 {
+                let base = 4 * a;
+                let s = mu[ci][gi][base]
+                    + mu[ci][gi][base + 1]
+                    + mu[ci][gi][base + 2]
+                    + mu[ci][gi][base + 3];
+                if s > 0.0 {
+                    let f = m_cga[ci][gi][a] / s;
+                    mu[ci][gi][base] *= f;
+                    mu[ci][gi][base + 1] *= f;
+                    mu[ci][gi][base + 2] *= f;
+                    mu[ci][gi][base + 3] *= f;
+                }
+            }
+        }
+    }
+    for ci in 0..2 {
+        for gi in 0..2 {
+            for b in 0..4 {
+                let s = mu[ci][gi][b]
+                    + mu[ci][gi][4 + b]
+                    + mu[ci][gi][8 + b]
+                    + mu[ci][gi][12 + b];
+                if s > 0.0 {
+                    let f = m_cgb[ci][gi][b] / s;
+                    mu[ci][gi][b] *= f;
+                    mu[ci][gi][4 + b] *= f;
+                    mu[ci][gi][8 + b] *= f;
+                    mu[ci][gi][12 + b] *= f;
+                }
+            }
+        }
+    }
+    for ci in 0..2 {
+        for idx in 0..16 {
+            let s = mu[ci][0][idx] + mu[ci][1][idx];
+            if s > 0.0 {
+                let f = m_cab[ci][idx] / s;
+                mu[ci][0][idx] *= f;
+                mu[ci][1][idx] *= f;
+            }
+        }
+    }
+    for gi in 0..2 {
+        for idx in 0..16 {
+            let s = mu[0][gi][idx] + mu[1][gi][idx];
+            if s > 0.0 {
+                let f = m_gab[gi][idx] / s;
+                mu[0][gi][idx] *= f;
+                mu[1][gi][idx] *= f;
+            }
+        }
+    }
+}
+
+#[inline]
+fn max_err_2216(
+    mu: &[[[f64; 16]; 2]; 2],
+    m_cga: &[[[f64; 4]; 2]; 2],
+    m_cgb: &[[[f64; 4]; 2]; 2],
+    m_cab: &[[f64; 16]; 2],
+) -> f64 {
+    let mut err = 0.0f64;
+    for ci in 0..2 {
+        for gi in 0..2 {
+            for a in 0..4 {
+                let base = 4 * a;
+                let s = mu[ci][gi][base]
+                    + mu[ci][gi][base + 1]
+                    + mu[ci][gi][base + 2]
+                    + mu[ci][gi][base + 3];
+                err = err.max((s - m_cga[ci][gi][a]).abs());
+            }
+            for b in 0..4 {
+                let s = mu[ci][gi][b]
+                    + mu[ci][gi][4 + b]
+                    + mu[ci][gi][8 + b]
+                    + mu[ci][gi][12 + b];
+                err = err.max((s - m_cgb[ci][gi][b]).abs());
+            }
+        }
+        for idx in 0..16 {
+            let s = mu[ci][0][idx] + mu[ci][1][idx];
+            err = err.max((s - m_cab[ci][idx]).abs());
+        }
+    }
+    err
+}
+
+/// Stratum-weighted double-centred 4x4 log-OR difference (zero Simpson pooling bias).
+pub fn stratified_lor_diff_order2(
+    strata_tables: &[([[f64; 16]; 2], [[f64; 16]; 2])],
+    pseudo: f64,
+) -> [f64; 16] {
+    let mut num = [0.0f64; 16];
+    let mut w_tot = 0.0f64;
+    for &(g0, g1) in strata_tables {
+        let n_a1: f64 = g0[0].iter().sum();
+        let n_b1: f64 = g0[1].iter().sum();
+        let n_a2: f64 = g1[0].iter().sum();
+        let n_b2: f64 = g1[1].iter().sum();
+        if n_a1 <= 0.0 || n_b1 <= 0.0 || n_a2 <= 0.0 || n_b2 <= 0.0 {
+            continue;
+        }
+        let w = 1.0 / (1.0 / n_a1 + 1.0 / n_b1 + 1.0 / n_a2 + 1.0 / n_b2);
+        let l1 = interaction_lor_order2(&g0[0], &g0[1], pseudo);
+        let l2 = interaction_lor_order2(&g1[0], &g1[1], pseudo);
+        for idx in 0..16 {
+            num[idx] += w * (l2[idx] - l1[idx]);
+        }
+        w_tot += w;
+    }
+    if w_tot > 0.0 {
+        for v in &mut num {
+            *v /= w_tot;
+        }
+    }
+    num
+}
+
 // ================================ Order 3 ================================
 
 /// Exact two-sample 2x4x4x4 no-4-way-interaction IPF (27 df).
@@ -1040,5 +1511,58 @@ mod tests {
         }
         let (g2, _, _) = ipf_twosample_order3(&ca, &cb, 40, 1e-11);
         assert!(g2 < 1e-10, "expected 0 pure order-3 G^2, got {g2}");
+    }
+
+    #[test]
+    fn test_stratified_dd_eliminates_simpson_pooling_bias() {
+        // Two strata with DIFFERENT baseline (a,b) correlations AND wildly different stratum proportions
+        // between cond 0 (50/50) and cond 1 (90/10), but IDENTICAL zero dd interaction within each stratum!
+        let make_stratum = |n0: f64, n1: f64, base_corr: f64, fg_effect: f64| -> ([[f64; 16]; 2], [[f64; 16]; 2]) {
+            let mut a1 = [0.0; 16];
+            let mut b1 = [0.0; 16];
+            let mut a2 = [0.0; 16];
+            let mut b2 = [0.0; 16];
+            let mut sum_b = 0.0;
+            let mut sum_a = 0.0;
+            for a in 0..4 {
+                for b in 0..4 {
+                    let idx = 4 * a + b;
+                    let pb = (base_corr * ((a == b) as u8 as f64) + 0.3 * ((a == 0) as u8 as f64)).exp();
+                    let pa = pb * (fg_effect * ((a + b == 3) as u8 as f64)).exp();
+                    b1[idx] = pb;
+                    a1[idx] = pa;
+                    sum_b += pb;
+                    sum_a += pa;
+                }
+            }
+            for idx in 0..16 {
+                b1[idx] = b1[idx] / sum_b * n0;
+                a1[idx] = a1[idx] / sum_a * n0;
+                b2[idx] = b1[idx] * (n1 / n0);
+                a2[idx] = a1[idx] * (n1 / n0);
+            }
+            ([a1, b1], [a2, b2])
+        };
+
+        // Stratum 0 has strong positive diag + strong fg WC; Stratum 1 has negative diag + zero fg WC!
+        // Cond 0 is 50/50 across strata; Cond 1 is 90% Stratum 0 / 10% Stratum 1.
+        let s0 = make_stratum(5000.0, 9000.0, 1.2, 0.8);
+        let s1 = make_stratum(5000.0, 1000.0, -1.0, 0.0);
+
+        // Pooled dd suffers massive Simpson non-collapsibility bias!
+        let mut pa1 = [0.0; 16];
+        let mut pb1 = [0.0; 16];
+        let mut pa2 = [0.0; 16];
+        let mut pb2 = [0.0; 16];
+        for i in 0..16 {
+            pa1[i] = s0.0[0][i] + s1.0[0][i];
+            pb1[i] = s0.0[1][i] + s1.0[1][i];
+            pa2[i] = s0.1[0][i] + s1.1[0][i];
+            pb2[i] = s0.1[1][i] + s1.1[1][i];
+        }
+        let g2_pooled = ipf_factorial_dd_order2(&pa1, &pb1, &pa2, &pb2, 60, 1e-10);
+        let g2_strat = ipf_stratified_dd_order2(&[s0, s1], 60, 1e-10);
+        assert!(g2_pooled > 50.0, "expected huge pooled Simpson artifact, got {g2_pooled}");
+        assert!(g2_strat < 1e-9, "expected ZERO stratified dd under H0, got {g2_strat}");
     }
 }

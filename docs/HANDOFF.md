@@ -1,23 +1,25 @@
 # WEFT: Session Handoff (Read This First)
 
-*Updated 2026-11-28 after Day-4 `P5` Locked 50/50 PCAWG WGS Pan-Cancer Discovery & Held-Out Confirmation (CLEAR PASS).*
+*Updated 2026-11-28 after interim audit (`docs/interim_audit.md`), stratified factorial IPF fix, and full audit-response verification (`docs/INTERIM_AUDIT_RESPONSE.md`).*
 
 ## 1. Current State
 
 - **Repo:** `~/code/WEFT` (`git@github.com:ojr-projects/WEFT.git`, branch `main`, noreply git email already configured locally; commit and push freely).
-- **Theory & Novelty Audit:** `docs/THEORY_AND_PLAN.md` (novelty check against ~20 methods incl. `mutation_motif`, `pmsignature`, `Baymer`, `kmerPaPa`, `Roulette`, `MuRaL`, `MaxEntScan`, `vcregression`, `SQUID`, `SHAP-IQ`; unified Amari dual $(\eta, \theta)$ theory; benchmark matrix; predictions `P1–P7`; kill criteria).
-- **Playbook:** `docs/DEV_INSIGHTS.md` (carried over from Comsequent & HASTUR).
+- **Theory & Novelty Audit:** `docs/THEORY_AND_PLAN.md` (novelty check against ~20 methods; unified Amari dual $(\eta, \theta)$ theory; benchmark matrix; predictions `P1–P7`; kill criteria).
+- **Playbook & Interim Audit:** `docs/DEV_INSIGHTS.md`, `docs/interim_audit.md`, and `docs/INTERIM_AUDIT_RESPONSE.md`.
 - **Day-1 Falsification Pilot:** `pilot/weft_pilot.py` + `pilot/PILOT_RESULTS.md` (all gates `P1–P4`, `P7` PASSED).
-- **Day-3 Production Rust PEXT CLI (`rust/` + `python/weft_cli.py`):**
-  - Standalone CLI `rust/target/release/weft` (`discrete`, `factorial`, `continuous`, plain/`.gz`/stdin TSV, runtime `BMI2` `_pext_u64`, orders $k=1..3$, up to $L=64$, `< 5e-9` parity with Python pilot, E6 300-null-screen BH `q=0.05` FDR = `0` false calls, `500k` windows `k≤2` `R=1000` in `1.20s` / `72 MB` RSS).
-- **Day-4 `P5` Locked 50/50 Pan-Cancer WGS Discovery & Confirmation (`benchmarks/results/p5_pcawg/P5_PCAWG_RESULTS.md`):**
-  - **Dataset:** Open-access ICGC PCAWG WGS (`23.16M` consensus MAF records $\to$ `10.82M` high-purity $P \ge 0.70$ SigProfiler SBS assignments across `1,831` unique donors, `hg19` repeat-masked uppercase `±15 bp` windows + `1:3` locally matched `±500 bp` trinucleotide controls).
-  - **Locked Split (`benchmarks/splits/pcawg_donor_split_v1.tsv`, SHA256 `854ecdf2...`, committed prior to MAF download completion):** `920` discovery / `911` held-out validation donors (`0` overlap).
-  - **Phase 0 WGS Null Gate (19 cohorts, control-vs-control):** o1 FWER `2/19`, o2 FWER `1/19` (`5.3%`), mean $\lambda_2 = 0.993$ (**PASS**).
-  - **Locked Replication (Discovery $\to$ Held-Out Validation, `R=2,000`, `--exclude-offsets -1,1`):**
-    - **Order-2:** **`244/275` (`88.7%`)** confirmed (`p_adj_val <= 0.05` & 4×4 `LOR` Pearson `r > 0.50`, typical `r = 0.85–0.996`). Comparator blind spots: `100%` invisible to `pmsignature` (order-1), `97.1%` (`237/244`) invisible to `mutation_motif` (`±2 bp`), `65.2%` (`159/244`) invisible to `Baymer` (`±4 bp` 9-mer).
-    - **Order-3:** **`12/12` (`100%`)** pure 3-way triples confirmed across **4 signatures**: **`SBS2` `(-4,-3,+2)`** (`G2_val=145.0`, `p=5.68e-12`, pure 3-way co-stacking of `G-T...C` / `C-T...G` in APOBEC3A 3-nt hairpin stems!), **`SBS7a`** (`(-4,-3,-2)`, `(-5,-4,-3)`), **`SBS17a`** (`(-4,-3,-2)`, `(-6,-5,-4)`), and **`SBS17b`** (`7` triples out to `(+7,+8,+9)`).
-    - **Signature-Specificity `2×2` Factorial `dd` (Disc $\to$ Val vs. matched-pyrimidine `SBS5_C`/`SBS3_T`):** `SBS1` vs `SBS5_C` = `0/0` (clean negative control); **`SBS2` vs `SBS5_C`** = `1/1` (`(-4,+2)` ONLY, `G2_dd_val=437`, `r=0.99`, WC `+0.22`); **`SBS2` vs `SBS13`** = `6/6` (cancels shared `(-4,+2)` hairpin and exposes `SBS13`-specific 3'-downstream `(+2,+3)` `G2_dd_val=456` / `(+6,+7)` UNG/REV1 repair epistasis!); and **7 distinct non-APOBEC signatures** (`SBS7a`, `SBS17a`, `SBS17b`, `SBS18`, `MMR_MSI_T`, `SBS9`, `SBS22`) show confirmed signature-specific beyond-`±2 bp` `dd` epistasis (**P5 CLEAR PASS**, gate required $\ge 3$).
+- **Production Rust PEXT CLI (`rust/` + `python/weft_cli.py`):**
+  - Standalone CLI `rust/target/release/weft` (`discrete`, `factorial`, `continuous`, plain/`.gz`/stdin TSV, runtime `BMI2` `_pext_u64`, orders $k=1..3$, up to $L=64$).
+  - **Audit upgrade (Steer 1):** `weft factorial` now defaults to **exact stratified $S \times 2 \times 2 \times 4^k$ common-interaction IPF** (`9` df, zero Simpson pooling bias) + stratum-weighted `lor_diff_16` + per-shape `perm_mean`/`perm_sd`/`p_adj_minp` + `perm_max_o2_q80`/`q95` in `summary.json` (7/7 unit tests incl. `test_stratified_dd_eliminates_simpson_pooling_bias` + `< 5e-9` Python parity + E6 300-null-screen BH `q=0.05` = `0` false calls).
+- **Locked 50/50 PCAWG WGS Scan (`P5`, `benchmarks/results/p5_pcawg/P5_PCAWG_RESULTS.md` + `docs/INTERIM_AUDIT_RESPONSE.md`):**
+  - `1,831` open-access ICGC PCAWG WGS donors (`920` discovery / `911` validation, SHA256 `854ecdf2...`).
+  - **Null gates:** Phase-0 WGS control-vs-control o2 FWER `1/19` ($\lambda_2=0.993$); o3 FWER `0/6` ($\lambda_3=0.993\text{–}1.005$); fg window 18-mer overlap `0.01%–0.09%`.
+  - **Repaired Stratified Factorial `dd` (cross-contrast BH, all 12 contrasts at nominal `q80 = 28.8–29.4`, `perm_mean = 9.0`):**
+    - `SBS1 vs SBS5_C`: `0/0` ($\lambda_2=1.000$, clean full-power negative control).
+    - `SBS2` / `SBS13` vs `SBS5_C`: recovers both **3-nt `(-4,+2)`** (WC `+0.21/+0.23`) and **4-nt `(-5,+2)`** (WC `+0.10`) APOBEC3A hairpin stems; `SBS2 vs SBS13` (`6/6`) cancels `(-4,+2)` and isolates 3'-downstream `+2..+7` divergence (hypothesis for downstream repair differences, not yet mechanistically proved).
+    - **7 non-APOBEC signatures** replicate signature-specific beyond-`±2 bp` `dd` features: **`SBS17a/b`** (`16/20` & `27/33`, deconvolved as **`~10.3 bp` nucleosome rotational phasing** — AT peaks at `-12, -2, +9`, GC troughs at `-8/-7, +4/+5, +15`, reproducing Pich et al. 2018 *Cell* de novo!), **`SBS7a`** (`10/10`, upstream `-5..-2` poly-pyrimidine/CPD feature), **`MMR_MSI_T`** (`3/4`, alternating dinucleotide tracts), **`SBS18`** (`2/2`), **`SBS9`** (`2/2`), **`SBS22`** (`3/3`).
+  - **Order-3 replication:** `9/12` pass strict 64-cell direction concordance `r_dv > 0.50`, led by **`SBS2 (-4,-3,+2)`** (`G2_val=145.0`, `r_dv = +0.862`, 3-way stem co-stacking `G-T...C` / `C-T...G`).
+  - **Standing Steer-5 rules for `P6`:** audit continuous residuals on the model's latent/link scale (removing global saturation nonlinearities), and pass a real-data heteroscedastic residual null gate before claiming missed interactions.
 
 ## 2. Environment & Cached Local Data
 

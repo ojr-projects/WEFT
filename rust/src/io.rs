@@ -434,16 +434,19 @@ pub fn write_factorial_outputs(
 
     {
         let mut w = BufWriter::new(File::create(format!("{prefix}.order1.tsv"))?);
-        writeln!(w, "pos_idx\toffset\tg2_dd\tp_emp\tp_adj\teb_eff\texcluded")?;
+        writeln!(w, "pos_idx\toffset\tg2_dd\tp_emp\tp_adj\tp_adj_minp\tperm_mean\tperm_sd\teb_eff\texcluded")?;
         for r in &out.order1 {
             writeln!(
                 w,
-                "{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{}",
+                "{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.6}\t{:.6}\t{:.8e}\t{}",
                 r.pos,
                 offsets[r.pos],
                 r.g2_dd,
                 r.p_emp,
                 r.p_adj,
+                r.p_adj_minp,
+                r.perm_mean,
+                r.perm_sd,
                 r.eb_eff,
                 u8::from(r.excluded)
             )?;
@@ -455,12 +458,12 @@ pub fn write_factorial_outputs(
         let mut w = BufWriter::new(File::create(format!("{prefix}.order2.tsv"))?);
         writeln!(
             w,
-            "i\tj\toff1\toff2\tg2_dd\tp_emp\tp_adj\teb_eff\twc_lor_diff\texcluded\tlor_diff_16"
+            "i\tj\toff1\toff2\tg2_dd\tp_emp\tp_adj\tp_adj_minp\tperm_mean\tperm_sd\teb_eff\twc_lor_diff\texcluded\tlor_diff_16"
         )?;
         for r in &out.order2 {
             writeln!(
                 w,
-                "{}\t{}\t{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.6}\t{}\t{}",
+                "{}\t{}\t{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.6}\t{:.6}\t{:.8e}\t{:.6}\t{}\t{}",
                 r.i,
                 r.j,
                 offsets[r.i],
@@ -468,6 +471,9 @@ pub fn write_factorial_outputs(
                 r.g2_dd,
                 r.p_emp,
                 r.p_adj,
+                r.p_adj_minp,
+                r.perm_mean,
+                r.perm_sd,
                 r.eb_eff,
                 r.wc_lor_diff,
                 u8::from(r.excluded),
@@ -519,6 +525,10 @@ pub fn write_factorial_outputs(
     writeln!(w, "  \"n_b1\": {},", out.n_b1)?;
     writeln!(w, "  \"n_a2\": {},", out.n_a2)?;
     writeln!(w, "  \"n_b2\": {},", out.n_b2)?;
+    writeln!(w, "  \"n_strata\": {},", out.n_strata)?;
+    writeln!(w, "  \"stratified_stat\": {},", out.stratified_stat)?;
+    writeln!(w, "  \"perm_max_o2_q80\": {:.6},", out.perm_max_o2_q80)?;
+    writeln!(w, "  \"perm_max_o2_q95\": {:.6},", out.perm_max_o2_q95)?;
     writeln!(w, "  \"len\": {},", offsets.len())?;
     writeln!(w, "  \"max_order\": {},", max_order)?;
     writeln!(w, "  \"n_perm\": {},", n_perm)?;

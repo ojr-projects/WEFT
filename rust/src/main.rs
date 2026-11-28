@@ -87,6 +87,10 @@ struct CommonArgs {
     #[arg(long, default_value_t = 0.0)]
     min_exp: f64,
 
+    /// In factorial mode, pool strata into a single 2x2x4^k table instead of exact stratified Sx2x2x4^k IPF
+    #[arg(long, default_value_t = false)]
+    factorial_pooled: bool,
+
     /// Write permutation maxima to <prefix>.perm_max.tsv
     #[arg(long, default_value_t = false)]
     dump_perm_max: bool,
@@ -179,6 +183,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 pseudo: a.pseudo,
                 gpd_min_xi: a.gpd_min_xi,
                 min_exp: a.min_exp,
+                factorial_pooled: a.factorial_pooled,
                 exclude_pos,
             };
             let out = run_discrete(&bank, &is_fg, &strata, &cfg);
@@ -217,6 +222,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 pseudo: a.pseudo,
                 gpd_min_xi: a.gpd_min_xi,
                 min_exp: a.min_exp,
+                factorial_pooled: a.factorial_pooled,
                 exclude_pos,
             };
             let out = run_factorial(&bank, &cond, &is_fg, &strata, &cfg);
@@ -254,6 +260,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 pseudo: a.pseudo,
                 gpd_min_xi: a.gpd_min_xi,
                 min_exp: a.min_exp,
+                factorial_pooled: a.factorial_pooled,
                 exclude_pos,
             };
             let out = run_continuous(&bank, &y, &strata, &cfg);
