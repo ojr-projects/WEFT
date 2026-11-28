@@ -190,10 +190,11 @@ def fit_nucleosome_wave(o1_tsv: Path) -> dict:
             if r["excluded"] == "1":
                 continue
             off = int(r["offset"])
-            bg_at = float(r["cA_A"]) + float(r["cA_T"]) + 0.5
-            bg_gc = float(r["cA_C"]) + float(r["cA_G"]) + 0.5
-            fg_at = float(r["cB_A"]) + float(r["cB_T"]) + 0.5
-            fg_gc = float(r["cB_C"]) + float(r["cB_G"]) + 0.5
+            # Note: in weft discrete order1.tsv, cA_* = foreground (group=1), cB_* = background (group=0)!
+            fg_at = float(r["cA_A"]) + float(r["cA_T"]) + 0.5
+            fg_gc = float(r["cA_C"]) + float(r["cA_G"]) + 0.5
+            bg_at = float(r["cB_A"]) + float(r["cB_T"]) + 0.5
+            bg_gc = float(r["cB_C"]) + float(r["cB_G"]) + 0.5
             offs.append(off)
             at_lor.append(math.log((fg_at / fg_gc) / (bg_at / bg_gc)))
     x = np.array(offs, dtype=np.float64)

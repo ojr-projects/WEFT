@@ -49,9 +49,12 @@ def _write_and_run(
     drop_center: bool = False,
     offsets: list[int] | None = None,
     exclude_offsets: Iterable[int] | None = None,
+    matched_offsets: Iterable[int] | None = None,
     pseudo: float = 0.5,
     gpd_min_xi: float = 0.0,
     min_exp: float = 0.0,
+    score_input: bool = False,
+    no_center_strata: bool = False,
     dump_perm_max: bool = False,
     quiet: bool = True,
     binary: str | os.PathLike | None = None,
@@ -93,6 +96,14 @@ def _write_and_run(
             ex = [str(int(o)) for o in exclude_offsets]
             if ex:
                 cmd.extend(["--exclude-offsets", ",".join(ex)])
+        if matched_offsets is not None:
+            mo = [str(int(o)) for o in matched_offsets]
+            if mo:
+                cmd.extend(["--matched-offsets", ",".join(mo)])
+        if score_input:
+            cmd.append("--score-input")
+        if no_center_strata:
+            cmd.append("--no-center-strata")
         if dump_perm_max:
             cmd.append("--dump-perm-max")
         if quiet:
@@ -155,10 +166,17 @@ def run_continuous_cli(
     seqs: Iterable[str] | np.ndarray,
     y: np.ndarray | Iterable[float],
     strata: np.ndarray | Iterable | None = None,
+    weights: np.ndarray | Iterable[float] | None = None,
     **kwargs,
 ) -> dict:
     seq_list = _seqs_from_input(seqs)
-    if strata is None:
+    if weights is not None:
+        st_iter = strata if strata is not None else ["0"] * len(seq_list)
+        lines = [
+            f"{s}\t{float(v):.12g}\t{st}\t{float(w):.12g}\n"
+            for s, v, st, w in zip(seq_list, y, st_iter, weights)
+        ]
+    elif strata is None:
         lines = [f"{s}\t{float(v):.12g}\n" for s, v in zip(seq_list, y)]
     else:
         lines = [f"{s}\t{float(v):.12g}\t{st}\n" for s, v, st in zip(seq_list, y, strata)]

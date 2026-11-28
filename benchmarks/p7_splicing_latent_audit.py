@@ -133,25 +133,29 @@ def fit_global_epistasis(M_tr: np.ndarray, y_tr: np.ndarray, M_te: np.ndarray, l
 
     def eval_link(M: np.ndarray):
         z = M @ w
-        return a + b1 * np.tanh(z + d1) + b2 * np.tanh(2.0 * z + d2) + b3 * z, z
+        t1 = np.tanh(z + d1)
+        t2 = np.tanh(2.0 * z + d2)
+        pred = a + b1 * t1 + b2 * t2 + b3 * z
+        slope = b1 * (1.0 - t1 * t1) + 2.0 * b2 * (1.0 - t2 * t2) + b3
+        return pred, z, np.maximum(slope, 1e-4)
 
-    yhat_tr, _ = eval_link(M_tr)
-    yhat_te, phi_te = eval_link(M_te)
-    return yhat_tr, yhat_te, phi_te
+    yhat_tr, _, slope_tr = eval_link(M_tr)
+    yhat_te, phi_te, slope_te = eval_link(M_te)
+    return yhat_tr, yhat_te, phi_te, slope_tr, slope_te
 
 
-def fit_1d_monotonic_link(x_tr: np.ndarray, y_tr: np.ndarray, x_te: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def fit_1d_monotonic_link(x_tr: np.ndarray, y_tr: np.ndarray, x_te: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Calibrate a 1D strictly monotonic link on a fixed scalar predictor (e.g. MaxEntScan score5)."""
     mu, sd = float(x_tr.mean()), max(float(x_tr.std()), 1e-6)
     z_tr = (x_tr - mu) / sd
     z_te = (x_te - mu) / sd
     M_tr = np.column_stack([np.ones_like(z_tr), z_tr])
     M_te = np.column_stack([np.ones_like(z_te), z_te])
-    ytr, yte, _ = fit_global_epistasis(M_tr, y_tr, M_te, lam=0.0)
-    return ytr, yte
+    ytr, yte, _, _, slope_te = fit_global_epistasis(M_tr, y_tr, M_te, lam=0.0)
+    return ytr, yte, slope_te
 
 
-def make_quant_strata(vals: np.ndarray, n_bins: int = 24) -> np.ndarray:
+def make_quant_strata(vals: np.ndarray, n_bins: int = 64) -> np.ndarray:
     edges = np.quantile(vals, np.linspace(0.0, 1.0, n_bins + 1))
     edges[0] -= 1e-9
     edges[-1] += 1e-9
@@ -162,13 +166,13 @@ def r2_score(y: np.ndarray, yhat: np.ndarray) -> float:
     return float(1.0 - np.sum((y - yhat) ** 2) / np.sum((y - y.mean()) ** 2))
 
 
-def run_heteroscedastic_null_gate(seqs_te: list[str], yhat_tr: np.ndarray, y_tr: np.ndarray, yhat_te: np.ndarray, n_reps: int = 20) -> dict:
-    """Steer-5 real-data heteroscedastic residual null gate for MPSA splicing residuals."""
+def run_heteroscedastic_null_gate(
+    seqs_te: list[str], yhat_tr: np.ndarray, y_tr: np.ndarray, yhat_te: np.ndarray, slope_te: np.ndarray, n_reps: int = 20
+) -> dict:
+    """Steer-5/6/7 real-data heteroscedastic AND miscalibrated-link Gauss-Newton score null gate."""
     print("\n" + "=" * 82)
-    print("STEER-5 HETEROSCEDASTIC RESIDUAL NULL GATE ON WONG 2018 5'SS MPSA (20 REPS)")
+    print("STEER-6/7 MISCALIBRATED-LINK GAUSS-NEWTON SCORE NULL GATE ON WONG 2018 5'SS (20 REPS)")
     print("=" * 82, flush=True)
-    # Estimate empirical residual distribution in 24 bins of yhat_tr, then draw realistic
-    # heteroscedastic null residuals on the EXACT real test sequences X_te!
     edges = np.quantile(yhat_tr, np.linspace(0.0, 1.0, 25))
     edges[0] -= 1e-9
     edges[-1] += 1e-9
@@ -177,25 +181,40 @@ def run_heteroscedastic_null_gate(seqs_te: list[str], yhat_tr: np.ndarray, y_tr:
     tr_res = y_tr - yhat_tr
     bin_pools = [tr_res[tr_bins == b] for b in range(24)]
 
+    # Deliberately break calibration via distorted link: yhat_bad = 0.65 * yhat_te + 0.25!
+    yhat_bad = 0.65 * yhat_te + 0.25
+    slope_bad = np.maximum(0.65 * slope_te, 1e-4)
+    w_bad = slope_bad * slope_bad
+    st_bad = make_quant_strata(yhat_bad, n_bins=64)
+
     rng = np.random.default_rng(20261128)
     fp = [0, 0, 0]
+    q80_1, q80_2 = [], []
     for rep in range(n_reps):
         r_null = np.empty(len(yhat_te), dtype=np.float64)
         for b in range(24):
             mask = te_bins == b
             if np.any(mask):
                 r_null[mask] = rng.choice(bin_pools[b], size=int(mask.sum()), replace=True)
+        y_sim = yhat_te + r_null
+        u_score = slope_bad * (y_sim - yhat_bad)
         rs = run_continuous_cli(
-            seqs_te, r_null, strata=te_bins, max_order=3, n_perm=500, seed=41000 + rep, offsets=OFFSETS
+            seqs_te, u_score, strata=st_bad, weights=w_bad, score_input=True,
+            max_order=3, n_perm=500, seed=41000 + rep, offsets=OFFSETS,
         )
-        fp[0] += int(rs["summary"]["sig_005_o1"] > 0)
-        fp[1] += int(rs["summary"]["sig_005_o2"] > 0)
-        fp[2] += int(rs["summary"]["sig_005_o3"] > 0)
+        s = rs["summary"]
+        fp[0] += int(s["sig_005_o1"] > 0)
+        fp[1] += int(s["sig_005_o2"] > 0)
+        fp[2] += int(s["sig_005_o3"] > 0)
+        q80_1.append(s["perm_max_o1_q80"])
+        q80_2.append(s["perm_max_o2_q80"])
 
-    print(f"  yhat-stratified heteroscedastic null ({n_reps} reps): FWER o1={fp[0]}/{n_reps}, o2={fp[1]}/{n_reps}, o3={fp[2]}/{n_reps}")
+    med_q1, med_q2 = float(np.median(q80_1)), float(np.median(q80_2))
+    print(f"  Miscalibrated-link score null ({n_reps} reps): FWER o1={fp[0]}/{n_reps}, o2={fp[1]}/{n_reps}, o3={fp[2]}/{n_reps} | med q80=({med_q1:.2f}, {med_q2:.2f})")
     assert fp[0] <= 3 and fp[1] <= 3 and fp[2] <= 3, f"Splicing residual null gate FAILED: {fp}"
-    print("  [PASS] Splicing heteroscedastic residual null gate CLEARED!\n", flush=True)
-    return {"n_reps": n_reps, "fwer_o1": fp[0], "fwer_o2": fp[1], "fwer_o3": fp[2]}
+    assert med_q1 < 7.5 and med_q2 < 6.0, f"Splicing threshold inflated: ({med_q1:.2f}, {med_q2:.2f})"
+    print("  [PASS] Miscalibrated-link Gauss-Newton score null gate CLEARED with nominal thresholds!\n", flush=True)
+    return {"n_reps": n_reps, "fwer_o1": fp[0], "fwer_o2": fp[1], "fwer_o3": fp[2], "med_q80_o1": round(med_q1, 3), "med_q80_o2": round(med_q2, 3)}
 
 
 def main() -> None:
@@ -217,7 +236,7 @@ def main() -> None:
     mat5 = load_matrix5()
     me_tr = np.array([score5(s.replace("U", "T"), matrix=mat5) for s in seqs_tr], dtype=np.float64)
     me_te = np.array([score5(s.replace("U", "T"), matrix=mat5) for s in seqs_te], dtype=np.float64)
-    me_yhat_tr, me_yhat_te = fit_1d_monotonic_link(me_tr, y_tr, me_te)
+    me_yhat_tr, me_yhat_te, me_slope_te = fit_1d_monotonic_link(me_tr, y_tr, me_te)
 
     # 2. Design matrices & models (train strictly on train!)
     M1_tr, M1_te = build_design(X_tr, 1), build_design(X_te, 1)
@@ -227,37 +246,47 @@ def main() -> None:
     w1 = fit_ridge(M1_tr, y_tr, lam=1.0)
     lin1_te = M1_te @ w1
 
-    ge1_tr, ge1_te, _ = fit_global_epistasis(M1_tr, y_tr, M1_te, lam=1.0)
-    ge2_tr, ge2_te, _ = fit_global_epistasis(M2_tr, y_tr, M2_te, lam=2.0)
+    ge1_tr, ge1_te, _, _, ge1_slope = fit_global_epistasis(M1_tr, y_tr, M1_te, lam=1.0)
+    ge2_tr, ge2_te, _, _, ge2_slope = fit_global_epistasis(M2_tr, y_tr, M2_te, lam=2.0)
 
     # Linear order-2 and order-3 ridge for variance-component R^2 spectrum comparison (Zhou & McCandlish 2022)
     lin2_te = M2_te @ fit_ridge(M2_tr, y_tr, lam=2.0)
     lin3_te = M3_te @ fit_ridge(M3_tr, y_tr, lam=10.0)
-    ge3_tr, ge3_te, _ = fit_global_epistasis(M3_tr, y_tr, M3_te, lam=10.0)
+    ge3_tr, ge3_te, _, _, ge3_slope = fit_global_epistasis(M3_tr, y_tr, M3_te, lam=10.0)
 
-    # Steer-5 null gate on GE-Pairwise heteroscedastic residuals
-    null_gate = run_heteroscedastic_null_gate(seqs_te, ge2_tr, y_tr, ge2_te, n_reps=20)
+    # Steer-6/7 miscalibrated-link Gauss-Newton score null gate
+    null_gate = run_heteroscedastic_null_gate(seqs_te, ge2_tr, y_tr, ge2_te, ge2_slope, n_reps=20)
 
     print("=" * 82)
-    print("WONG 2018 5'SS HELD-OUT TEST R^2 & WEFT RESIDUAL AUDITS (ORDERS 1, 2, 3, R=1000)")
+    print("WONG 2018 5'SS HELD-OUT TEST R^2 & EXACT LATENT-SCALE SCORE AUDITS (R=1000)")
     print("=" * 82, flush=True)
+    ones = np.ones_like(y_te)
     models = [
-        ("Raw_y", np.full_like(y_te, y_tr.mean()), None),
-        ("Linear_Order1", lin1_te, make_quant_strata(lin1_te)),
-        ("GE_Additive", ge1_te, make_quant_strata(ge1_te)),
-        ("MaxEntScan_GE", me_yhat_te, make_quant_strata(me_yhat_te)),
-        ("GE_Pairwise", ge2_te, make_quant_strata(ge2_te)),
-        ("GE_Order3", ge3_te, make_quant_strata(ge3_te)),
+        ("Raw_y", np.full_like(y_te, y_tr.mean()), None, ones, False),
+        ("Linear_Order1", lin1_te, make_quant_strata(lin1_te), ones, False),
+        ("GE_Additive", ge1_te, make_quant_strata(ge1_te), ge1_slope, True),
+        ("MaxEntScan_GE", me_yhat_te, make_quant_strata(me_yhat_te), me_slope_te, True),
+        ("GE_Pairwise", ge2_te, make_quant_strata(ge2_te), ge2_slope, True),
+        ("GE_Order3", ge3_te, make_quant_strata(ge3_te), ge3_slope, True),
     ]
 
     audit_rows = []
-    for idx, (name, yhat, strata) in enumerate(models):
+    for idx, (name, yhat, strata, slope, use_score) in enumerate(models):
         r2 = r2_score(y_te, yhat)
         resid = y_te - yhat
-        res = run_continuous_cli(
-            seqs_te, resid, strata=strata, max_order=3, n_perm=1000, seed=50000 + idx, offsets=OFFSETS
-        )
-        d1, d2, d3 = res["order1"], res["order2"], res["order3"]
+        if use_score:
+            u_in = slope * resid
+            w_in = slope * slope
+            res = run_continuous_cli(
+                seqs_te, u_in, strata=strata, weights=w_in, score_input=True,
+                max_order=3, n_perm=1000, seed=50000 + idx, offsets=OFFSETS,
+            )
+        else:
+            res = run_continuous_cli(
+                seqs_te, resid, strata=strata,
+                max_order=3, n_perm=1000, seed=50000 + idx, offsets=OFFSETS,
+            )
+        d1, d2, d3, s = res["order1"], res["order2"], res["order3"], res["summary"]
         s1 = d1[d1["p_adj"] <= 0.05]
         s2 = d2[d2["p_adj"] <= 0.05].sort_values("f2", ascending=False)
         s3 = d3[d3["p_adj"] <= 0.05].sort_values("f3", ascending=False)
@@ -268,14 +297,16 @@ def main() -> None:
         top2 = [f"({int(r.off1):+d},{int(r.off2):+d}) F2={r.f2:.1f}" for r in s2.head(4).itertuples(index=False)]
         top3 = [f"({int(r.off1):+d},{int(r.off2):+d},{int(r.off3):+d}) F3={r.f3:.1f}" for r in s3.head(3).itertuples(index=False)]
         print(
-            f"  {name:14s} | test R^2={r2:.4f} | resid hits: o1={len(s1):2d}/9, o2={len(s2):2d}/36, o3={len(s3):2d}/84 | "
-            f"top2={top2[:3]} | top3={top3[:2]}",
+            f"  {name:14s} | test R^2={r2:.4f} | q80=({s['perm_max_o1_q80']:.2f},{s['perm_max_o2_q80']:.2f}) | "
+            f"resid: o1={len(s1):2d}/9, o2={len(s2):2d}/36, o3={len(s3):2d}/84 | top2={top2[:3]} | top3={top3[:2]}",
             flush=True,
         )
         audit_rows.append(
             {
                 "model": name,
                 "test_r2": round(r2, 5),
+                "q80_o1": round(float(s["perm_max_o1_q80"]), 3),
+                "q80_o2": round(float(s["perm_max_o2_q80"]), 3),
                 "sig_o1": int(len(s1)),
                 "sig_o2": int(len(s2)),
                 "sig_o3": int(len(s3)),

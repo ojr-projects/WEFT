@@ -71,9 +71,13 @@ struct CommonArgs {
     #[arg(long, allow_hyphen_values = true)]
     offsets: Option<String>,
 
-    /// Comma-separated offsets to exclude from the Westfall-Young max-T family (e.g. conditioned '-1,1')
+    /// Comma-separated offsets to exclude from ALL orders in the Westfall-Young max-T family
     #[arg(long, allow_hyphen_values = true)]
     exclude_offsets: Option<String>,
+
+    /// Comma-separated matched context offsets (e.g. '-1,1'): excluded from order-1 and pairs where BOTH legs are matched, while testing pairs with ONE matched leg (e.g. (-3,+1))
+    #[arg(long, allow_hyphen_values = true)]
+    matched_offsets: Option<String>,
 
     /// Dirichlet pseudocount for Amari KL and log-OR matrices
     #[arg(long, default_value_t = 0.5)]
@@ -90,6 +94,14 @@ struct CommonArgs {
     /// In factorial mode, pool strata into a single 2x2x4^k table instead of exact stratified Sx2x2x4^k IPF
     #[arg(long, default_value_t = false)]
     factorial_pooled: bool,
+
+    /// In continuous mode, disable within-stratum weighted residual centering (NOT recommended for miscalibrated model audits)
+    #[arg(long, default_value_t = false)]
+    no_center_strata: bool,
+
+    /// In continuous mode, treat column 2 directly as raw score u_i (e.g. y-p or g'(eta)*(y-g(eta))) and column 4 as Fisher weight w_i (e.g. p*(1-p) or g'(eta)^2)
+    #[arg(long, default_value_t = false)]
+    score_input: bool,
 
     /// Write permutation maxima to <prefix>.perm_max.tsv
     #[arg(long, default_value_t = false)]
@@ -176,6 +188,7 @@ fn run(cli: Cli) -> Result<(), String> {
             let (bank, is_fg, strata) = read_discrete_tsv(&a.input, a.has_header, a.drop_center)?;
             let offsets = parse_offsets(bank.len, &a.offsets)?;
             let exclude_pos = parse_exclude(&offsets, &a.exclude_offsets)?;
+            let matched_pos = parse_exclude(&offsets, &a.matched_offsets)?;
             let cfg = DiscreteConfig {
                 max_order: a.max_order,
                 n_perm: a.n_perm,
@@ -184,7 +197,10 @@ fn run(cli: Cli) -> Result<(), String> {
                 gpd_min_xi: a.gpd_min_xi,
                 min_exp: a.min_exp,
                 factorial_pooled: a.factorial_pooled,
+                center_strata: !a.no_center_strata,
+                score_input: a.score_input,
                 exclude_pos,
+                matched_pos,
             };
             let out = run_discrete(&bank, &is_fg, &strata, &cfg);
             let dt = t0.elapsed().as_secs_f64();
@@ -213,8 +229,15 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::Factorial(a) => {
             let (bank, cond, is_fg, strata) =
                 read_factorial_tsv(&a.input, a.has_header, a.drop_center)?;
+            let n_unique_strata = strata.iter().copied().collect::<HashSet<_>>().len();
+            if !a.factorial_pooled && n_unique_strata > 256 {
+                return Err(format!(
+                    "factorial received {n_unique_strata} strata (> 256 limit for stratified Sx2x2x4^k IPF). Use coarser strata (e.g. 16 trinucleotides) or pass --factorial-pooled explicitly."
+                ));
+            }
             let offsets = parse_offsets(bank.len, &a.offsets)?;
             let exclude_pos = parse_exclude(&offsets, &a.exclude_offsets)?;
+            let matched_pos = parse_exclude(&offsets, &a.matched_offsets)?;
             let cfg = DiscreteConfig {
                 max_order: a.max_order,
                 n_perm: a.n_perm,
@@ -223,7 +246,10 @@ fn run(cli: Cli) -> Result<(), String> {
                 gpd_min_xi: a.gpd_min_xi,
                 min_exp: a.min_exp,
                 factorial_pooled: a.factorial_pooled,
+                center_strata: !a.no_center_strata,
+                score_input: a.score_input,
                 exclude_pos,
+                matched_pos,
             };
             let out = run_factorial(&bank, &cond, &is_fg, &strata, &cfg);
             let dt = t0.elapsed().as_secs_f64();
@@ -250,9 +276,14 @@ fn run(cli: Cli) -> Result<(), String> {
             }
         }
         Command::Continuous(a) => {
-            let (bank, y, strata) = read_continuous_tsv(&a.input, a.has_header, a.drop_center)?;
+            let (bank, y, strata, weights) =
+                read_continuous_tsv(&a.input, a.has_header, a.drop_center)?;
+            if a.score_input && weights.is_none() {
+                return Err("--score-input requires a 4th column of positive Fisher weights w_i (seq\\tu_i\\tstratum\\tw_i)".to_string());
+            }
             let offsets = parse_offsets(bank.len, &a.offsets)?;
             let exclude_pos = parse_exclude(&offsets, &a.exclude_offsets)?;
+            let matched_pos = parse_exclude(&offsets, &a.matched_offsets)?;
             let cfg = DiscreteConfig {
                 max_order: a.max_order,
                 n_perm: a.n_perm,
@@ -261,9 +292,12 @@ fn run(cli: Cli) -> Result<(), String> {
                 gpd_min_xi: a.gpd_min_xi,
                 min_exp: a.min_exp,
                 factorial_pooled: a.factorial_pooled,
+                center_strata: !a.no_center_strata,
+                score_input: a.score_input,
                 exclude_pos,
+                matched_pos,
             };
-            let out = run_continuous(&bank, &y, &strata, &cfg);
+            let out = run_continuous(&bank, &y, &strata, weights.as_deref(), &cfg);
             let dt = t0.elapsed().as_secs_f64();
             write_continuous_outputs(
                 &a.output_prefix,
@@ -281,9 +315,9 @@ fn run(cli: Cli) -> Result<(), String> {
                 let s2 = out.order2.iter().filter(|r| !r.excluded && r.p_adj <= 0.05).count();
                 let s3 = out.order3.iter().filter(|r| !r.excluded && r.p_adj <= 0.05).count();
                 eprintln!(
-                    "[weft continuous] N={} L={} max_k={} R={} bmi2={} | sig05=({},{},{}) | {:.2}s",
-                    out.n_seqs, bank.len, a.max_order, a.n_perm, cpu_has_bmi2(),
-                    s1, s2, s3, dt
+                    "[weft continuous] N={} S={} centered={} weighted={} score={} L={} max_k={} R={} | q80=({:.2},{:.2}) sig05=({},{},{}) | {:.2}s",
+                    out.n_seqs, out.n_strata, out.centered_strata, out.weighted, out.score_input,
+                    bank.len, a.max_order, a.n_perm, out.perm_max_o1_q80, out.perm_max_o2_q80, s1, s2, s3, dt
                 );
             }
         }

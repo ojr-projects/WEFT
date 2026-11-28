@@ -118,32 +118,41 @@ fn cholesky_solve<const N: usize>(l: &[[f64; N]; N], rhs: &[f64; N]) -> [f64; N]
 
 // ================================ Order 1 ================================
 
-/// Exact weighted order-1 ANOVA: returns `(f1, r2_1)`.
+/// Exact weighted order-1 ANOVA / score test: returns `(f1, r2_1)`.
+/// `w` holds per-base total weights, `n_obs` holds actual number of valid observations (for `df_res`).
 #[inline]
-pub fn anova_order1(n: &[f64; 4], sy: &[f64; 4], y2_tot: f64) -> (f64, f64) {
-    let mut n_tot = 0.0;
+pub fn anova_order1_weighted(w: &[f64; 4], sy: &[f64; 4], y2_tot: f64, n_obs: f64) -> (f64, f64) {
+    let mut w_tot = 0.0;
     let mut y_tot = 0.0;
     let mut ss_cells = 0.0;
     let mut n_nonempty = 0usize;
     for a in 0..4 {
-        n_tot += n[a];
+        w_tot += w[a];
         y_tot += sy[a];
-        if n[a] > 0.0 {
+        if w[a] > 0.0 {
             n_nonempty += 1;
-            ss_cells += (sy[a] * sy[a]) / n[a];
+            ss_cells += (sy[a] * sy[a]) / w[a];
         }
     }
-    if n_nonempty <= 1 || n_tot <= n_nonempty as f64 {
+    if n_nonempty <= 1 || n_obs <= n_nonempty as f64 || w_tot <= 0.0 {
         return (0.0, 0.0);
     }
-    let tss = (y2_tot - (y_tot * y_tot) / n_tot.max(1.0)).max(1e-30);
+    let tss = (y2_tot - (y_tot * y_tot) / w_tot).max(1e-30);
     let rss1 = (y2_tot - ss_cells).max(1e-30);
     let ss1 = (tss - rss1).max(0.0);
     let df1 = (n_nonempty - 1) as f64;
-    let df_res = (n_tot - n_nonempty as f64).max(1.0);
+    let df_res = (n_obs - n_nonempty as f64).max(1.0);
     let f1 = (ss1 / df1) / (rss1 / df_res);
     let r2_1 = ss1 / tss;
     (f1, r2_1)
+}
+
+/// Convenience wrapper for unweighted order-1 ANOVA where `n` are counts.
+#[allow(dead_code)]
+#[inline]
+pub fn anova_order1(n: &[f64; 4], sy: &[f64; 4], y2_tot: f64) -> (f64, f64) {
+    let n_obs: f64 = n.iter().sum();
+    anova_order1_weighted(n, sy, y2_tot, n_obs)
 }
 
 // ================================ Order 2 ================================
@@ -151,7 +160,8 @@ pub fn anova_order1(n: &[f64; 4], sy: &[f64; 4], y2_tot: f64) -> (f64, f64) {
 #[derive(Clone)]
 pub struct AnovaModel2 {
     pub w: [f64; 16],
-    pub n_tot: f64,
+    pub w_tot: f64,
+    pub n_obs: f64,
     pub n_nonempty: usize,
     #[allow(dead_code)]
     pub p_add: usize,
@@ -161,19 +171,19 @@ pub struct AnovaModel2 {
 }
 
 impl AnovaModel2 {
-    pub fn new(counts: &[u32; 16]) -> Self {
+    pub fn new_weighted(w_in: &[f64; 16], n_obs: f64) -> Self {
         let d = design_d2();
         let mut w = [0.0f64; 16];
-        let mut n_tot = 0.0;
+        let mut w_tot = 0.0;
         let mut n_nonempty = 0usize;
         let mut row_pos = [false; 4];
         let mut col_pos = [false; 4];
         for a in 0..4 {
             for b in 0..4 {
                 let idx = 4 * a + b;
-                let wi = counts[idx] as f64;
+                let wi = w_in[idx];
                 w[idx] = wi;
-                n_tot += wi;
+                w_tot += wi;
                 if wi > 0.0 {
                     n_nonempty += 1;
                     row_pos[a] = true;
@@ -209,13 +219,24 @@ impl AnovaModel2 {
         }
         let (l, _) = cholesky_factor(&a_mat, 1e-12);
         let df_int = n_nonempty.saturating_sub(p_add);
-        let df_res = (n_tot - n_nonempty as f64).max(1.0);
-        Self { w, n_tot, n_nonempty, p_add, df_int, df_res, l }
+        let df_res = (n_obs - n_nonempty as f64).max(1.0);
+        Self { w, w_tot, n_obs, n_nonempty, p_add, df_int, df_res, l }
+    }
+
+    #[allow(dead_code)]
+    pub fn new(counts: &[u32; 16]) -> Self {
+        let mut w = [0.0f64; 16];
+        let mut n_obs = 0.0;
+        for i in 0..16 {
+            w[i] = counts[i] as f64;
+            n_obs += w[i];
+        }
+        Self::new_weighted(&w, n_obs)
     }
 
     #[inline]
     pub fn eval(&self, sy: &[f64; 16], y2_tot: f64) -> (f64, f64) {
-        if self.df_int == 0 || self.n_tot <= self.n_nonempty as f64 {
+        if self.df_int == 0 || self.n_obs <= self.n_nonempty as f64 || self.w_tot <= 0.0 {
             return (0.0, 0.0);
         }
         let d = design_d2();
@@ -230,7 +251,6 @@ impl AnovaModel2 {
                 ss_full += (yi * yi) / wi;
             }
             let dr = &d[idx];
-            // Only 1 or 2 nonzeros per row of D2!
             let a = idx >> 2;
             let b = idx & 3;
             rhs[a] += yi;
@@ -239,7 +259,7 @@ impl AnovaModel2 {
             }
             let _ = dr;
         }
-        let tss = (y2_tot - (y_tot * y_tot) / self.n_tot.max(1.0)).max(1e-30);
+        let tss = (y2_tot - (y_tot * y_tot) / self.w_tot).max(1e-30);
         let rss_full = (y2_tot - ss_full).max(1e-30);
         let theta = cholesky_solve(&self.l, &rhs);
 
@@ -294,7 +314,8 @@ impl AnovaModel2 {
 #[derive(Clone)]
 pub struct AnovaModel3 {
     pub w: [f64; 64],
-    pub n_tot: f64,
+    pub w_tot: f64,
+    pub n_obs: f64,
     pub n_nonempty: usize,
     #[allow(dead_code)]
     pub p_pair: usize,
@@ -304,15 +325,15 @@ pub struct AnovaModel3 {
 }
 
 impl AnovaModel3 {
-    pub fn new(counts: &[u32; 64]) -> Self {
+    pub fn new_weighted(w_in: &[f64; 64], n_obs: f64) -> Self {
         let d = design_d3();
         let mut w = [0.0f64; 64];
-        let mut n_tot = 0.0;
+        let mut w_tot = 0.0;
         let mut n_nonempty = 0usize;
         for idx in 0..64 {
-            let wi = counts[idx] as f64;
+            let wi = w_in[idx];
             w[idx] = wi;
-            n_tot += wi;
+            w_tot += wi;
             if wi > 0.0 {
                 n_nonempty += 1;
             }
@@ -325,7 +346,6 @@ impl AnovaModel3 {
                 continue;
             }
             let dr = &d[idx];
-            // Collect up to 7 active columns in row idx for fast outer product
             let mut cols = [0usize; 7];
             let mut nc = 0usize;
             for j in 0..37 {
@@ -351,13 +371,24 @@ impl AnovaModel3 {
         let (l, rank) = cholesky_factor(&a_mat, 1e-12);
         let p_pair = rank.max(1);
         let df_int = n_nonempty.saturating_sub(p_pair);
-        let df_res = (n_tot - n_nonempty as f64).max(1.0);
-        Self { w, n_tot, n_nonempty, p_pair, df_int, df_res, l }
+        let df_res = (n_obs - n_nonempty as f64).max(1.0);
+        Self { w, w_tot, n_obs, n_nonempty, p_pair, df_int, df_res, l }
+    }
+
+    #[allow(dead_code)]
+    pub fn new(counts: &[u32; 64]) -> Self {
+        let mut w = [0.0f64; 64];
+        let mut n_obs = 0.0;
+        for i in 0..64 {
+            w[i] = counts[i] as f64;
+            n_obs += w[i];
+        }
+        Self::new_weighted(&w, n_obs)
     }
 
     #[inline]
     pub fn eval(&self, sy: &[f64; 64], y2_tot: f64) -> (f64, f64) {
-        if self.df_int == 0 || self.n_tot <= self.n_nonempty as f64 {
+        if self.df_int == 0 || self.n_obs <= self.n_nonempty as f64 || self.w_tot <= 0.0 {
             return (0.0, 0.0);
         }
         let mut y_tot = 0.0;
@@ -397,7 +428,7 @@ impl AnovaModel3 {
             }
         }
 
-        let tss = (y2_tot - (y_tot * y_tot) / self.n_tot.max(1.0)).max(1e-30);
+        let tss = (y2_tot - (y_tot * y_tot) / self.w_tot).max(1e-30);
         let rss_full = (y2_tot - ss_full).max(1e-30);
         let theta = cholesky_solve(&self.l, &rhs);
 

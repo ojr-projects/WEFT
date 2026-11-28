@@ -43,8 +43,8 @@ Every remaining task maps directly to a concrete reviewer objection (`THEORY_AND
 
 | ID | Task | Details | Gate / Exit Criterion | Est. Time |
 |---|---|---|---|---|
-| **C1** | **Unify per-shape diagnostics & `min-P` across all 3 CLI modes** | Mirror our Steer-1 `factorial` diagnostics (`perm_mean`, `perm_sd`, `p_adj_minp`, `perm_max_o2_q80`/`q95`) in `discrete` and `continuous` modes too; add CLI end-to-end integration tests (`rust/tests/cli_integration.rs`) | `cargo test` passes all unit + CLI integration tests; `verify_rust_parity.py` passes (`< 5e-9`); zero warnings | ~30 min |
-| **C2** | **Second full external audit pass** | Request a second review of all previously unread Rust modules (`hoeffding.rs`, `count.rs`, `pack.rs`, `eb.rs`, `io.rs`), the repaired `factorial` IPF, `P6`, `P7`, and Workstreams A–B | Every major steer resolved and logged in `docs/FINAL_AUDIT_RESPONSE.md` | ~30–60 min |
+| **C1** | **DONE ✅** Unify per-shape diagnostics & `min-P` across all 3 CLI modes + Steers 6–8 Rust core | Within-stratum weighted residual centering + exact Fisher `--score-input` ANOVA (`hoeffding.rs`/`perm.rs`); unified `perm_mean`, `perm_sd`, `p_adj_minp`, `perm_max_o1/o2_q80/q95` across all 3 modes; `--matched-offsets` for single-leg `±1` pairs; hard error on `>256` factorial strata without `--factorial-pooled`; `rust/tests/cli_integration.rs` | **PASSED:** `9/9` unit + `3/3` CLI tests + `verify_rust_parity.py` (`< 5e-9`), zero warnings; Steers 6–10 closed in `docs/SECOND_PASS_AUDIT_RESPONSE.md` | Done |
+| **C2** | **DONE (Pass 2) ✅ / Final Pass 3 before v1.0** | Second pass (`docs/interim_audit.md` Steers 6–10) resolved in `docs/SECOND_PASS_AUDIT_RESPONSE.md`; final check of unread modules (`count.rs`, `pack.rs`, `eb.rs`) + `A3`/`B2` before `v1.0.0` | All Steers 1–10 closed; final check before `v1.0.0` freeze | ~20 min |
 | **C3** | **Release & packaging polish (`v1.0.0`)** | Minimal reproducible `examples/` demo script (runs in <5 s), version/CLI-args provenance in `summary.json`, clean `cargo install --path rust`, update `README.md`, tag `v1.0.0` | Fresh build + `examples/` passes cleanly from scratch | ~20 min |
 
 ---

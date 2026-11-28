@@ -9,7 +9,7 @@ use crate::count::{
 };
 use crate::eb::{eb_shrink_continuous, eb_shrink_discrete};
 use crate::gpd::{gpd_tail_p, GpdDiag};
-use crate::hoeffding::{anova_order1, AnovaModel2, AnovaModel3};
+use crate::hoeffding::{anova_order1_weighted, AnovaModel2, AnovaModel3};
 use crate::ipf::{
     amari_kl_order1, amari_kl_order2, amari_kl_order3, g2_order1_twosample, interaction_lor_order2,
     ipf_factorial_dd_order1, ipf_factorial_dd_order2, ipf_factorial_dd_order3,
@@ -219,7 +219,39 @@ pub struct DiscreteConfig {
     pub gpd_min_xi: f64,
     pub min_exp: f64,
     pub factorial_pooled: bool,
-    pub exclude_pos: Vec<bool>, // length L
+    pub center_strata: bool,
+    pub score_input: bool,
+    pub exclude_pos: Vec<bool>, // excluded from ALL orders
+    pub matched_pos: Vec<bool>, // excluded from order-1 and pairs where BOTH legs are matched
+}
+
+fn build_keep_masks(
+    len: usize,
+    sh2: &[Shape2],
+    sh3: &[Shape3],
+    cfg: &DiscreteConfig,
+) -> (Vec<bool>, Vec<bool>, Vec<bool>) {
+    let keep1: Vec<bool> = (0..len)
+        .map(|p| !cfg.exclude_pos[p] && !cfg.matched_pos[p])
+        .collect();
+    let keep2: Vec<bool> = sh2
+        .iter()
+        .map(|s| {
+            !cfg.exclude_pos[s.i]
+                && !cfg.exclude_pos[s.j]
+                && !(cfg.matched_pos[s.i] && cfg.matched_pos[s.j])
+        })
+        .collect();
+    let keep3: Vec<bool> = sh3
+        .iter()
+        .map(|s| {
+            !cfg.exclude_pos[s.i]
+                && !cfg.exclude_pos[s.j]
+                && !cfg.exclude_pos[s.k]
+                && !(cfg.matched_pos[s.i] && cfg.matched_pos[s.j] && cfg.matched_pos[s.k])
+        })
+        .collect();
+    (keep1, keep2, keep3)
 }
 
 pub struct DiscreteOrder1Row {
@@ -227,6 +259,9 @@ pub struct DiscreteOrder1Row {
     pub g2: f64,
     pub p_emp: f64,
     pub p_adj: f64,
+    pub p_adj_minp: f64,
+    pub perm_mean: f64,
+    pub perm_sd: f64,
     pub kl: f64,
     pub eb_kl: f64,
     pub excluded: bool,
@@ -240,6 +275,9 @@ pub struct DiscreteOrder2Row {
     pub g2: f64,
     pub p_emp: f64,
     pub p_adj: f64,
+    pub p_adj_minp: f64,
+    pub perm_mean: f64,
+    pub perm_sd: f64,
     pub kl_tot: f64,
     pub kl_1: f64,
     pub kl_2: f64,
@@ -273,6 +311,10 @@ pub struct DiscreteOutput {
     pub n_strata: usize,
     pub n_permutable_strata: usize,
     pub frac_permutable_fg: f64,
+    pub perm_max_o1_q80: f64,
+    pub perm_max_o1_q95: f64,
+    pub perm_max_o2_q80: f64,
+    pub perm_max_o2_q95: f64,
     pub order1: Vec<DiscreteOrder1Row>,
     pub order2: Vec<DiscreteOrder2Row>,
     pub order3: Vec<DiscreteOrder3Row>,
@@ -371,12 +413,7 @@ pub fn run_discrete(
     let sh2: Vec<Shape2> = if cfg.max_order >= 2 { shapes_order2(len) } else { Vec::new() };
     let sh3: Vec<Shape3> = if cfg.max_order >= 3 { shapes_order3(len) } else { Vec::new() };
 
-    let keep1: Vec<bool> = (0..len).map(|p| !cfg.exclude_pos[p]).collect();
-    let keep2: Vec<bool> = sh2.iter().map(|s| !cfg.exclude_pos[s.i] && !cfg.exclude_pos[s.j]).collect();
-    let keep3: Vec<bool> = sh3
-        .iter()
-        .map(|s| !cfg.exclude_pos[s.i] && !cfg.exclude_pos[s.j] && !cfg.exclude_pos[s.k])
-        .collect();
+    let (keep1, keep2, keep3) = build_keep_masks(len, &sh2, &sh3, cfg);
 
     // Total counts across entire bank
     let mut c1_tot = vec![[0u32; 4]; len];
@@ -488,8 +525,8 @@ pub fn run_discrete(
     };
     let groups = build_strata_groups(strata, &target_flags);
 
-    // Parallel permutations across R
-    let perm_res: Vec<(f64, f64, f64)> = (0..cfg.n_perm)
+    // Parallel permutations across R (also tracks per-shape order1 & order2 for min-P diagnostics)
+    let perm_res: Vec<(f64, f64, f64, Vec<f32>, Vec<f32>)> = (0..cfg.n_perm)
         .into_par_iter()
         .map_init(
             || {
@@ -510,6 +547,9 @@ pub fn run_discrete(
                 }
                 sub_buf.fill_from_indices(bank, sel);
 
+                let mut row1 = vec![0.0f32; len];
+                let mut row2 = vec![0.0f32; sh2.len()];
+
                 // Order 1
                 count_order1_subset(sub_buf, len, p1);
                 let mut m1 = 0.0f64;
@@ -521,6 +561,7 @@ pub fn run_discrete(
                     let fa = u32_to_f64_4(&p1[pos]);
                     let fb = u32_to_f64_4(&other);
                     let v = g2_order1_twosample(&fa, &fb);
+                    row1[pos] = v as f32;
                     if v > m1 {
                         m1 = v;
                     }
@@ -538,6 +579,7 @@ pub fn run_discrete(
                         let fa = u32_to_f64_16(&p2[idx]);
                         let fb = u32_to_f64_16(&other);
                         let v = ipf_twosample_order2(&fa, &fb, 20, 1e-7);
+                        row2[idx] = v as f32;
                         if v > m2 {
                             m2 = v;
                         }
@@ -562,7 +604,7 @@ pub fn run_discrete(
                     }
                 }
 
-                (m1, m2, m3)
+                (m1, m2, m3, row1, row2)
             },
         )
         .collect();
@@ -570,6 +612,10 @@ pub fn run_discrete(
     let max1: Vec<f64> = perm_res.iter().map(|v| v.0).collect();
     let max2: Vec<f64> = perm_res.iter().map(|v| v.1).collect();
     let max3: Vec<f64> = perm_res.iter().map(|v| v.2).collect();
+    let mat1: Vec<Vec<f32>> = perm_res.iter().map(|v| v.3.clone()).collect();
+    let mat2: Vec<Vec<f32>> = perm_res.iter().map(|v| v.4.clone()).collect();
+    let (pm1, psd1, _, minp1) = compute_minp_and_shape_stats(&g2_1, &mat1, &keep1);
+    let (pm2, psd2, _, minp2) = compute_minp_and_shape_stats(&g2_2, &mat2, &keep2);
 
     let res1 = gpd_tail_p(&g2_1, &max1, cfg.gpd_min_xi);
     let res2 = if cfg.max_order >= 2 {
@@ -609,6 +655,9 @@ pub fn run_discrete(
             g2: g2_1[pos],
             p_emp: res1.p_emp[pos],
             p_adj: res1.p_adj[pos],
+            p_adj_minp: minp1[pos],
+            perm_mean: pm1[pos],
+            perm_sd: psd1[pos],
             kl: kl_1_vec[pos],
             eb_kl: eb1[pos],
             excluded: !keep1[pos],
@@ -629,6 +678,9 @@ pub fn run_discrete(
                 g2,
                 p_emp: res2.p_emp[idx],
                 p_adj: res2.p_adj[idx],
+                p_adj_minp: minp2[idx],
+                perm_mean: pm2[idx],
+                perm_sd: psd2[idx],
                 kl_tot: kt,
                 kl_1: k1,
                 kl_2: k2,
@@ -665,12 +717,21 @@ pub fn run_discrete(
         })
         .collect();
 
+    let perm_max_o1_q80 = quantile_f64(&max1, 0.80);
+    let perm_max_o1_q95 = quantile_f64(&max1, 0.95);
+    let perm_max_o2_q80 = quantile_f64(&max2, 0.80);
+    let perm_max_o2_q95 = quantile_f64(&max2, 0.95);
+
     DiscreteOutput {
         n_fg,
         n_bg,
         n_strata,
         n_permutable_strata,
         frac_permutable_fg,
+        perm_max_o1_q80,
+        perm_max_o1_q95,
+        perm_max_o2_q80,
+        perm_max_o2_q95,
         order1,
         order2,
         order3,
@@ -737,6 +798,8 @@ pub struct FactorialOutput {
     pub n_b2: usize,
     pub n_strata: usize,
     pub stratified_stat: bool,
+    pub perm_max_o1_q80: f64,
+    pub perm_max_o1_q95: f64,
     pub perm_max_o2_q80: f64,
     pub perm_max_o2_q95: f64,
     pub order1: Vec<FactorialOrder1Row>,
@@ -765,12 +828,7 @@ pub fn run_factorial(
     let sh2 = if cfg.max_order >= 2 { shapes_order2(len) } else { Vec::new() };
     let sh3 = if cfg.max_order >= 3 { shapes_order3(len) } else { Vec::new() };
 
-    let keep1: Vec<bool> = (0..len).map(|p| !cfg.exclude_pos[p]).collect();
-    let keep2: Vec<bool> = sh2.iter().map(|s| !cfg.exclude_pos[s.i] && !cfg.exclude_pos[s.j]).collect();
-    let keep3: Vec<bool> = sh3
-        .iter()
-        .map(|s| !cfg.exclude_pos[s.i] && !cfg.exclude_pos[s.j] && !cfg.exclude_pos[s.k])
-        .collect();
+    let (keep1, keep2, keep3) = build_keep_masks(len, &sh2, &sh3, cfg);
 
     // Organize indices by dense stratum ID (0..ns)
     let max_s = strata.iter().copied().max().unwrap_or(0) as usize;
@@ -820,12 +878,7 @@ pub fn run_factorial(
         .filter(|&s| !s_fg_buckets[s].is_empty() || !s_bg_buckets[s].is_empty())
         .collect();
     let n_strata = active_s_ids.len();
-    let use_stratified = !cfg.factorial_pooled && n_strata > 1 && n_strata <= 64;
-    if !cfg.factorial_pooled && n_strata > 64 {
-        eprintln!(
-            "[weft WARNING] factorial received {n_strata} strata (> 64); falling back to pooled statistic. Use coarse strata (e.g. 16 trinucleotides) for exact stratified Sx2x2x4^k IPF."
-        );
-    }
+    let use_stratified = !cfg.factorial_pooled && n_strata > 1 && n_strata <= 256;
 
     let count_subset_12 = |idxs: &[usize]| -> (Vec<[u32; 4]>, Vec<[u32; 16]>) {
         let mut buf = SubsetBuf::default();
@@ -1375,6 +1428,8 @@ pub fn run_factorial(
         })
         .collect();
 
+    let perm_max_o1_q80 = quantile_f64(&max1, 0.80);
+    let perm_max_o1_q95 = quantile_f64(&max1, 0.95);
     let perm_max_o2_q80 = quantile_f64(&max2, 0.80);
     let perm_max_o2_q95 = quantile_f64(&max2, 0.95);
 
@@ -1385,6 +1440,8 @@ pub fn run_factorial(
         n_b2,
         n_strata,
         stratified_stat: use_stratified,
+        perm_max_o1_q80,
+        perm_max_o1_q95,
         perm_max_o2_q80,
         perm_max_o2_q95,
         order1,
@@ -1410,6 +1467,9 @@ pub struct ContinuousOrder1Row {
     pub r2_1: f64,
     pub p_emp: f64,
     pub p_adj: f64,
+    pub p_adj_minp: f64,
+    pub perm_mean: f64,
+    pub perm_sd: f64,
     pub eb_r2: f64,
     pub excluded: bool,
 }
@@ -1421,6 +1481,9 @@ pub struct ContinuousOrder2Row {
     pub dr2_2: f64,
     pub p_emp: f64,
     pub p_adj: f64,
+    pub p_adj_minp: f64,
+    pub perm_mean: f64,
+    pub perm_sd: f64,
     pub eb_dr2: f64,
     pub df_int: usize,
     pub excluded: bool,
@@ -1442,6 +1505,14 @@ pub struct ContinuousOrder3Row {
 
 pub struct ContinuousOutput {
     pub n_seqs: usize,
+    pub n_strata: usize,
+    pub centered_strata: bool,
+    pub weighted: bool,
+    pub score_input: bool,
+    pub perm_max_o1_q80: f64,
+    pub perm_max_o1_q95: f64,
+    pub perm_max_o2_q80: f64,
+    pub perm_max_o2_q95: f64,
     pub order1: Vec<ContinuousOrder1Row>,
     pub order2: Vec<ContinuousOrder2Row>,
     pub order3: Vec<ContinuousOrder3Row>,
@@ -1455,8 +1526,9 @@ pub struct ContinuousOutput {
 
 pub fn run_continuous(
     bank: &SeqBank,
-    y: &[f64],
+    y_raw: &[f64],
     strata: &[u32],
+    weights_opt: Option<&[f64]>,
     cfg: &DiscreteConfig,
 ) -> ContinuousOutput {
     let n = bank.n_seqs();
@@ -1464,23 +1536,109 @@ pub fn run_continuous(
     let sh2 = if cfg.max_order >= 2 { shapes_order2(len) } else { Vec::new() };
     let sh3 = if cfg.max_order >= 3 { shapes_order3(len) } else { Vec::new() };
 
-    let keep1: Vec<bool> = (0..len).map(|p| !cfg.exclude_pos[p]).collect();
-    let keep2: Vec<bool> = sh2.iter().map(|s| !cfg.exclude_pos[s.i] && !cfg.exclude_pos[s.j]).collect();
-    let keep3: Vec<bool> = sh3
-        .iter()
-        .map(|s| !cfg.exclude_pos[s.i] && !cfg.exclude_pos[s.j] && !cfg.exclude_pos[s.k])
-        .collect();
+    let (keep1, keep2, keep3) = build_keep_masks(len, &sh2, &sh3, cfg);
 
-    // Invariant counts and pre-factored Cholesky ANOVA models
+    // Build strata buckets
+    let max_s = strata.iter().copied().max().unwrap_or(0) as usize;
+    let mut buckets: Vec<Vec<usize>> = vec![Vec::new(); max_s + 1];
+    for (i, &s) in strata.iter().enumerate() {
+        buckets[s as usize].push(i);
+    }
+    let stratum_buckets: Vec<Vec<usize>> = buckets.into_iter().filter(|v| !v.is_empty()).collect();
+    let n_strata = stratum_buckets.len();
+    let weighted = weights_opt.is_some();
+    let centered_strata = cfg.center_strata && n_strata > 1;
+
+    let w_vec: Vec<f64> = match weights_opt {
+        Some(w) => w.to_vec(),
+        None => vec![1.0; n],
+    };
+    let sqrt_w: Vec<f64> = w_vec.iter().map(|&v| v.sqrt()).collect();
+
+    let mut u_obs = vec![0.0f64; n];
+    if cfg.score_input {
+        u_obs.copy_from_slice(y_raw);
+    } else {
+        for i in 0..n {
+            u_obs[i] = w_vec[i] * y_raw[i];
+        }
+    }
+
+    // Within-stratum weighted centering (Steer 6 fix): guarantees sum_{i in s} w_i * y_tilde_i == 0
+    if centered_strata {
+        for bucket in &stratum_buckets {
+            let mut sw = 0.0f64;
+            let mut su = 0.0f64;
+            for &idx in bucket {
+                sw += w_vec[idx];
+                su += u_obs[idx];
+            }
+            if sw > 0.0 {
+                let mu_s = su / sw;
+                for &idx in bucket {
+                    u_obs[idx] -= w_vec[idx] * mu_s;
+                }
+            }
+        }
+    }
+
+    let mut e_obs = vec![0.0f64; n];
+    let mut wy2_obs = vec![0.0f64; n];
+    for i in 0..n {
+        let ei = u_obs[i] / sqrt_w[i];
+        e_obs[i] = ei;
+        wy2_obs[i] = ei * ei;
+    }
+    let y2_global_obs: f64 = wy2_obs.iter().sum();
+
+    let mut e_perm_src = e_obs.clone();
+    if centered_strata && weighted {
+        for bucket in &stratum_buckets {
+            let m = bucket.len() as f64;
+            let me = bucket.iter().map(|&idx| e_perm_src[idx]).sum::<f64>() / m;
+            for &idx in bucket {
+                e_perm_src[idx] -= me;
+            }
+        }
+    }
+    let y2_global_perm: f64 = e_perm_src.iter().map(|&v| v * v).sum();
+
+    // Invariant observation counts (for exact df_res) and cell weights W_c (for Fisher-weighted ANOVA)
     let mut n1 = vec![[0u32; 4]; len];
     count_order1_bank(bank, &mut n1);
-    let n1_f: Vec<[f64; 4]> = n1.iter().map(u32_to_f64_4).collect();
+    let n1_obs: Vec<f64> = n1.iter().map(|c| (c[0] + c[1] + c[2] + c[3]) as f64).collect();
+    let mut w1 = vec![[0.0f64; 4]; len];
+    if weighted {
+        let mut dummy = vec![0.0f64; len];
+        sum_y_order1(bank, &w_vec, &w_vec, 0.0, &mut w1, &mut dummy);
+    } else {
+        for p in 0..len {
+            w1[p] = u32_to_f64_4(&n1[p]);
+        }
+    }
 
     let mut n2 = vec![[0u32; 16]; sh2.len()];
     if cfg.max_order >= 2 {
         count_order2_bank(bank, &sh2, &mut n2);
     }
-    let models2: Vec<AnovaModel2> = n2.par_iter().map(AnovaModel2::new).collect();
+    let mut w2 = vec![[0.0f64; 16]; sh2.len()];
+    if cfg.max_order >= 2 {
+        if weighted {
+            let mut dummy = vec![0.0f64; sh2.len()];
+            sum_y_order2(bank, &w_vec, &w_vec, 0.0, &sh2, &mut w2, &mut dummy);
+        } else {
+            for idx in 0..sh2.len() {
+                w2[idx] = u32_to_f64_16(&n2[idx]);
+            }
+        }
+    }
+    let models2: Vec<AnovaModel2> = (0..sh2.len())
+        .into_par_iter()
+        .map(|idx| {
+            let n_obs: f64 = n2[idx].iter().map(|&c| c as f64).sum();
+            AnovaModel2::new_weighted(&w2[idx], n_obs)
+        })
+        .collect();
 
     let mut n3 = vec![[0u32; 64]; sh3.len()];
     if cfg.max_order >= 3 {
@@ -1488,32 +1646,49 @@ pub fn run_continuous(
             .zip(sh3.par_chunks(64))
             .for_each(|(oc, sc)| count_order3_bank(bank, sc, oc));
     }
-    let models3: Vec<AnovaModel3> = n3.par_iter().map(AnovaModel3::new).collect();
+    let mut w3 = vec![[0.0f64; 64]; sh3.len()];
+    if cfg.max_order >= 3 {
+        if weighted {
+            let mut dummy = vec![0.0f64; sh3.len()];
+            w3.par_chunks_mut(64)
+                .zip(dummy.par_chunks_mut(64))
+                .zip(sh3.par_chunks(64))
+                .for_each(|((wc, dc), sc)| sum_y_order3(bank, &w_vec, &w_vec, 0.0, sc, wc, dc));
+        } else {
+            for idx in 0..sh3.len() {
+                w3[idx] = u32_to_f64_64(&n3[idx]);
+            }
+        }
+    }
+    let models3: Vec<AnovaModel3> = (0..sh3.len())
+        .into_par_iter()
+        .map(|idx| {
+            let n_obs: f64 = n3[idx].iter().map(|&c| c as f64).sum();
+            AnovaModel3::new_weighted(&w3[idx], n_obs)
+        })
+        .collect();
 
-    let y2_global: f64 = y.iter().map(|&v| v * v).sum();
-
-    // Observed continuous sums & stats
+    // Observed continuous weighted score sums & stats
     let mut sy1 = vec![[0.0f64; 4]; len];
     let mut y2_1 = vec![0.0f64; len];
-    sum_y_order1(bank, y, y2_global, &mut sy1, &mut y2_1);
+    sum_y_order1(bank, &u_obs, &wy2_obs, y2_global_obs, &mut sy1, &mut y2_1);
     let mut f1 = vec![0.0f64; len];
     let mut r2_1 = vec![0.0f64; len];
     let mut df1_int = vec![0usize; len];
     let mut df1_res = vec![0.0f64; len];
     for pos in 0..len {
-        let (fv, rv) = anova_order1(&n1_f[pos], &sy1[pos], y2_1[pos]);
+        let (fv, rv) = anova_order1_weighted(&w1[pos], &sy1[pos], y2_1[pos], n1_obs[pos]);
         f1[pos] = fv;
         r2_1[pos] = rv;
-        let ne = n1[pos].iter().filter(|&&c| c > 0).count();
+        let ne = w1[pos].iter().filter(|&&c| c > 0.0).count();
         df1_int[pos] = ne.saturating_sub(1);
-        let nt: f64 = n1_f[pos].iter().sum();
-        df1_res[pos] = (nt - ne as f64).max(1.0);
+        df1_res[pos] = (n1_obs[pos] - ne as f64).max(1.0);
     }
 
     let mut sy2 = vec![[0.0f64; 16]; sh2.len()];
     let mut y2_2 = vec![0.0f64; sh2.len()];
     if cfg.max_order >= 2 {
-        sum_y_order2(bank, y, y2_global, &sh2, &mut sy2, &mut y2_2);
+        sum_y_order2(bank, &u_obs, &wy2_obs, y2_global_obs, &sh2, &mut sy2, &mut y2_2);
     }
     let obs2: Vec<(f64, f64, [f64; 16])> = (0..sh2.len())
         .into_par_iter()
@@ -1528,7 +1703,7 @@ pub fn run_continuous(
         sy3.par_chunks_mut(64)
             .zip(y2_3.par_chunks_mut(64))
             .zip(sh3.par_chunks(64))
-            .for_each(|((syc, y2c), sc)| sum_y_order3(bank, y, y2_global, sc, syc, y2c));
+            .for_each(|((syc, y2c), sc)| sum_y_order3(bank, &u_obs, &wy2_obs, y2_global_obs, sc, syc, y2c));
     }
     let obs3: Vec<(f64, f64)> = (0..sh3.len())
         .into_par_iter()
@@ -1537,21 +1712,14 @@ pub fn run_continuous(
     let f3: Vec<f64> = obs3.iter().map(|v| v.0).collect();
     let dr2_3: Vec<f64> = obs3.iter().map(|v| v.1).collect();
 
-    // Build strata buckets for permuting y
-    let max_s = strata.iter().copied().max().unwrap_or(0) as usize;
-    let mut buckets: Vec<Vec<usize>> = vec![Vec::new(); max_s + 1];
-    for (i, &s) in strata.iter().enumerate() {
-        buckets[s as usize].push(i);
-    }
-    let stratum_buckets: Vec<Vec<usize>> = buckets.into_iter().filter(|v| !v.is_empty()).collect();
-
-    // Parallel permutations
-    let perm_res: Vec<(f64, f64, f64)> = (0..cfg.n_perm)
+    // Parallel permutations (tracking per-shape order1 & order2 for min-P diagnostics!)
+    let perm_res: Vec<(f64, f64, f64, Vec<f32>, Vec<f32>)> = (0..cfg.n_perm)
         .into_par_iter()
         .map_init(
             || {
                 (
                     vec![0.0f64; n],
+                    vec![0.0f64; if bank.any_n { n } else { 0 }],
                     Vec::<f64>::new(),
                     vec![[0.0f64; 4]; len],
                     vec![0.0f64; len],
@@ -1561,35 +1729,56 @@ pub fn run_continuous(
                     vec![0.0f64; sh3.len()],
                 )
             },
-            |(yp, vals_scratch, psy1, py2_1, psy2, py2_2, psy3, py2_3), r| {
+            |(up, wy2p, vals_scratch, psy1, py2_1, psy2, py2_2, psy3, py2_3), r| {
                 let mut rng = Rng::from_seed(cfg.seed, r as u64);
                 for bucket in &stratum_buckets {
                     let m = bucket.len();
                     if m == 1 {
-                        yp[bucket[0]] = y[bucket[0]];
+                        let idx = bucket[0];
+                        let ep = e_perm_src[idx];
+                        up[idx] = if weighted { sqrt_w[idx] * ep } else { ep };
+                        if bank.any_n {
+                            wy2p[idx] = ep * ep;
+                        }
                         continue;
                     }
                     vals_scratch.clear();
                     for &idx in bucket {
-                        vals_scratch.push(y[idx]);
+                        vals_scratch.push(e_perm_src[idx]);
                     }
                     for i in (1..m).rev() {
                         let j = rng.gen_range(i + 1);
                         vals_scratch.swap(i, j);
                     }
-                    for (&idx, &val) in bucket.iter().zip(vals_scratch.iter()) {
-                        yp[idx] = val;
+                    if weighted {
+                        for (&idx, &ep) in bucket.iter().zip(vals_scratch.iter()) {
+                            up[idx] = sqrt_w[idx] * ep;
+                            if bank.any_n {
+                                wy2p[idx] = ep * ep;
+                            }
+                        }
+                    } else {
+                        for (&idx, &ep) in bucket.iter().zip(vals_scratch.iter()) {
+                            up[idx] = ep;
+                            if bank.any_n {
+                                wy2p[idx] = ep * ep;
+                            }
+                        }
                     }
                 }
 
+                let mut row1 = vec![0.0f32; len];
+                let mut row2 = vec![0.0f32; sh2.len()];
+
                 // Order 1
-                sum_y_order1(bank, yp, y2_global, psy1, py2_1);
+                sum_y_order1(bank, up, wy2p, y2_global_perm, psy1, py2_1);
                 let mut m1 = 0.0f64;
                 for pos in 0..len {
                     if !keep1[pos] {
                         continue;
                     }
-                    let (fv, _) = anova_order1(&n1_f[pos], &psy1[pos], py2_1[pos]);
+                    let (fv, _) = anova_order1_weighted(&w1[pos], &psy1[pos], py2_1[pos], n1_obs[pos]);
+                    row1[pos] = fv as f32;
                     if fv > m1 {
                         m1 = fv;
                     }
@@ -1598,12 +1787,13 @@ pub fn run_continuous(
                 // Order 2
                 let mut m2 = 0.0f64;
                 if cfg.max_order >= 2 {
-                    sum_y_order2(bank, yp, y2_global, &sh2, psy2, py2_2);
+                    sum_y_order2(bank, up, wy2p, y2_global_perm, &sh2, psy2, py2_2);
                     for idx in 0..sh2.len() {
                         if !keep2[idx] {
                             continue;
                         }
                         let (fv, _) = models2[idx].eval(&psy2[idx], py2_2[idx]);
+                        row2[idx] = fv as f32;
                         if fv > m2 {
                             m2 = fv;
                         }
@@ -1613,7 +1803,7 @@ pub fn run_continuous(
                 // Order 3
                 let mut m3 = 0.0f64;
                 if cfg.max_order >= 3 {
-                    sum_y_order3(bank, yp, y2_global, &sh3, psy3, py2_3);
+                    sum_y_order3(bank, up, wy2p, y2_global_perm, &sh3, psy3, py2_3);
                     for idx in 0..sh3.len() {
                         if !keep3[idx] {
                             continue;
@@ -1625,7 +1815,7 @@ pub fn run_continuous(
                     }
                 }
 
-                (m1, m2, m3)
+                (m1, m2, m3, row1, row2)
             },
         )
         .collect();
@@ -1633,6 +1823,10 @@ pub fn run_continuous(
     let max1: Vec<f64> = perm_res.iter().map(|v| v.0).collect();
     let max2: Vec<f64> = perm_res.iter().map(|v| v.1).collect();
     let max3: Vec<f64> = perm_res.iter().map(|v| v.2).collect();
+    let mat1: Vec<Vec<f32>> = perm_res.iter().map(|v| v.3.clone()).collect();
+    let mat2: Vec<Vec<f32>> = perm_res.iter().map(|v| v.4.clone()).collect();
+    let (pm1, psd1, _, minp1) = compute_minp_and_shape_stats(&f1, &mat1, &keep1);
+    let (pm2, psd2, _, minp2) = compute_minp_and_shape_stats(&f2, &mat2, &keep2);
 
     let res1 = gpd_tail_p(&f1, &max1, cfg.gpd_min_xi);
     let res2 = if cfg.max_order >= 2 {
@@ -1662,6 +1856,9 @@ pub fn run_continuous(
             r2_1: r2_1[pos],
             p_emp: res1.p_emp[pos],
             p_adj: res1.p_adj[pos],
+            p_adj_minp: minp1[pos],
+            perm_mean: pm1[pos],
+            perm_sd: psd1[pos],
             eb_r2: eb1[pos],
             excluded: !keep1[pos],
         })
@@ -1677,6 +1874,9 @@ pub fn run_continuous(
             dr2_2: dr2_2[idx],
             p_emp: res2.p_emp[idx],
             p_adj: res2.p_adj[idx],
+            p_adj_minp: minp2[idx],
+            perm_mean: pm2[idx],
+            perm_sd: psd2[idx],
             eb_dr2: eb2[idx],
             df_int: models2[idx].df_int,
             excluded: !keep2[idx],
@@ -1701,8 +1901,21 @@ pub fn run_continuous(
         })
         .collect();
 
+    let perm_max_o1_q80 = quantile_f64(&max1, 0.80);
+    let perm_max_o1_q95 = quantile_f64(&max1, 0.95);
+    let perm_max_o2_q80 = quantile_f64(&max2, 0.80);
+    let perm_max_o2_q95 = quantile_f64(&max2, 0.95);
+
     ContinuousOutput {
         n_seqs: n,
+        n_strata,
+        centered_strata,
+        weighted,
+        score_input: cfg.score_input,
+        perm_max_o1_q80,
+        perm_max_o1_q95,
+        perm_max_o2_q80,
+        perm_max_o2_q95,
         order1,
         order2,
         order3,
@@ -1712,5 +1925,93 @@ pub fn run_continuous(
         gpd1: res1.diag,
         gpd2: res2.diag,
         gpd3: res3.diag,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_continuous_miscalibrated_strata_eliminates_inflation() {
+        let n = 4000usize;
+        let len = 8usize;
+        let mut bank = SeqBank::new(len, n);
+        let mut rng = Rng::from_seed(42, 0);
+        let bases = b"ACGT";
+        let mut y = Vec::with_capacity(n);
+        let mut strata = Vec::with_capacity(n);
+        let mut weights = Vec::with_capacity(n);
+        for _ in 0..n {
+            let mut seq = [0u8; 8];
+            for b in &mut seq {
+                *b = bases[rng.gen_range(4)];
+            }
+            bank.push_bytes(&seq, None).unwrap();
+            let s = if seq[0] == b'A' { 1u32 } else { 0u32 };
+            let bias = if s == 1 { 1.5 } else { -1.5 };
+            let u1 = ((rng.next_u64() >> 11) as f64 + 0.5) / ((1u64 << 53) as f64);
+            let u2 = ((rng.next_u64() >> 11) as f64 + 0.5) / ((1u64 << 53) as f64);
+            let z = (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos();
+            let p_hat = if s == 1 { 0.35 } else { 0.10 };
+            let w = p_hat * (1.0 - p_hat);
+            strata.push(s);
+            weights.push(w);
+            y.push(bias + z);
+        }
+        let cfg_centered = DiscreteConfig {
+            max_order: 2,
+            n_perm: 200,
+            seed: 99,
+            pseudo: 0.5,
+            gpd_min_xi: 0.0,
+            min_exp: 0.0,
+            factorial_pooled: false,
+            center_strata: true,
+            score_input: false,
+            exclude_pos: vec![false; len],
+            matched_pos: vec![false; len],
+        };
+        let out_c = run_continuous(&bank, &y, &strata, Some(&weights), &cfg_centered);
+        assert!(
+            out_c.perm_max_o1_q80 < 6.0 && out_c.perm_max_o2_q80 < 4.5,
+            "Centered continuous thresholds should be nominal, got q80=({:.2}, {:.2})",
+            out_c.perm_max_o1_q80,
+            out_c.perm_max_o2_q80
+        );
+
+        let mut cfg_uncentered = cfg_centered;
+        cfg_uncentered.center_strata = false;
+        let out_u = run_continuous(&bank, &y, &strata, Some(&weights), &cfg_uncentered);
+        assert!(
+            out_u.perm_max_o1_q80 > 50.0,
+            "Uncentered miscalibrated strata should show massive inflation, got {:.2}",
+            out_u.perm_max_o1_q80
+        );
+    }
+
+    #[test]
+    fn test_matched_offsets_tests_single_leg_pairs() {
+        let sh2 = shapes_order2(4);
+        let sh3 = shapes_order3(4);
+        let cfg = DiscreteConfig {
+            max_order: 3,
+            n_perm: 0,
+            seed: 1,
+            pseudo: 0.5,
+            gpd_min_xi: 0.0,
+            min_exp: 0.0,
+            factorial_pooled: false,
+            center_strata: true,
+            score_input: false,
+            exclude_pos: vec![false; 4],
+            matched_pos: vec![false, true, true, false],
+        };
+        let (k1, k2, _) = build_keep_masks(4, &sh2, &sh3, &cfg);
+        assert_eq!(k1, vec![true, false, false, true]);
+        for (sh, &keep) in sh2.iter().zip(k2.iter()) {
+            let expected = !(sh.i == 1 && sh.j == 2);
+            assert_eq!(keep, expected, "pair ({},{}) keep={keep}", sh.i, sh.j);
+        }
     }
 }

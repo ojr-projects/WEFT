@@ -436,7 +436,8 @@ pub fn count_order3_bank(bank: &SeqBank, shapes: &[Shape3], out: &mut [[u32; 64]
 
 pub fn sum_y_order1(
     bank: &SeqBank,
-    y: &[f64],
+    u: &[f64],
+    wy2: &[f64],
     y2_global: f64,
     out_sy: &mut [[f64; 4]],
     out_y2: &mut [f64],
@@ -450,18 +451,18 @@ pub fn sum_y_order1(
         }
         let lim_hi = bank.len.min(32);
         for (i, &c) in bank.hi.iter().enumerate() {
-            let yi = y[i];
+            let ui = u[i];
             for p in 0..lim_hi {
                 let b = ((c >> (2 * (31 - p))) & 3) as usize;
-                out_sy[p][b] += yi;
+                out_sy[p][b] += ui;
             }
         }
         if bank.len > 32 {
             for (i, &c) in bank.lo.iter().enumerate() {
-                let yi = y[i];
+                let ui = u[i];
                 for p in 32..bank.len {
                     let b = ((c >> (2 * (63 - p))) & 3) as usize;
-                    out_sy[p][b] += yi;
+                    out_sy[p][b] += ui;
                 }
             }
         }
@@ -471,26 +472,26 @@ pub fn sum_y_order1(
         }
         let lim_hi = bank.len.min(32);
         for (i, &c) in bank.hi.iter().enumerate() {
-            let yi = y[i];
-            let y2i = yi * yi;
+            let ui = u[i];
+            let y2i = wy2[i];
             let nm = bank.nmask[i];
             for p in 0..lim_hi {
                 if (nm & (1u64 << p)) == 0 {
                     let b = ((c >> (2 * (31 - p))) & 3) as usize;
-                    out_sy[p][b] += yi;
+                    out_sy[p][b] += ui;
                     out_y2[p] += y2i;
                 }
             }
         }
         if bank.len > 32 {
             for (i, &c) in bank.lo.iter().enumerate() {
-                let yi = y[i];
-                let y2i = yi * yi;
+                let ui = u[i];
+                let y2i = wy2[i];
                 let nm = bank.nmask[i];
                 for p in 32..bank.len {
                     if (nm & (1u64 << p)) == 0 {
                         let b = ((c >> (2 * (63 - p))) & 3) as usize;
-                        out_sy[p][b] += yi;
+                        out_sy[p][b] += ui;
                         out_y2[p] += y2i;
                     }
                 }
@@ -544,7 +545,8 @@ unsafe fn sum_y_order2_narrow_non_bmi2(
 
 pub fn sum_y_order2(
     bank: &SeqBank,
-    y: &[f64],
+    u: &[f64],
+    wy2: &[f64],
     y2_global: f64,
     shapes: &[Shape2],
     out_sy: &mut [[f64; 16]],
@@ -558,7 +560,7 @@ pub fn sum_y_order2(
         {
             if !bank.wide && cpu_has_bmi2() {
                 unsafe {
-                    sum_y_order2_narrow_non_bmi2(&bank.hi, y, shapes, out_sy);
+                    sum_y_order2_narrow_non_bmi2(&bank.hi, u, shapes, out_sy);
                 }
                 return;
             }
@@ -567,15 +569,15 @@ pub fn sum_y_order2(
             let mut h = [0.0f64; 16];
             if !bank.wide {
                 let bm = sh.bm_hi;
-                for (&c, &yi) in bank.hi.iter().zip(y.iter()) {
-                    h[pext64_fallback(c, bm) as usize] += yi;
+                for (&c, &ui) in bank.hi.iter().zip(u.iter()) {
+                    h[pext64_fallback(c, bm) as usize] += ui;
                 }
             } else {
                 let (bm_hi, bm_lo, lb) = (sh.bm_hi, sh.bm_lo, sh.lo_bits);
                 for i in 0..bank.hi.len() {
                     let idx = ((pext64_fallback(bank.hi[i], bm_hi) << lb)
                         | pext64_fallback(bank.lo[i], bm_lo)) as usize;
-                    h[idx] += y[i];
+                    h[idx] += u[i];
                 }
             }
             *slot = h;
@@ -593,9 +595,8 @@ pub fn sum_y_order2(
                         ((pext64_fallback(bank.hi[i], bm_hi) << lb)
                             | pext64_fallback(bank.lo[i], bm_lo)) as usize
                     };
-                    let yi = y[i];
-                    h[cell] += yi;
-                    y2s += yi * yi;
+                    h[cell] += u[i];
+                    y2s += wy2[i];
                 }
             }
             out_sy[idx_sh] = h;
@@ -649,7 +650,8 @@ unsafe fn sum_y_order3_narrow_non_bmi2(
 
 pub fn sum_y_order3(
     bank: &SeqBank,
-    y: &[f64],
+    u: &[f64],
+    wy2: &[f64],
     y2_global: f64,
     shapes: &[Shape3],
     out_sy: &mut [[f64; 64]],
@@ -663,7 +665,7 @@ pub fn sum_y_order3(
         {
             if !bank.wide && cpu_has_bmi2() {
                 unsafe {
-                    sum_y_order3_narrow_non_bmi2(&bank.hi, y, shapes, out_sy);
+                    sum_y_order3_narrow_non_bmi2(&bank.hi, u, shapes, out_sy);
                 }
                 return;
             }
@@ -672,15 +674,15 @@ pub fn sum_y_order3(
             let mut h = [0.0f64; 64];
             if !bank.wide {
                 let bm = sh.bm_hi;
-                for (&c, &yi) in bank.hi.iter().zip(y.iter()) {
-                    h[pext64_fallback(c, bm) as usize] += yi;
+                for (&c, &ui) in bank.hi.iter().zip(u.iter()) {
+                    h[pext64_fallback(c, bm) as usize] += ui;
                 }
             } else {
                 let (bm_hi, bm_lo, lb) = (sh.bm_hi, sh.bm_lo, sh.lo_bits);
                 for i in 0..bank.hi.len() {
                     let idx = ((pext64_fallback(bank.hi[i], bm_hi) << lb)
                         | pext64_fallback(bank.lo[i], bm_lo)) as usize;
-                    h[idx] += y[i];
+                    h[idx] += u[i];
                 }
             }
             *slot = h;
@@ -698,9 +700,8 @@ pub fn sum_y_order3(
                         ((pext64_fallback(bank.hi[i], bm_hi) << lb)
                             | pext64_fallback(bank.lo[i], bm_lo)) as usize
                     };
-                    let yi = y[i];
-                    h[cell] += yi;
-                    y2s += yi * yi;
+                    h[cell] += u[i];
+                    y2s += wy2[i];
                 }
             }
             out_sy[idx_sh] = h;

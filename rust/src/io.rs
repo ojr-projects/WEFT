@@ -170,12 +170,12 @@ pub fn read_factorial_tsv(
     Ok((bank, cond, is_fg, strata))
 }
 
-/// Read continuous TSV: `seq \t y [\t stratum]`
+/// Read continuous TSV: `seq \t y [\t stratum [\t weight]]`
 pub fn read_continuous_tsv(
     path: &str,
     has_header: bool,
     drop_center: bool,
-) -> Result<(SeqBank, Vec<f64>, Vec<u32>), String> {
+) -> Result<(SeqBank, Vec<f64>, Vec<u32>, Option<Vec<f64>>), String> {
     let mut reader = open_reader(path).map_err(|e| format!("Failed to open '{path}': {e}"))?;
     let mut line = String::new();
     let mut line_no = 0usize;
@@ -183,6 +183,7 @@ pub fn read_continuous_tsv(
     let mut drop_idx: Option<usize> = None;
     let mut y = Vec::new();
     let mut strata = Vec::new();
+    let mut weights: Option<Vec<f64>> = None;
     let mut smap: HashMap<String, u32> = HashMap::new();
 
     loop {
@@ -200,8 +201,15 @@ pub fn read_continuous_tsv(
         let seq = parts.next().ok_or_else(|| format!("Line {line_no}: missing seq"))?;
         let y_s = parts.next().ok_or_else(|| format!("Line {line_no}: missing y"))?;
         let strat_s = parts.next();
+        let w_s = parts.next();
 
-        if line_no == 1 && (has_header || y_s.eq_ignore_ascii_case("y") || y_s.eq_ignore_ascii_case("value") || y_s.eq_ignore_ascii_case("residual")) {
+        if line_no == 1
+            && (has_header
+                || y_s.eq_ignore_ascii_case("y")
+                || y_s.eq_ignore_ascii_case("value")
+                || y_s.eq_ignore_ascii_case("residual")
+                || y_s.eq_ignore_ascii_case("score"))
+        {
             continue;
         }
         let yv: f64 = y_s
@@ -226,10 +234,29 @@ pub fn read_continuous_tsv(
             _ => 0,
         };
         strata.push(sid);
+        if let Some(ws) = w_s {
+            if !ws.trim().is_empty() {
+                let wv: f64 = ws
+                    .trim()
+                    .parse()
+                    .map_err(|_| format!("Line {line_no}: invalid weight '{ws}'"))?;
+                if !wv.is_finite() || wv <= 0.0 {
+                    return Err(format!("Line {line_no}: weight must be finite and > 0, got '{ws}'"));
+                }
+                if weights.is_none() {
+                    weights = Some(vec![1.0; y.len() - 1]);
+                }
+                weights.as_mut().unwrap().push(wv);
+            } else if let Some(wv) = weights.as_mut() {
+                wv.push(1.0);
+            }
+        } else if let Some(wv) = weights.as_mut() {
+            wv.push(1.0);
+        }
     }
 
     let bank = bank.ok_or_else(|| "Input file contained no data rows".to_string())?;
-    Ok((bank, y, strata))
+    Ok((bank, y, strata, weights))
 }
 
 fn ensure_parent_dir(prefix: &str) -> io::Result<()> {
@@ -285,17 +312,20 @@ pub fn write_discrete_outputs(
         let mut w = BufWriter::new(File::create(format!("{prefix}.order1.tsv"))?);
         writeln!(
             w,
-            "pos_idx\toffset\tg2\tp_emp\tp_adj\tkl\teb_kl\texcluded\tcA_A\tcA_C\tcA_G\tcA_T\tcB_A\tcB_C\tcB_G\tcB_T"
+            "pos_idx\toffset\tg2\tp_emp\tp_adj\tp_adj_minp\tperm_mean\tperm_sd\tkl\teb_kl\texcluded\tcA_A\tcA_C\tcA_G\tcA_T\tcB_A\tcB_C\tcB_G\tcB_T"
         )?;
         for r in &out.order1 {
             writeln!(
                 w,
-                "{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.8e}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                "{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.6}\t{:.6}\t{:.8e}\t{:.8e}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
                 r.pos,
                 offsets[r.pos],
                 r.g2,
                 r.p_emp,
                 r.p_adj,
+                r.p_adj_minp,
+                r.perm_mean,
+                r.perm_sd,
                 r.kl,
                 r.eb_kl,
                 u8::from(r.excluded),
@@ -317,12 +347,12 @@ pub fn write_discrete_outputs(
         let mut w = BufWriter::new(File::create(format!("{prefix}.order2.tsv"))?);
         writeln!(
             w,
-            "i\tj\toff1\toff2\tg2\tp_emp\tp_adj\tkl_tot\tkl_1\tkl_2\teb_kl2\twc_lor\tnon_wc_lor\texcluded\tlor_16"
+            "i\tj\toff1\toff2\tg2\tp_emp\tp_adj\tp_adj_minp\tperm_mean\tperm_sd\tkl_tot\tkl_1\tkl_2\teb_kl2\twc_lor\tnon_wc_lor\texcluded\tlor_16"
         )?;
         for r in &out.order2 {
             writeln!(
                 w,
-                "{}\t{}\t{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.6}\t{:.6}\t{}\t{}",
+                "{}\t{}\t{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.6}\t{:.6}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.6}\t{:.6}\t{}\t{}",
                 r.i,
                 r.j,
                 offsets[r.i],
@@ -330,6 +360,9 @@ pub fn write_discrete_outputs(
                 r.g2,
                 r.p_emp,
                 r.p_adj,
+                r.p_adj_minp,
+                r.perm_mean,
+                r.perm_sd,
                 r.kl_tot,
                 r.kl_1,
                 r.kl_2,
@@ -396,6 +429,10 @@ pub fn write_discrete_outputs(
     writeln!(w, "  \"n_strata\": {},", out.n_strata)?;
     writeln!(w, "  \"n_permutable_strata\": {},", out.n_permutable_strata)?;
     writeln!(w, "  \"frac_permutable_fg\": {:.6},", out.frac_permutable_fg)?;
+    writeln!(w, "  \"perm_max_o1_q80\": {:.6},", out.perm_max_o1_q80)?;
+    writeln!(w, "  \"perm_max_o1_q95\": {:.6},", out.perm_max_o1_q95)?;
+    writeln!(w, "  \"perm_max_o2_q80\": {:.6},", out.perm_max_o2_q80)?;
+    writeln!(w, "  \"perm_max_o2_q95\": {:.6},", out.perm_max_o2_q95)?;
     writeln!(w, "  \"len\": {},", offsets.len())?;
     writeln!(w, "  \"max_order\": {},", max_order)?;
     writeln!(w, "  \"n_perm\": {},", n_perm)?;
@@ -527,6 +564,8 @@ pub fn write_factorial_outputs(
     writeln!(w, "  \"n_b2\": {},", out.n_b2)?;
     writeln!(w, "  \"n_strata\": {},", out.n_strata)?;
     writeln!(w, "  \"stratified_stat\": {},", out.stratified_stat)?;
+    writeln!(w, "  \"perm_max_o1_q80\": {:.6},", out.perm_max_o1_q80)?;
+    writeln!(w, "  \"perm_max_o1_q95\": {:.6},", out.perm_max_o1_q95)?;
     writeln!(w, "  \"perm_max_o2_q80\": {:.6},", out.perm_max_o2_q80)?;
     writeln!(w, "  \"perm_max_o2_q95\": {:.6},", out.perm_max_o2_q95)?;
     writeln!(w, "  \"len\": {},", offsets.len())?;
@@ -561,17 +600,20 @@ pub fn write_continuous_outputs(
 
     {
         let mut w = BufWriter::new(File::create(format!("{prefix}.order1.tsv"))?);
-        writeln!(w, "pos_idx\toffset\tf1\tr2_1\tp_emp\tp_adj\teb_r2\texcluded")?;
+        writeln!(w, "pos_idx\toffset\tf1\tr2_1\tp_emp\tp_adj\tp_adj_minp\tperm_mean\tperm_sd\teb_r2\texcluded")?;
         for r in &out.order1 {
             writeln!(
                 w,
-                "{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.8e}\t{}",
+                "{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.6}\t{:.6}\t{:.8e}\t{}",
                 r.pos,
                 offsets[r.pos],
                 r.f1,
                 r.r2_1,
                 r.p_emp,
                 r.p_adj,
+                r.p_adj_minp,
+                r.perm_mean,
+                r.perm_sd,
                 r.eb_r2,
                 u8::from(r.excluded)
             )?;
@@ -583,12 +625,12 @@ pub fn write_continuous_outputs(
         let mut w = BufWriter::new(File::create(format!("{prefix}.order2.tsv"))?);
         writeln!(
             w,
-            "i\tj\toff1\toff2\tf2\tdr2_2\tp_emp\tp_adj\teb_dr2\tdf_int\texcluded\tint_resid_16"
+            "i\tj\toff1\toff2\tf2\tdr2_2\tp_emp\tp_adj\tp_adj_minp\tperm_mean\tperm_sd\teb_dr2\tdf_int\texcluded\tint_resid_16"
         )?;
         for r in &out.order2 {
             writeln!(
                 w,
-                "{}\t{}\t{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.8e}\t{}\t{}\t{}",
+                "{}\t{}\t{}\t{}\t{:.8}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.8e}\t{:.6}\t{:.6}\t{:.8e}\t{}\t{}\t{}",
                 r.i,
                 r.j,
                 offsets[r.i],
@@ -597,6 +639,9 @@ pub fn write_continuous_outputs(
                 r.dr2_2,
                 r.p_emp,
                 r.p_adj,
+                r.p_adj_minp,
+                r.perm_mean,
+                r.perm_sd,
                 r.eb_dr2,
                 r.df_int,
                 u8::from(r.excluded),
@@ -646,6 +691,14 @@ pub fn write_continuous_outputs(
     writeln!(w, "{{")?;
     writeln!(w, "  \"mode\": \"continuous\",")?;
     writeln!(w, "  \"n_seqs\": {},", out.n_seqs)?;
+    writeln!(w, "  \"n_strata\": {},", out.n_strata)?;
+    writeln!(w, "  \"centered_strata\": {},", out.centered_strata)?;
+    writeln!(w, "  \"weighted\": {},", out.weighted)?;
+    writeln!(w, "  \"score_input\": {},", out.score_input)?;
+    writeln!(w, "  \"perm_max_o1_q80\": {:.6},", out.perm_max_o1_q80)?;
+    writeln!(w, "  \"perm_max_o1_q95\": {:.6},", out.perm_max_o1_q95)?;
+    writeln!(w, "  \"perm_max_o2_q80\": {:.6},", out.perm_max_o2_q80)?;
+    writeln!(w, "  \"perm_max_o2_q95\": {:.6},", out.perm_max_o2_q95)?;
     writeln!(w, "  \"len\": {},", offsets.len())?;
     writeln!(w, "  \"max_order\": {},", max_order)?;
     writeln!(w, "  \"n_perm\": {},", n_perm)?;
