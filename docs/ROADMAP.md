@@ -1,0 +1,71 @@
+# WEFT Master Roadmap: Day 5 → v1.0 Release & Manuscript Submission
+
+*Created 2026-11-28 (at commit `80fe779`). Supersedes the Day-0 schedule in `docs/THEORY_AND_PLAN.md` §5.3 as the single master plan (`DEV_INSIGHTS.md` §4).*
+
+> **Current State (Read This First):**
+> - **All Day 1–5 pre-registered gates (`P1–P7`) PASSED**, standalone Rust PEXT CLI (`rust/target/release/weft`) built and verified (`< 5e-9` parity, E6 300-null-screen BH `q=0.05` = `0` false calls, `500k` windows in `1.20s` / `72 MB` RSS).
+> - **First interim audit (`docs/interim_audit.md`) addressed in full (`docs/INTERIM_AUDIT_RESPONSE.md`):** exact stratified $S \times 2 \times 2 \times 4^k$ factorial IPF eliminated Simpson pooling bias (`q80 = 28.8–29.4` across all 12 contrasts), `SBS17a/b` deconvolved as `~10.3 bp` nucleosome minor-groove rotational phasing, PCAWG order-3 nulls passed (`0/6`, $\lambda_3 \approx 1.00$), Steer-5 heteroscedastic residual nulls passed on both PCAWG (`1/40` o1, `2/40` o2) and Wong 2018 5'SS (`2/20` o1, `0/20` o2, `0/20` o3).
+> - **Four draft publication figures rendered & verified** (`benchmarks/results/figures/fig1–fig4`).
+> - **Local hardware remains sufficient for every phase below** (Ryzen 9 7900X 24T + RTX 4070 12 GB + 380 GB free disk; no AWS box needed unless pulling full multi-100 GB gnomAD WGS VCFs).
+
+---
+
+## What Remains to Reach a Reviewer-Proof Paper & v1.0 Release
+
+Every remaining task maps directly to a concrete reviewer objection (`THEORY_AND_PLAN.md` §1, `DEV_INSIGHTS.md` §3.10, `interim_audit.md` Steers 2–5).
+
+---
+
+### Workstream A — External Cohort Replication, Mechanistic Dose-Response & Published Comparators
+*Goal: Rule out single-pipeline/caller bias (Audit Steer 4), add `POLE` (`SBS10a/b`), and benchmark against actual published tool outputs rather than span ceilings alone.*
+
+| ID | Task | Data / Tool | Gate / Exit Criterion | Est. Time (Local) |
+|---|---|---|---|---|
+| **A1** | **Independent external WGS replication (`nonPCAWG`) + `POLE` (`SBS10a/b`)** | ICGC open S3 `WGS_Other.20180413.simple.gz` (217 MB) + `nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv` (312 KB), downloaded via Windows `curl.exe` onto `hg19` | Independent-caller WGS null gate passes (`λ2 ≈ 1.00`, FWER ≤ 0.05); pre-registered replication of `SBS2` `(-4,+2)` & order-3 `(-4,-3,+2)`, `SBS2 vs SBS13` `+2..+7` stratified `dd`, `SBS17b` 10.3-bp wave, `SBS7a` `-5..-2`; first WGS scan of **`POLE` (`SBS10a/b`)** | ~15 min |
+| **A2** | **Mechanistic dose-response & feature validation** | (1) APOBEC `SBS2`/`SBS13` stratified by stem WC-pair length (0..4+ bp) + `SBS2 vs SBS13` replication inside matched stem-length strata; (2) `SBS17b` AT-wave phase check + overlap with published nucleosome/dyad or repeat/chromatin annotations | Monotonic dose-response for APOBEC hairpin stem length; direct test of whether `SBS2 vs SBS13` `+2..+7` divergence persists within fixed stem length & single trinucleotide (`TCA`) | ~15 min |
+| **A3** | **Published `Baymer` & `Roulette` germline residual audit** | Published `Baymer` precomputed 9-mer rates (Zenodo `7843023`) and/or `Roulette` precomputed base-resolution rates on a single held-out chromosome (e.g., `chr22` / `chr21` gnomAD or 1000G rare singletons) | Passes Steer-5 heteroscedastic Bernoulli residual null gate on `chr22`; compares **raw singletons → published `Baymer` 9-mer residuals → published `Roulette` residuals** directly on real germline variants | ~45–60 min |
+| **A4** | **Published comparator sanity controls (`mutation_motif`, `pmsignature`, `vcregression`)** | Run actual `mutation_motif` (or exact 5-mer log-linear table reproduction) on `±2 bp` of `SBS2`/`SBS7a` + cite exact published `vcregression` (Zhou & McCandlish 2022) per-order $R^2$ on Wong 2018 5'SS + check if Wong 2018 `SMN1`/`IKBKAP` exon context tables are publicly downloadable for `BRCA2` vs `SMN1` `dd` | Each comparator reproduces its published/expected performance on its home regime (`DEV_INSIGHTS.md` §3.5), while WEFT quantifies the exact interactions outside their scope | ~30 min |
+
+---
+
+### Workstream B — Deep Neural Network Residual Audit (`SpliceAI` on Local RTX 4070)
+*Goal: Demonstrate Track 2 residual auditing on a flagship 10-kb deep residual CNN (`SpliceAI`), not just statistical/k-mer/MaxEnt models.*
+
+| ID | Task | Data / Tool | Gate / Exit Criterion | Est. Time (Local) |
+|---|---|---|---|---|
+| **B1** | **Set up `SpliceAI` inference on RTX 4070** | PyTorch/ONNX or Keras `SpliceAI` pre-trained 5-model ensemble in an isolated micromamba env; smoke-test on 100 sequences to verify GPU inference speed & exact published scores | Positive control: `SpliceAI` achieves high AUROC (>0.98) on canonical vs decoy GENCODE `chr22` 5'SS (`GT`) and strong correlation on Wong 2018 5'SS constructs embedded in the `BRCA2` minigene flank | ~20–30 min |
+| **B2** | **Calibrated latent-scale residual audit of `SpliceAI` vs `MaxEntScan`** | (a) Wong 2018 held-out test 5'SS (`n=6,078`, embedded in exact `BRCA2` exon 7 minigene sequence!) and/or (b) held-out `chr22` GENCODE canonical vs decoy 5'SS (`GT`, `±20 bp` window, $L=40$) | Passes Steer-5 heteroscedastic residual null gate; directly contrasts **`MaxEntScan` residuals** (missing `+2 (U/C)` & distal flanks) vs **`SpliceAI` residuals** (either certifying PASS or pinpointing specific remaining local/gapped blind spots!) | ~30–45 min |
+
+---
+
+### Workstream C — Rust Core Unification, Second External Audit & `v1.0` Freeze
+*Goal: Unify CLI diagnostics across all 3 modes, close every remaining audit item, and freeze a clean installable `weft v1.0.0` binary.*
+
+| ID | Task | Details | Gate / Exit Criterion | Est. Time |
+|---|---|---|---|---|
+| **C1** | **Unify per-shape diagnostics & `min-P` across all 3 CLI modes** | Mirror our Steer-1 `factorial` diagnostics (`perm_mean`, `perm_sd`, `p_adj_minp`, `perm_max_o2_q80`/`q95`) in `discrete` and `continuous` modes too; add CLI end-to-end integration tests (`rust/tests/cli_integration.rs`) | `cargo test` passes all unit + CLI integration tests; `verify_rust_parity.py` passes (`< 5e-9`); zero warnings | ~30 min |
+| **C2** | **Second full external audit pass** | Request a second review of all previously unread Rust modules (`hoeffding.rs`, `count.rs`, `pack.rs`, `eb.rs`, `io.rs`), the repaired `factorial` IPF, `P6`, `P7`, and Workstreams A–B | Every major steer resolved and logged in `docs/FINAL_AUDIT_RESPONSE.md` | ~30–60 min |
+| **C3** | **Release & packaging polish (`v1.0.0`)** | Minimal reproducible `examples/` demo script (runs in <5 s), version/CLI-args provenance in `summary.json`, clean `cargo install --path rust`, update `README.md`, tag `v1.0.0` | Fresh build + `examples/` passes cleanly from scratch | ~20 min |
+
+---
+
+### Workstream D — Final Paper Figures, Tables & Manuscript Assembly
+*Goal: Freeze all quantitative claims, figures, and supplementary tables on the tagged `v1.0.0` binary.*
+
+| ID | Deliverable | Content |
+|---|---|---|
+| **D1** | **Final 5-Figure Main Panel (`python/viz.py`, 300 DPI PNG + PDF)** | **Fig 1:** Amari $(\eta,\theta)$ unified architecture + multiplicity collapse + E6 300-null calibration & speed/RSS scaling.<br>**Fig 2:** APOBEC3A/B contact map (`SBS2` vs `SBS13` stratified `dd`, `(-4,+2)` WC LOR, order-3 `(-4,-3,+2)` stem stacking, external `nonPCAWG` replication).<br>**Fig 3:** Pan-cancer feature atlas (`SBS17b` 10.3-bp nucleosome wave, `SBS7a` UV, `MMR/MSI_T` alternating dinucleotides, `POLE` `SBS10a/b`, repaired stratified `dd` across all signatures).<br>**Fig 4:** Track 2 Mutation-Model Residual Audits (`Order-1 → 5-mer → 9-mer` on PCAWG + published `Baymer`/`Roulette` germline audit).<br>**Fig 5:** Track 3 Splicing Latent-Scale Residual Audits (Wong 2018 `Linear` vs `GE` vs `MaxEntScan` vs `SpliceAI` + `vcregression` order spectrum). |
+| **D2** | **Main & Supplementary Tables** | Table 1: Competitive landscape & structural white space; Table 2: E6 300-null + PCAWG o2/o3 + Steer-5 heteroscedastic residual null gates; Table 3: Feature-level pan-cancer discovery & external `nonPCAWG` replication; Table 4: Residual-completeness certificates across all audited models. |
+| **D3** | **Manuscript Draft (`paper/`)** | Abstract, Introduction (honest non-claims + white space), Results (3 tracks, feature-level framing), Methods (exact IPF/Hoeffding/stratified `dd`/Knijnenburg GPD math), Discussion (scope boundaries & limitations). |
+
+---
+
+## Recommended Execution Order (Starting Next)
+
+1. **A1 (`nonPCAWG` external WGS replication + `POLE` `SBS10a/b`) + A2 (dose-response)** — highest immediate scientific leverage (~30 min total, 217 MB download via Windows `curl.exe`!).
+2. **C1 (unify `perm_mean`/`min-P` across `discrete`/`continuous` + CLI integration tests)** — quick clean Rust polish before running A3/B2.
+3. **B1–B2 (`SpliceAI` GPU residual audit on RTX 4070)** + **A3–A4 (published `Baymer`/`Roulette` germline audit + `mutation_motif`/`vcregression` checks)**.
+4. **C2 (Second full audit pass)** → **D1–D3 (Final figures, freeze `v1.0.0`, manuscript draft)**.
+
+## Changelog
+- **2026-11-28:** Created `docs/ROADMAP.md` after completing Days 1–5 (`P1–P7`, Rust CLI, E6 audit, locked PCAWG scan, interim audit response, P6/P7 residual audits, draft figures `fig1–fig4`).
