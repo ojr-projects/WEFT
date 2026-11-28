@@ -340,10 +340,14 @@ def main() -> None:
         sub_b2 = sub_c[sub_c["max_abs"] >= 3] if len(sub_c) else pd.DataFrame()
         sub_b4 = sub_c[sub_c["max_abs"] >= 5] if len(sub_c) else pd.DataFrame()
         sub_o3 = df_conf_o3[(df_conf_o3["cohort"] == c) & (df_conf_o3["confirmed"])] if len(df_conf_o3) else pd.DataFrame()
-        top_pairs = [
-            f"({r.off1:+d},{r.off2:+d}) G2v={r.g2_val:.0f} r={r.lor_corr_dv:.2f} WC={r.wc_lor_val:+.2f}"
-            for r in sub_c.sort_values("g2_val", ascending=False).head(4).itertuples(index=False)
-        ]
+        top_pairs = (
+            [
+                f"({r.off1:+d},{r.off2:+d}) G2v={r.g2_val:.0f} r={r.lor_corr_dv:.2f} WC={r.wc_lor_val:+.2f}"
+                for r in sub_c.sort_values("g2_val", ascending=False).head(4).itertuples(index=False)
+            ]
+            if len(sub_c) > 0
+            else []
+        )
         per_cohort_summary.append(
             {
                 "cohort": c,
