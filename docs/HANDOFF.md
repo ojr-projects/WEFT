@@ -19,7 +19,14 @@
     - `SBS2` / `SBS13` vs `SBS5_C`: recovers both **3-nt `(-4,+2)`** (WC `+0.21/+0.23`) and **4-nt `(-5,+2)`** (WC `+0.10`) APOBEC3A hairpin stems; `SBS2 vs SBS13` (`6/6`) cancels `(-4,+2)` and isolates 3'-downstream `+2..+7` divergence (hypothesis for downstream repair differences, not yet mechanistically proved).
     - **7 non-APOBEC signatures** replicate signature-specific beyond-`±2 bp` `dd` features: **`SBS17a/b`** (`16/20` & `27/33`, deconvolved as **`~10.3 bp` nucleosome rotational phasing** — AT peaks at `-12, -2, +9`, GC troughs at `-8/-7, +4/+5, +15`, reproducing Pich et al. 2018 *Cell* de novo!), **`SBS7a`** (`10/10`, upstream `-5..-2` poly-pyrimidine/CPD feature), **`MMR_MSI_T`** (`3/4`, alternating dinucleotide tracts), **`SBS18`** (`2/2`), **`SBS9`** (`2/2`), **`SBS22`** (`3/3`).
   - **Order-3 replication:** `9/12` pass strict 64-cell direction concordance `r_dv > 0.50`, led by **`SBS2 (-4,-3,+2)`** (`G2_val=145.0`, `r_dv = +0.862`, 3-way stem co-stacking `G-T...C` / `C-T...G`).
-  - **Standing Steer-5 rules for `P6`:** audit continuous residuals on the model's latent/link scale (removing global saturation nonlinearities), and pass a real-data heteroscedastic residual null gate before claiming missed interactions.
+- **Track 2 (`P6`) Calibrated Mutation-Model Residual Audits (`benchmarks/p6_mutation_residual_audit.py`):**
+  - **Steer-5 Heteroscedastic Null Gate (40 real-sequence replicates: 20 `SBS2` + 20 `SBS17b`, $\hat p$-quantile stratified):** FWER o1 `1/40` (`2.5%`), o2 `2/40` (`5.0%`) (**PASS**).
+  - **Held-out PCAWG validation residual audits (`Order-1 pmsignature` $\to$ `5-mer mutation_motif` $\to$ `9-mer Baymer-tree`):** `9mer_Baymer` cleanly cancels `[-4..+4]` while leaving out-of-window `≥ ±5 bp` structure glowing in residuals: `SBS2` 4-nt hairpin stems **`(-5,+2)` (`F2=13.3`) & `(-5,+3)` (`8.0`)** (`o1=0/28`); `SBS7a` **`(-5,-4)` (`88.1`), `(-5,-3)` (`30.1`), `(-6,-4)` (`29.0`)** (`12` hits `≥ ±5 bp`); `SBS17b` **10.3-bp nucleosome outward troughs `(-8,-7)` (`97.5`), `(+5,+6)` (`82.9`), `(-9,-8)` (`75.1`)** (`66` hits `≥ ±5 bp`).
+- **Track 3 (`P7`) Splicing Latent-Scale Residual Audits (`benchmarks/p7_splicing_latent_audit.py`):**
+  - **Steer-5 Heteroscedastic Null Gate (20 real-sequence MPSA replicates):** FWER o1 `2/20`, o2 `0/20`, o3 `0/20` (**PASS**).
+  - **Global-Epistasis (GE) scale vs linear scale on Wong 2018 5'SS (`n_train=24,405`, `n_test=6,078`):** Monotonic GE link triples order-1 $R^2$ (`0.190 → 0.563`), isolating true specific epistasis: `GE_Additive` residual audit flags `6/36` pairs (`(-2,-1)` `F2=18.2`, `(+5,+6)` `18.0`) + `6/84` triples (`GE_Pairwise` $R^2=0.707$, `GE_Order3` $R^2=0.737$ with exact **`0/36` o2 & `0/84` o3 PASS certificate**).
+  - **Published `MaxEntScan` (`score5` + monotonic link, $R^2=0.571$):** Residual audit exposes `13/36` pairs & `6/84` triples led by `(-2,-1)`, `(-1,+2)`, `(+2,+5)`, `(-2,-1,+2)` — automatically diagnosing `MaxEntScan`'s factored-`GT` architectural blind spot to `+2 (U/C)` couplings!
+- **Publication Figures (`python/viz.py` $\to$ `benchmarks/results/figures/`):** Rendered & visually verified `fig1_apobec_contact_map.png`, `fig2_pancancer_features.png`, `fig3_p6_residual_audit.png`, and `fig4_p7_splicing_audit.png`.
 
 ## 2. Environment & Cached Local Data
 
@@ -31,13 +38,12 @@
   - `data/pilot/tcga_blca/TCGA-BLCA_snvs.tsv.gz` (79 open-access hg38 MAFs, 56,902 SNVs)
   - `data/pilot/tcga_skcm/TCGA-SKCM_snvs.tsv.gz` (25 open-access hg38 MAFs, 113,729 SNVs)
 
-## 3. Next Steps (Day 5+ Priorities)
+## 3. Next Steps (Paper & External-Validation Priorities)
 
-1. **Track 2 Residual Audits (`P6`) & Track 3 Splicing Benchmark (`P7` full):**
-   - Audit held-out prediction residuals $r_i = y_i - \hat f(x_i)$ of **`Baymer` / `Roulette` / `MuRaL`** (mutation rates, e.g., held-out germline / APOBEC mutations) and **`MaxEntScan` / `SpliceAI`** (splicing), plus Wong 2018 order-3 residuals & `vcregression` per-order $R^2$ comparison and `BRCA2` vs. `SMN1` factorial `dd`.
-2. **Publication-Grade 2D Sequence-Epistasis Contact Maps (`python/viz.py`):**
-   - Install `matplotlib` (or use an env with it) and render iconic 2D contact maps (diagonal = order-1, upper triangle = order-2 IPF/Hoeffding, lower triangle = factorial `dd` or residual audit, side panel = Amari/Hoeffding per-order spectrum) for `SBS2` vs `SBS13`, `SBS7a`, `SBS17b`, `MMR_MSI_T`, and Track 2 residual audits!
-3. *(Optional extension for `P5`):* Add open-access **POLE (`TCGA-UCEC`/`COAD`)** with CDS-frame-matched controls or `nonPCAWG` WGS (`WGS_Other.20180413.simple.gz`) to round out the atlas with `SBS10a/b`.
+All core predictions **`P1–P7`** and the interim audit follow-ups have passed. High-leverage next steps for manuscript submission:
+1. **Independent Cohort & Caller Validation (Audit Steer 4):** Replicate top features (`SBS2 (-4,+2)` & `(-4,-3,+2)`, `SBS2 vs SBS13` `+2..+7`, `SBS17b` 10.3-bp nucleosome wave, `SBS7a` `-5..-2`) on an independent open-access WGS cohort/caller (e.g., `nonPCAWG` `WGS_Other.20180413.simple.gz` on ICGC open S3, which also adds `POLE` `SBS10a/b`!) + germline `Roulette`/`Baymer` precomputed tables.
+2. **Real `SpliceAI` Residual Audit (RTX 4070):** Score held-out human genomic 5'SS/3'SS variants or Wong 2018 5'SS constructs with `SpliceAI` on the local RTX 4070 and audit its held-out residuals with `weft continuous`.
+3. **Second Audit Pass + Manuscript Draft:** Run a second audit pass covering `hoeffding.rs`, `count.rs`, `pack.rs`, `eb.rs`, `P6`, and `P7`, then draft the paper around `fig1`–`fig4`.
 
 ## 4. Standing User Preferences & Lessons
 
