@@ -1,19 +1,22 @@
 # WEFT: Session Handoff (Read This First)
 
-*Written 2026-11-28 at the end of Day-1 falsification pilot (all gates PASS).*
+*Updated 2026-11-28 after Day-3 Production Rust PEXT CLI build, parity checks, and E6 100-null-screen real-genome audit (all gates PASS).*
 
 ## 1. Current State
 
 - **Repo:** `~/code/WEFT` (`git@github.com:ojr-projects/WEFT.git`, branch `main`, noreply git email already configured locally; commit and push freely).
 - **Theory & Novelty Audit:** `docs/THEORY_AND_PLAN.md` (novelty check against ~20 methods incl. `mutation_motif`, `pmsignature`, `Baymer`, `kmerPaPa`, `Roulette`, `MuRaL`, `MaxEntScan`, `vcregression`, `SQUID`, `SHAP-IQ`; unified Amari dual $(\eta, \theta)$ theory; benchmark matrix; predictions `P1–P7`; kill criteria).
 - **Playbook:** `docs/DEV_INSIGHTS.md` (carried over from Comsequent & HASTUR).
-- **Day-1 Falsification Pilot:** `pilot/weft_pilot.py` + `pilot/PILOT_RESULTS.md`.
-  - **All Day-1/2 gates PASSED (clear GO):**
-    - Synthetic & oracle checks (`pilot/test_synthetic_oracles.py`): Amari Pythagorean error `7.5e-17`; zero-marginal WC hairpin `0` o1 / exact `[(-6,+3), (-5,+2), (-4,+1)]`; factorial `dd` cancels shared stem; continuous weighted ANOVA zero leakage on correlated DNA; synthetic null FWER `1/20` (o1), `0/20` (o2), $\lambda_2=1.011$.
-    - `P1/P2` real-genome `hg38 chr1` nulls (`pilot/p1_real_genome_nulls.py`): repeat-masked `matched_all` `0/20`, `matched GC-selected` `0/20` ($\lambda_2=1.016$), unmatched GC oracle-fail `10/10`; unmasked `matched_all` `2/20`, `matched GC-selected` `0/20` ($\lambda_2=1.010$).
-    - `P3` TCGA-BLCA APOBEC3A (`pilot/p3_apobec_tcga_pilot.py`, 40,746 unique C>T/G loci, `11.3s`): exonic null `0/0` ($\lambda_2=1.038$); de novo recovery (no folding prior) of 3-nt hairpin loop stems `(-4,+2)` ($G^2=973.7$, WC LOR `+0.267` vs `-0.089`), `(-3,+1)` ($G^2=580.6$), `(-5,+3)` ($G^2=216.2$) and 4-nt stems `(-4,+1)`, `(-5,+2)`.
-    - `P4` 2×2 Factorial `dd` (`pilot/p4_factorial_dd_blca_vs_skcm.py`, BLCA APOBEC vs. SKCM UV, `16.0s`): collapsed bulk $\lambda$ from `6.01` $\to$ `1.385` (`1.311` TpC-only), cancelled all distal WXS exon/intron bleed artifacts, and left 18/276 pairs strictly inside `[-5, +5]` cleanly separating APOBEC3A WC hairpins from UV extended CPD couplings (`(-2,-1)`, `(+1,+2)`, `(-1,+2)`, `(-2,+1)`).
-    - `P7` Wong 2018 5'SS MPSA (`pilot/p7_mpsa_5ss_pilot.py`, `0.90s`): additive residual audit yields `0/9` o1 and `10/36` FWER epistatic pairs (`(-1,+3)`, `(-2,-1)`, ...); pairwise residual audit returns `0/9` o1 and `0/36` o2 (exact PASS certificate).
+- **Day-1 Falsification Pilot:** `pilot/weft_pilot.py` + `pilot/PILOT_RESULTS.md` (all gates `P1–P4`, `P7` PASSED).
+- **Day-3 Production Rust PEXT CLI (`rust/` + `python/weft_cli.py`):**
+  - Standalone CLI `rust/target/release/weft` with subcommands `discrete`, `factorial`, `continuous`, plain/`.gz`/stdin TSV I/O, runtime `BMI2` hardware `_pext_u64` dispatch (4-shape L1-batched fast path for $L \le 32$, dual-`u64` wide path up to $L = 64$), orders $k = 1, 2, 3$, exact $2 \times 4^k$ & $2 \times 2 \times 4^k$ IPF, Amari per-order KL ($k=1,2,3$), pre-factored Cholesky weighted $4^k$ ANOVA, order-wise EB shrinkage, deterministic thread-count-independent stratified Westfall–Young max-$T$ + Knijnenburg AD-gated profile-MLE GPD tail, and frozen-strata diagnostics (`n_permutable_strata`, `frac_permutable_fg`).
+  - **Parity & Oracles (`benchmarks/verify_rust_parity.py`):** 6/6 Rust unit tests + `< 5e-9` numerical parity against `pilot/weft_pilot.py` across discrete, factorial `dd`, continuous ANOVA, wide `L=40` ($\pm 20\text{ bp}$), pure order-3 discrete/continuous oracles (Amari-3 error `1.2e-11`), exact thread determinism (`1` vs `16` threads = `0.0` diff), and real Wong 2018 5'SS MPSA (`N=30,483`, `k=1..3`, `R=500` in `0.067s`, finding `22/84` order-3 epistatic triples led by `(-1,+2,+3)`). *(Also caught & fixed two real Day-1 pilot bugs: missing RNA `U` in `pilot/weft_pilot.py` `BASE_LUT`, and interleaved-vs-concatenated `st_i` stratum misalignment in `pilot/p1_real_genome_nulls.py`.)*
+  - **E6 100-Null-Screen Real-Genome BH FDR Audit (`benchmarks/e6_null_screen_audit.py`, `hg38 chr1`, $\pm 15\text{ bp}$, $R=1{,}000$, `exclude_offsets=[-1,1]`):**
+    - Repeat-masked `matched_all` (`100` screens, `k=1..3`, `mean_cli=0.71s`): o1 FWER `2/100` (`BH=0`, `KS_p=0.526`, $\lambda=1.001$), o2 FWER `1/100` (`BH=0`, `KS_p=0.505`, $\lambda=1.017$), o3 FWER `5/100` (`BH=0`, `KS_p=0.993`, $\lambda=1.056$).
+    - Repeat-masked `matched_gc_hard` (`100` screens, `k=1..2`, `0.04s`): o1 `2/100` (`BH=0`, `KS_p=0.387`, $\lambda=1.010$), o2 `8/100` (`BH=0`, `KS_p=0.101`, $\lambda=1.002$).
+    - Unmasked with repeats `matched_all` (`100` screens, `k=1..2`, `0.02s`): o1 `2/100` (`BH=0`, `KS_p=0.998`, $\lambda=0.979$), o2 `6/100` (`BH=0`, `KS_p=0.560`, $\lambda=1.025$).
+    - Oracle-fail unmatched GC (`10` screens): `10/10` o1 & `10/10` o2 (`BH=10/10`).
+  - **Benchmarks (`benchmarks/bench_rust_core.py`, Ryzen 9 7900X 24T):** `500k` windows (`L=30`, `k≤2`, `R=1000`) = `1.20s` / `72 MB` RSS; `100k` windows (`L=30`, `k≤3`, `R=1000`) = `2.50s` / `44 MB` RSS; `200k` factorial `dd` (`L=30`, `k≤2`, `R=1000`) = `1.11s` / `51 MB` RSS; `100k` continuous (`L=30`, `k≤2`, `R=1000`) = `1.17s` / `29 MB` RSS.
 
 ## 2. Environment & Cached Local Data
 
@@ -25,16 +28,12 @@
   - `data/pilot/tcga_blca/TCGA-BLCA_snvs.tsv.gz` (79 open-access hg38 MAFs, 56,902 SNVs)
   - `data/pilot/tcga_skcm/TCGA-SKCM_snvs.tsv.gz` (25 open-access hg38 MAFs, 113,729 SNVs)
 
-## 3. Next Steps (Day 3+ Priorities)
+## 3. Next Steps (Day 4+ Priorities)
 
-1. **Production Rust PEXT Core (`rust/`):**
-   - Port anchored $4^k$ PEXT counting (`u64` 2-bit packed windows up to $L=32$, plus N-mask) with orders **$k = 1, 2, 3$** across $\pm 15\text{–}25\text{ bp}$ ($435$ pairs of $16$ cells; $4{,}060$ triples of $64$ cells).
-   - Implement exact $2 \times 4^k$ IPF, $2 \times 2 \times 4^k$ factorial `dd` IPF, Amari per-order KL, exact weighted $4^k$ ANOVA / Hoeffding continuous mode, order-wise EB shrinkage, and stratified additive Westfall–Young max-$T$ ($R = 1{,}000\text{–}5{,}000$) + Knijnenburg GPD tail (with `exclude_positions` for conditioned offsets).
-   - **Verification gates:** byte/numerical parity with `pilot/weft_pilot.py` on order-1/2 fixtures, AND an **E6-style 100-null-screen BH FDR audit** verifying deep-tail GPD calibration across many screens.
-2. **Locked Pan-Cancer Multi-Signature Discovery Scan (`P5`):**
+1. **Locked Pan-Cancer Multi-Signature Discovery Scan (`P5`):**
    - Pull open-access cohorts across **POLE (`TCGA-UCEC` / `COAD`)**, **MMR/MSI**, **UV (`SKCM`)**, **APOBEC3A vs. APOBEC3B (`BLCA`/`BRCA`)**, **smoking (`LUAD`)**, and ideally **WGS** (PCAWG open-access / germline singletons) — or strictly CDS-frame-matched controls for WXS (avoiding the $\pm 250\text{ bp}$ exon/intron bleed diagnosed in `P3`).
    - Register a SHA256-locked **50/50 donor discovery vs. held-out confirmation split** before inspecting discovery hits; benchmark head-to-head against `mutation_motif` ($\pm 2\text{ bp}$), `pmsignature`, and `Baymer`.
-3. **Track 2 Residual Audits (`P6`) & Iconic 2D Contact-Map Visualization:**
+2. **Track 2 Residual Audits (`P6`) & Iconic 2D Contact-Map Visualization:**
    - Audit held-out prediction residuals $r_i = y_i - \hat f(x_i)$ of **`Baymer` / `Roulette` / `MuRaL`** (mutation rates) and **`MaxEntScan` / `SpliceAI`** (splicing), plus Wong 2018 order-3 residuals and `BRCA2` vs. `SMN1` factorial `dd`.
    - Build publication-grade **2D sequence-epistasis contact maps** (diagonal = order-1, upper triangle = order-2 IPF/Hoeffding, lower triangle = factorial `dd` or residual audit, side panel = Amari/Hoeffding per-order spectrum) — and wire cleanly for `~/code/Hassering` integration if desired.
 

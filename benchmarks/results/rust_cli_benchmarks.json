@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Discrete +-15bp k=1..2 (N=100k, R=2000)",
+    "mode": "discrete",
+    "N": 100000,
+    "L": 30,
+    "max_order": 2,
+    "n_perm": 2000,
+    "cli_sec": 0.455,
+    "wall_sec": 0.46,
+    "peak_rss_mb": 17.4
+  },
+  {
+    "name": "Discrete +-15bp k=1..2 (N=500k, R=1000)",
+    "mode": "discrete",
+    "N": 500000,
+    "L": 30,
+    "max_order": 2,
+    "n_perm": 1000,
+    "cli_sec": 1.1953,
+    "wall_sec": 1.202,
+    "peak_rss_mb": 72.0
+  },
+  {
+    "name": "Discrete +-15bp k=1..3 (N=100k, R=1000)",
+    "mode": "discrete",
+    "N": 100000,
+    "L": 30,
+    "max_order": 3,
+    "n_perm": 1000,
+    "cli_sec": 2.5018,
+    "wall_sec": 2.513,
+    "peak_rss_mb": 43.6
+  },
+  {
+    "name": "Discrete +-20bp k=1..2 (N=100k, R=1000)",
+    "mode": "discrete",
+    "N": 100000,
+    "L": 40,
+    "max_order": 2,
+    "n_perm": 1000,
+    "cli_sec": 1.112,
+    "wall_sec": 1.119,
+    "peak_rss_mb": 22.9
+  },
+  {
+    "name": "Factorial dd +-15bp k=1..2 (N=200k, R=1000)",
+    "mode": "factorial",
+    "N": 200000,
+    "L": 30,
+    "max_order": 2,
+    "n_perm": 1000,
+    "cli_sec": 1.1107,
+    "wall_sec": 1.117,
+    "peak_rss_mb": 51.4
+  },
+  {
+    "name": "Continuous +-15bp k=1..2 (N=100k, R=1000)",
+    "mode": "continuous",
+    "N": 100000,
+    "L": 30,
+    "max_order": 2,
+    "n_perm": 1000,
+    "cli_sec": 1.1729,
+    "wall_sec": 1.178,
+    "peak_rss_mb": 28.7
+  }
+]

@@ -15,8 +15,28 @@ WEFT unifies the surviving mathematical and computational cores of **Comsequent*
 2. **Continuous readouts & model residuals (Dual View B):** Exact weighted $4^k$ ANOVA / $Q$-orthonormal Hoeffding–Walsh–Hadamard decomposition of continuous outcomes (MPRA PSI, DMS fitness) and held-out prediction residuals $r_i = y_i - \hat f(x_i)$ of SOTA models (`Baymer`, `Roulette`, `MuRaL`, `MaxEntScan`, `SpliceAI`).
 3. **Exact calibration:** Stratified additive Westfall–Young permutation max-$T$ ($R = 1{,}000\text{–}5{,}000$ within trinucleotide $\times$ local-genomic-bin strata + Knijnenburg GPD tail) and order-wise Empirical Bayes shrinkage.
 
+## Quick Start (Standalone Rust CLI)
+
+```bash
+cd rust && cargo build --release
+./target/release/weft --help
+
+# Discrete 2x4^k IPF + Amari KL (orders 1..3, +-15 bp, stratified Westfall-Young max-T)
+./target/release/weft discrete -i windows.tsv.gz -o results/run \
+  --max-order 3 --n-perm 2000 --exclude-offsets -1,1
+
+# 2x2x4^k factorial difference-in-differences (dd)
+./target/release/weft factorial -i cohorts.tsv.gz -o results/dd --max-order 2 --n-perm 1000
+
+# Continuous / deep-model residual audit (weighted 4^k ANOVA)
+./target/release/weft continuous -i residuals.tsv.gz -o results/audit --max-order 3 --n-perm 1000
+```
+
+Supports plain `.tsv`, `.tsv.gz`, or stdin (`-`), anchored windows up to $L = 64\text{ bp}$ ($\pm 32\text{ bp}$), runtime BMI2 hardware `_pext_u64` dispatch, and a thin Python wrapper (`python/weft_cli.py`).
+
 ## Status
 
-**Day 1–2 Falsification Pilot PASSED (GO).** All real-genome null calibration (`P1`/`P2`) and biological pilot gates (`P3` TCGA-BLCA APOBEC3A hairpins, `P4` BLCA vs. SKCM 2×2 factorial `dd`, `P7` Wong 2018 5'SS residual audit) passed in Python (`pilot/PILOT_RESULTS.md`). Ready for Day 3+ Rust PEXT core and locked discovery scans — see `docs/HANDOFF.md`.
+- **Day 1–2 Falsification Pilot PASSED (GO):** Real-genome null calibration (`P1`/`P2`) and biological pilots (`P3` TCGA-BLCA APOBEC3A hairpins, `P4` BLCA vs. SKCM 2×2 factorial `dd`, `P7` Wong 2018 5'SS residual audit) passed (`pilot/PILOT_RESULTS.md`).
+- **Day 3 Production Rust PEXT CLI PASSED:** Standalone `weft` binary (`rust/`) verified to `< 5e-9` numerical parity against the Python pilot across discrete, factorial `dd`, continuous ANOVA, wide `L=40` windows, and order-3 oracles (`benchmarks/verify_rust_parity.py`); passed E6 300-null-screen real-`hg38` BH FDR & uniformity audit (`0` BH false discoveries at `q=0.05` across masked o1/o2/o3, hard-GC, and unmasked-with-repeats; `benchmarks/e6_null_screen_audit.py`); runs `500k` windows (`±15 bp`, `k≤2`, `R=1,000`) in **`1.20s` / `72 MB` RSS** and `100k` windows (`k≤3`, `R=1,000`) in **`2.50s` / `44 MB` RSS**.
 
-See `docs/THEORY_AND_PLAN.md` for the full novelty audit, mathematical unification, benchmark comparators, prediction registry, and kill criteria.
+See `docs/THEORY_AND_PLAN.md` for the full novelty audit, mathematical unification, benchmark comparators, prediction registry, and kill criteria, and `docs/HANDOFF.md` for next priorities (`P5` locked pan-cancer scan & `P6` Track 2 residual audits).

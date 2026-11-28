@@ -113,7 +113,7 @@ def eval_regime(name: str, X: np.ndarray, tri: np.ndarray, bins: np.ndarray, gc:
             strata_full = (bins // 10) * 16 + tri
             sub_idx = rng.choice(pool_idx, size=min(25000, len(pool_idx)), replace=False)
             st = strata_full[sub_idx]
-            fg_sel, bg_sel, st_sel = [], [], []
+            fg_sel, bg_sel = [], []
             for sv in np.unique(st):
                 m = sub_idx[st == sv]
                 if len(m) < 5:
@@ -123,14 +123,16 @@ def eval_regime(name: str, X: np.ndarray, tri: np.ndarray, bins: np.ndarray, gc:
                 bg_part = m[nf : nf + 4 * nf]
                 fg_sel.append(m[:nf])
                 bg_sel.append(bg_part)
-                st_sel.append(np.full(nf + len(bg_part), sv, dtype=np.int64))
             fg_i = np.concatenate(fg_sel)
             bg_i = np.concatenate(bg_sel)
-            st_i = np.concatenate(st_sel)
             idx_all = np.concatenate([fg_i, bg_i])
+            st_i = strata_full[idx_all]
             is_fg = np.zeros(len(idx_all), dtype=bool)
             is_fg[: len(fg_i)] = True
-            res = run_discrete_weft(X[idx_all], is_fg, strata=st_i, n_perm=n_perm, seed=2000 + rep)
+            res = run_discrete_weft(
+                X[idx_all], is_fg, strata=st_i, n_perm=n_perm, seed=2000 + rep,
+                exclude_positions={W - 1, W},
+            )
 
         elif mode == "unmatched_gc_oracle_fail":
             fg_i = rng.choice(high_gc_idx, size=n_fg_target, replace=False)

@@ -11,6 +11,8 @@ BASES = "ACGT"
 BASE_LUT = np.full(256, 4, dtype=np.uint8)
 for _i, _ch in enumerate(b"ACGTacgt"):
     BASE_LUT[_ch] = _i % 4
+BASE_LUT[ord("U")] = 3
+BASE_LUT[ord("u")] = 3
 
 
 def encode_seqs(seqs: list[str]) -> np.ndarray:
@@ -261,8 +263,9 @@ def continuous_anova_order12(
     rhs_vec = Y2.reshape(P, 16)
     # A[p] = D^T diag(w[p]) D -> einsum('pi,ij,ik->pjk')
     A = np.einsum("pi,ij,ik->pjk", w, D, D)
-    # Tiny ridge only if rank-deficient (missing row/col margin)
-    A[:, np.arange(7), np.arange(7)] += 1e-12
+    # Scale-invariant tiny ridge only for rank-deficient (missing row/col margin) tables
+    diag_scale = np.maximum(np.max(np.diagonal(A, axis1=1, axis2=2), axis=1), 1.0)
+    A[:, np.arange(7), np.arange(7)] += (1e-12 * diag_scale)[:, None]
     b_rhs = rhs_vec @ D  # (P, 7)
     theta = np.linalg.solve(A, b_rhs[..., None])[..., 0]  # (P, 7)
     pred_add = theta @ D.T  # (P, 16)
