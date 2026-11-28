@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# WEFT / Rust / bioinformatics large artifacts
+/target/
+data/
+*.fa
+*.fa.gz
+*.fna
+*.fna.gz
+*.2bit
+*.vcf
+*.vcf.gz
+*.maf
+*.maf.gz
+*.bam
+*.bai
+*.npy
+*.npz
+*.parquet
+*.local.env
+*.pem
