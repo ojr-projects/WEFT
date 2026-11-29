@@ -1,0 +1,366 @@
+{
+  "chr22_meta": {
+    "A>C": {
+      "n_test": 49310,
+      "n_fg_test": 11589,
+      "roulette_unique_mr": 38,
+      "models": {
+        "Baymer_3mer": {
+          "total_weight": 9592.4
+        },
+        "Baymer_5mer": {
+          "total_weight": 9512.4
+        },
+        "Baymer_7mer": {
+          "total_weight": 9439.1
+        },
+        "Baymer_9mer": {
+          "total_weight": 9395.3
+        },
+        "Roulette_v5.2": {
+          "total_weight": 9320.4
+        }
+      }
+    },
+    "A>G": {
+      "n_test": 144298,
+      "n_fg_test": 41153,
+      "roulette_unique_mr": 74,
+      "models": {
+        "Baymer_3mer": {
+          "total_weight": 28851.1
+        },
+        "Baymer_5mer": {
+          "total_weight": 28202.2
+        },
+        "Baymer_7mer": {
+          "total_weight": 28034.6
+        },
+        "Baymer_9mer": {
+          "total_weight": 27931.0
+        },
+        "Roulette_v5.2": {
+          "total_weight": 27734.2
+        }
+      }
+    },
+    "A>T": {
+      "n_test": 43972,
+      "n_fg_test": 9866,
+      "roulette_unique_mr": 81,
+      "models": {
+        "Baymer_3mer": {
+          "total_weight": 8605.5
+        },
+        "Baymer_5mer": {
+          "total_weight": 8498.1
+        },
+        "Baymer_7mer": {
+          "total_weight": 8442.3
+        },
+        "Baymer_9mer": {
+          "total_weight": 8398.9
+        },
+        "Roulette_v5.2": {
+          "total_weight": 8158.2
+        }
+      }
+    },
+    "C>A": {
+      "n_test": 85256,
+      "n_fg_test": 20659,
+      "roulette_unique_mr": 59,
+      "models": {
+        "Baymer_3mer": {
+          "total_weight": 16032.1
+        },
+        "Baymer_5mer": {
+          "total_weight": 15674.0
+        },
+        "Baymer_7mer": {
+          "total_weight": 15469.8
+        },
+        "Baymer_9mer": {
+          "total_weight": 15329.7
+        },
+        "Roulette_v5.2": {
+          "total_weight": 15052.4
+        }
+      }
+    },
+    "C>G": {
+      "n_test": 88110,
+      "n_fg_test": 22009,
+      "roulette_unique_mr": 41,
+      "models": {
+        "Baymer_3mer": {
+          "total_weight": 16380.8
+        },
+        "Baymer_5mer": {
+          "total_weight": 16137.6
+        },
+        "Baymer_7mer": {
+          "total_weight": 15936.1
+        },
+        "Baymer_9mer": {
+          "total_weight": 15829.6
+        },
+        "Roulette_v5.2": {
+          "total_weight": 16112.3
+        }
+      }
+    },
+    "C>T": {
+      "n_test": 195010,
+      "n_fg_test": 98603,
+      "roulette_unique_mr": 95,
+      "models": {
+        "Baymer_3mer": {
+          "total_weight": 39704.3
+        },
+        "Baymer_5mer": {
+          "total_weight": 39543.6
+        },
+        "Baymer_7mer": {
+          "total_weight": 39488.3
+        },
+        "Baymer_9mer": {
+          "total_weight": 39442.7
+        },
+        "Roulette_v5.2": {
+          "total_weight": 39087.3
+        }
+      }
+    },
+    "C>T_CpG": {
+      "n_test": 44077,
+      "n_fg_test": 38928,
+      "roulette_unique_mr": 85,
+      "models": {
+        "Baymer_3mer": {
+          "total_weight": 5158.0,
+          "sig_o1": 7,
+          "sig_o2": 8,
+          "q80_o1": 3.68,
+          "q95_o1": 4.7,
+          "q80_o2": 3.03,
+          "q95_o2": 3.46
+        },
+        "Baymer_5mer": {
+          "total_weight": 5154.6,
+          "sig_o1": 6,
+          "sig_o2": 8,
+          "q80_o1": 3.43,
+          "q95_o1": 4.35,
+          "q80_o2": 3.02,
+          "q95_o2": 3.4
+        },
+        "Baymer_7mer": {
+          "total_weight": 5163.4,
+          "sig_o1": 6,
+          "sig_o2": 5,
+          "q80_o1": 3.56,
+          "q95_o1": 4.61,
+          "q80_o2": 2.98,
+          "q95_o2": 3.42
+        },
+        "Baymer_9mer": {
+          "total_weight": 5168.1,
+          "sig_o1": 5,
+          "sig_o2": 4,
+          "q80_o1": 3.66,
+          "q95_o1": 4.76,
+          "q80_o2": 3.0,
+          "q95_o2": 3.36
+        },
+        "Roulette_v5.2": {
+          "total_weight": 4877.4,
+          "sig_o1": 0,
+          "sig_o2": 0,
+          "q80_o1": 3.64,
+          "q95_o1": 4.76,
+          "q80_o2": 3.04,
+          "q95_o2": 3.54
+        }
+      }
+    },
+    "C>T_nonCpG": {
+      "n_test": 150932,
+      "n_fg_test": 56123,
+      "roulette_unique_mr": 43,
+      "models": {
+        "Baymer_3mer": {
+          "total_weight": 35286.0
+        },
+        "Baymer_5mer": {
+          "total_weight": 35116.6
+        },
+        "Baymer_7mer": {
+          "total_weight": 35054.6
+        },
+        "Baymer_9mer": {
+          "total_weight": 35008.7
+        },
+        "Roulette_v5.2": {
+          "total_weight": 34973.9
+        }
+      }
+    }
+  },
+  "chr18_AC_baymer9_summary": {
+    "total_weight": 25998.8,
+    "sig_o1": 16,
+    "sig_o2": 15,
+    "q80_o1": 3.57,
+    "q95_o1": 4.61,
+    "n_positions_gc_minus_at_negative": 18,
+    "pos_signed_gc_minus_at": [
+      {
+        "offset": -10,
+        "gc_minus_at_resid": -0.04758,
+        "mean_gc": -0.02979,
+        "mean_at": 0.01779
+      },
+      {
+        "offset": -9,
+        "gc_minus_at_resid": -0.01312,
+        "mean_gc": -0.00818,
+        "mean_at": 0.00494
+      },
+      {
+        "offset": -8,
+        "gc_minus_at_resid": -0.1022,
+        "mean_gc": -0.06432,
+        "mean_at": 0.03789
+      },
+      {
+        "offset": -7,
+        "gc_minus_at_resid": -0.0517,
+        "mean_gc": -0.03242,
+        "mean_at": 0.01928
+      },
+      {
+        "offset": -6,
+        "gc_minus_at_resid": -0.01678,
+        "mean_gc": -0.01048,
+        "mean_at": 0.0063
+      },
+      {
+        "offset": -5,
+        "gc_minus_at_resid": 0.04263,
+        "mean_gc": 0.02665,
+        "mean_at": -0.01598
+      },
+      {
+        "offset": -4,
+        "gc_minus_at_resid": -0.03602,
+        "mean_gc": -0.02265,
+        "mean_at": 0.01337
+      },
+      {
+        "offset": -3,
+        "gc_minus_at_resid": -0.03525,
+        "mean_gc": -0.02232,
+        "mean_at": 0.01293
+      },
+      {
+        "offset": -2,
+        "gc_minus_at_resid": -0.05033,
+        "mean_gc": -0.03188,
+        "mean_at": 0.01846
+      },
+      {
+        "offset": -1,
+        "gc_minus_at_resid": -0.14222,
+        "mean_gc": -0.07886,
+        "mean_at": 0.06336
+      },
+      {
+        "offset": 1,
+        "gc_minus_at_resid": 0.06958,
+        "mean_gc": 0.04222,
+        "mean_at": -0.02737
+      },
+      {
+        "offset": 2,
+        "gc_minus_at_resid": -0.04099,
+        "mean_gc": -0.02644,
+        "mean_at": 0.01454
+      },
+      {
+        "offset": 3,
+        "gc_minus_at_resid": -0.07411,
+        "mean_gc": -0.04684,
+        "mean_at": 0.02727
+      },
+      {
+        "offset": 4,
+        "gc_minus_at_resid": -0.07953,
+        "mean_gc": -0.05024,
+        "mean_at": 0.02929
+      },
+      {
+        "offset": 5,
+        "gc_minus_at_resid": -0.06558,
+        "mean_gc": -0.04092,
+        "mean_at": 0.02467
+      },
+      {
+        "offset": 6,
+        "gc_minus_at_resid": -0.01372,
+        "mean_gc": -0.00859,
+        "mean_at": 0.00513
+      },
+      {
+        "offset": 7,
+        "gc_minus_at_resid": -0.04717,
+        "mean_gc": -0.02945,
+        "mean_at": 0.01772
+      },
+      {
+        "offset": 8,
+        "gc_minus_at_resid": -0.03968,
+        "mean_gc": -0.02467,
+        "mean_at": 0.01501
+      },
+      {
+        "offset": 9,
+        "gc_minus_at_resid": -0.03928,
+        "mean_gc": -0.02459,
+        "mean_at": 0.01469
+      },
+      {
+        "offset": 10,
+        "gc_minus_at_resid": -0.05186,
+        "mean_gc": -0.03233,
+        "mean_at": 0.01953
+      }
+    ]
+  },
+  "chr22_unmasked_sampler_check": {
+    "A>C": {
+      "n_test": 49758,
+      "total_weight": 9463.7,
+      "sig_o1": 1,
+      "sig_o2": 0,
+      "max_F1": 5.88,
+      "max_F2": 3.29
+    },
+    "C>T_nonCpG": {
+      "n_test": 326048,
+      "total_weight": 46559.0,
+      "sig_o1": 5,
+      "sig_o2": 0,
+      "max_F1": 9.74,
+      "max_F2": 3.63
+    },
+    "C>T_CpG": {
+      "n_test": 54421,
+      "total_weight": 11502.9,
+      "sig_o1": 10,
+      "sig_o2": 11,
+      "max_F1": 15.12,
+      "max_F2": 7.98
+    }
+  }
+}

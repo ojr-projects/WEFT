@@ -1,0 +1,174 @@
+{
+  "hard5chrom_5ss": {
+    "n_test": 11240,
+    "n_pos_test": 4240,
+    "MaxEntScan": {
+      "n_tested_o1": 37,
+      "n_tested_o2": 666,
+      "total_weight": 2457.6,
+      "eff_n": 10997.2,
+      "sig_o1": 34,
+      "sig_o2": 116,
+      "q80_o1": 3.95,
+      "q95_o1": 5.0,
+      "q80_o2": 3.97,
+      "q95_o2": 5.11,
+      "top10_sites_u2_frac": 0.0027,
+      "top10_sites_w_frac": 0.001
+    },
+    "SpliceAI_10k": {
+      "n_tested_o1": 37,
+      "n_tested_o2": 666,
+      "total_weight": 266.2,
+      "eff_n": 1779.1,
+      "sig_o1": 0,
+      "sig_o2": 0,
+      "q80_o1": 1.39,
+      "q95_o1": 1.83,
+      "q80_o2": 1.4,
+      "q95_o2": 1.76,
+      "top10_sites_u2_frac": 0.0453,
+      "top10_sites_w_frac": 0.0094
+    }
+  },
+  "hard5chrom_3ss": {
+    "n_test": 12899,
+    "n_pos_test": 5773,
+    "MaxEntScan": {
+      "n_tested_o1": 38,
+      "n_tested_o2": 703,
+      "total_weight": 2964.8,
+      "eff_n": 12808.4,
+      "sig_o1": 30,
+      "sig_o2": 24,
+      "q80_o1": 4.27,
+      "q95_o1": 5.47,
+      "q80_o2": 4.15,
+      "q95_o2": 5.18,
+      "top10_sites_u2_frac": 0.0019,
+      "top10_sites_w_frac": 0.0008
+    },
+    "SpliceAI_10k": {
+      "n_tested_o1": 38,
+      "n_tested_o2": 703,
+      "total_weight": 213.0,
+      "eff_n": 1414.8,
+      "sig_o1": 1,
+      "sig_o2": 0,
+      "q80_o1": 9.65,
+      "q95_o1": 12.45,
+      "q80_o2": 9.38,
+      "q95_o2": 11.82,
+      "top10_sites_u2_frac": 0.0533,
+      "top10_sites_w_frac": 0.0117
+    }
+  },
+  "chr9_5ss": {
+    "n_test": 29044,
+    "n_pos_test": 7261,
+    "MaxEntScan": {
+      "n_tested_o1": 38,
+      "n_tested_o2": 703,
+      "total_weight": 1262.2,
+      "eff_n": 8131.6,
+      "sig_o1": 28,
+      "sig_o2": 61,
+      "q80_o1": 2.45,
+      "q95_o1": 3.08,
+      "q80_o2": 2.01,
+      "q95_o2": 2.25,
+      "top10_sites_u2_frac": 0.0085,
+      "top10_sites_w_frac": 0.002
+    },
+    "SpliceAI_10k": {
+      "n_tested_o1": 38,
+      "n_tested_o2": 703,
+      "total_weight": 167.0,
+      "eff_n": 1245.8,
+      "sig_o1": 0,
+      "sig_o2": 0,
+      "q80_o1": 17.64,
+      "q95_o1": 21.85,
+      "q80_o2": 15.09,
+      "q95_o2": 17.6,
+      "top10_sites_u2_frac": 0.0703,
+      "top10_sites_w_frac": 0.015
+    }
+  },
+  "chr9_3ss": {
+    "n_test": 29240,
+    "n_pos_test": 7310,
+    "MaxEntScan": {
+      "n_tested_o1": 38,
+      "n_tested_o2": 703,
+      "total_weight": 1540.8,
+      "eff_n": 9138.0,
+      "sig_o1": 15,
+      "sig_o2": 24,
+      "q80_o1": 2.37,
+      "q95_o1": 2.94,
+      "q80_o2": 2.06,
+      "q95_o2": 2.41,
+      "top10_sites_u2_frac": 0.0062,
+      "top10_sites_w_frac": 0.0016
+    },
+    "SpliceAI_10k": {
+      "n_tested_o1": 38,
+      "n_tested_o2": 703,
+      "total_weight": 123.7,
+      "eff_n": 920.9,
+      "sig_o1": 0,
+      "sig_o2": 0,
+      "q80_o1": 7.95,
+      "q95_o1": 9.91,
+      "q80_o2": 6.88,
+      "q95_o2": 8.1,
+      "top10_sites_u2_frac": 0.0837,
+      "top10_sites_w_frac": 0.0202
+    }
+  },
+  "wong_brca2_subsets": {
+    "All": {
+      "n": 6078,
+      "var_y": 0.2592,
+      "R2_GE_Additive": 0.5631,
+      "R2_GE_Pairwise": 0.707,
+      "R2_MaxEntScan_GE": 0.5688,
+      "R2_SpliceAI_GE": 0.6577
+    },
+    "GT": {
+      "n": 3054,
+      "var_y": 0.4077,
+      "R2_GE_Additive": 0.6568,
+      "R2_GE_Pairwise": 0.8023,
+      "R2_MaxEntScan_GE_subsetfit": 0.6638,
+      "R2_SpliceAI_GE_subsetfit": 0.7742,
+      "R2_MaxEntScan_GE_allfit": 0.6699,
+      "R2_SpliceAI_GE_allfit": 0.7737
+    },
+    "GC": {
+      "n": 3024,
+      "var_y": 0.0908,
+      "R2_GE_Additive": 0.0493,
+      "R2_GE_Pairwise": 0.2154,
+      "R2_MaxEntScan_GE_subsetfit": -0.0002,
+      "R2_SpliceAI_GE_subsetfit": 0.0631
+    }
+  },
+  "wong_brca2_gt_audits": {
+    "MaxEntScan_GE": {
+      "sig_o1": 4,
+      "sig_o2": 3,
+      "q80_o1": 9.68,
+      "q95_o1": 12.79,
+      "max_F1": 63.14
+    },
+    "SpliceAI_GE": {
+      "sig_o1": 6,
+      "sig_o2": 7,
+      "q80_o1": 3.53,
+      "q95_o1": 4.72,
+      "max_F1": 23.77
+    }
+  }
+}

@@ -1,0 +1,401 @@
+\documentclass[10.5pt,letterpaper]{article}
+
+\usepackage[margin=0.82in,top=0.88in,bottom=0.88in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=weftblue,citecolor=weftblue,urlcolor=weftblue]{hyperref}
+
+\definecolor{weftblue}{HTML}{2B4C7E}
+\definecolor{weftpurple}{HTML}{5B2C8F}
+\definecolor{weftgrey}{HTML}{4D4D4D}
+\definecolor{biorxivrule}{HTML}{D0D7DE}
+
+\captionsetup{
+  font={small,sf},
+  labelfont={bf,sf},
+  labelsep=period,
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+\titleformat{\section}{\sffamily\large\bfseries\color{black}}{}{0em}{}[\vspace{-0.35em}\textcolor{biorxivrule}{\rule{\linewidth}{0.6pt}}]
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{weftpurple}}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.55em}
+\titlespacing*{\subsection}{0pt}{0.95em}{0.35em}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\textcolor{weftgrey}{WEFT: sequence-position interactions and model auditing}}
+\fancyhead[R]{\sffamily\footnotesize\textcolor{weftgrey}{bioRxiv Preprint}}
+\fancyfoot[C]{\sffamily\footnotesize\textcolor{weftgrey}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{biorxivrule}\leaders\hrule height \headrulewidth\hfill}}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE BLOCK
+% ==============================================================================
+\begin{flushleft}
+  {\sffamily\scriptsize\bfseries\textcolor{weftpurple}{BIORXIV PREPRINT \quad|\quad COMPUTATIONAL GENOMICS \& STATISTICAL METHODS}}\\[0.5em]
+  {\sffamily\LARGE\bfseries Testing for interacting sequence positions and auditing sequence models with WEFT}\\[0.9em]
+  {\sffamily\normalsize Oliver J. R.\textsuperscript{1,*}}\\[0.35em]
+  {\sffamily\footnotesize\textcolor{weftgrey}{\textsuperscript{1}Affiliation to be completed prior to journal submission. \quad \textsuperscript{*}Correspondence: \url{https://github.com/ojr-projects/WEFT}}}\\[0.45em]
+  {\sffamily\footnotesize\textcolor{weftgrey}{Software release: \texttt{weft v1.0.0} \quad|\quad Manuscript prepared in \textit{Nature Methods} Article format}}
+\end{flushleft}
+\vspace{-0.2em}
+{\color{biorxivrule}\rule{\linewidth}{0.9pt}}
+\vspace{0.3em}
+
+% ==============================================================================
+% ABSTRACT (<= 150 words, 0-3 numbers, plain language)
+% ==============================================================================
+\begin{quote}
+\sffamily\small
+\textbf{Abstract}\\[0.25em]
+DNA- and RNA-processing enzymes often depend on combinations of nucleotides at non-adjacent positions, yet standard sequence models either treat positions independently or rely on dense $k$-mer tables whose state spaces explode beyond a few flanking bases. Here we present WEFT, a statistical framework and bit-parallel Rust engine that scans anchored windows for pairwise and three-way position interactions, isolates process-specific differences via exact stratified contrasts, and audits predictive models through prediction-stratified weighted residual tests paired with explicit power diagnostics. Across 402 noise-only screens, WEFT maintains nominal family-wise error control. In cancer cohorts, WEFT maps conserved interaction architectures across eleven mutational processes, shows how APOBEC hairpins generate an apparent three-position motif while exposing a hairpin-independent SBS2--SBS13 difference, and separates exonuclease and nucleosome-phasing footprints. Auditing germline mutation models and splicing predictors pinpoints where models succeed, where regional GC mimics local context, and where branchpoint or non-canonical donor signals remain unmodeled.
+\end{quote}
+\vspace{0.2em}
+{\color{biorxivrule}\rule{\linewidth}{0.5pt}}
+
+% ==============================================================================
+% INTRODUCTION (No heading, per Nature Methods style)
+% ==============================================================================
+Local nucleotide sequence governs biochemical specificity across molecular biology, from somatic and germline mutagenesis to pre-mRNA splicing and transcription factor binding \cite{alexandrov2020repertoire,aggarwala2016expanded,yeo2004maximum,alipanahi2015deepbind}. In many settings, the relevant sequence features are not independent single-base preferences, nor are they confined to immediate flanking neighbours. APOBEC3A cytidine deaminases preferentially target DNA stem-loops whose base-paired rungs connect positions separated across a 3--4 nucleotide loop \cite{buisson2019passenger,langenbucher2021extended}; DNA polymerase~$\varepsilon$ proofreading defects act across an asymmetric catalytic footprint \cite{shinbrot2014exonuclease,haradhvala2018distinct}; nucleosome wrapping modulates mutational vulnerability with a 10.3-base-pair helical periodicity \cite{pich2018somatic,mao2016chromosomal}; and pre-mRNA splicing integrates core consensus motifs with upstream branchpoints and cooperative base-pairing across U1 and U2 snRNAs \cite{yeo2004maximum,mercer2015genomewide,wong2018quantitative}.
+
+Two modelling paradigms dominate sequence-context analysis, and each leaves a blind spot. Additive position-weight models---such as independent-position mutational signature models \cite{shiraishi2015pmsignature}---scale effortlessly across wide windows but are structurally blind to cooperative pairs. Conversely, contiguous $k$-mer contingency tables and hierarchical context trees \cite{zhu2017mutationmotif,aggarwala2016expanded,carlson2018extremely,adams2023baymer} capture arbitrary interactions inside a tight radius around the anchor, but their parameter count grows as $4^{2r}$ with flanking radius $r$, making dense tables statistically sparse beyond 7- to 9-mers ($\pm 3$ to $\pm 4$\,bp). Meanwhile, modern sequence-to-function predictors---including base-resolution germline mutation models \cite{adams2023baymer,seplyarskiy2023roulette} and deep neural networks for splicing and gene regulation \cite{jaganathan2019predicting,avsec2021enformer}---are routinely evaluated only by aggregate scalar metrics such as area under the receiver operating characteristic curve (AUROC), log-loss, or $R^2$. A high AUROC cannot tell an analyst which specific positions or position pairs a model still misses, nor can a seemingly clean residual check be trusted unless one knows how much statistical information remains after the model's own predictions are factored out.
+
+We developed WEFT (Windowed Epistasis and Feature-interaction Testing) to address both discovery and model auditing within one calibrated statistical framework. Rather than enumerating $4^{2r}$ contiguous oligonucleotides, WEFT exhaustively evaluates every individual position, every non-adjacent pair (16 cells per pair), and selected triples (64 cells) across anchored windows up to $\pm 15$--20\,bp using exact iterative proportional fitting (IPF) \cite{deming1940least,darroch1972generalized}, Amari's information-geometric interaction divergence \cite{amari2001information}, and stratified Westfall--Young max-$T$ permutation calibration \cite{westfall1993resampling,knijnenburg2009fewer}. WEFT provides three unified modes: two-sample interaction discovery, exact stratified difference-in-differences contrasts that remove shared genomic background and Simpson's-paradox pooling bias, and prediction-stratified weighted residual auditing for arbitrary binary or continuous sequence models. By pairing every model audit with its effective information weight $W$, finite-sample fitting-noise diagnostics, and planted-effect power curves, WEFT turns sequence-model evaluation into a quantitative, position-resolved diagnostic.
+
+% ==============================================================================
+% RESULTS
+% ==============================================================================
+\section{Results}
+
+\subsection{WEFT tests sparse position interactions with calibrated family-wise error}
+
+WEFT operates on fixed-length DNA or RNA windows aligned to an anchor---such as a mutated base or splice junction---and encodes every window into 2-bit word representations so that all single-position, pairwise, and three-way contingency tables across a window are tabulated simultaneously via bit-parallel extraction (Fig.~\ref{fig:method}a,b). For each candidate pair of offsets $(i, j)$ in a two-sample foreground-versus-control comparison, WEFT forms a $2 \times 4 \times 4$ table (Fig.~\ref{fig:method}c), fits the exact additive no-three-way-interaction log-linear model by IPF, and computes the likelihood-ratio interaction statistic $G^2$ together with the orthogonal Amari pairwise Kullback--Leibler divergence $\mathrm{KL}_2$ (Fig.~\ref{fig:method}d). Because matched foreground and control windows can share background genomic structure---such as dinucleotide composition or CpG depletion---WEFT also implements exact stratified $S \times 2 \times 2 \times 4^2$ difference-in-differences contrasts that compare one biological process directly against another within shared trinucleotide or sequence strata (Fig.~\ref{fig:method}e). Ignoring strata and pooling counts across trinucleotides induces severe Simpson's-paradox inflation: on a matched negative-control contrast comparing clock-like SBS1 against SBS5 mutations in PCAWG validation genomes, pooled testing inflates the maximum pairwise $G^2$ from $28.5$ ($\lambda_2 = 1.000$) to $112.1$ ($\lambda_2 = 1.172$; Extended Data Fig.~\ref{fig:ed1}a,b).
+
+To control the family-wise error rate (FWER) across all $\binom{L}{2}$ correlated position pairs---378 pairs across $\pm 15$\,bp after excluding matched immediate neighbours $\pm 1$---WEFT permutes labels strictly within strata and records the distribution of the window-wide maximum statistic across $R = 1{,}000$ permutations (Fig.~\ref{fig:method}f). For extreme statistics above the permutation resolution, WEFT fits a generalized Pareto distribution (GPD) to the upper 250 permutation maxima with an Anderson--Darling goodness-of-fit check \cite{knijnenburg2009fewer} (Extended Data Fig.~\ref{fig:ed1}c) and reports extreme hits as below permutation resolution together with their exact $G^2$ values. Across 342 noise-only control screens---spanning 300 synthetic discrete, contrast, and continuous null replicates and 42 real control-versus-control screens from PCAWG whole genomes, independent whole-genome cohorts, and whole-exome cohorts---plus 60 miscalibrated-link residual nulls (402 total; Supplementary Table~1), empirical false-positive rates remained near the nominal 5\% target: 1/100 synthetic discrete, 5/100 synthetic contrast, 2/100 synthetic continuous, 1/19 PCAWG whole-genome cohorts (mean $\lambda_2 = 0.993$), 0/17 external whole-genome cohorts (median $\lambda_2 = 1.005$), and 1/6 external whole-exome cohorts (median $\lambda_2 = 1.023$; Fig.~\ref{fig:method}g and Extended Data Fig.~\ref{fig:ed2}a). On PCAWG validation APOBEC (SBS2) mutations, this calibrated scan isolates 18 significant pairs led by the stem-closing pair $(-4, +2)$ ($G^2 = 833.7$, well above the FWER $0.05$ cutoff of $32.9$), against a sparse matched SBS5 background (Fig.~\ref{fig:method}h).
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/fig1_method.pdf}
+  \caption{\textbf{Worked real-data walkthrough of WEFT on APOBEC (SBS2) mutations.} \textbf{a}, Footprint comparison across a $\pm 15$\,bp window: position weight matrices read sites independently, contiguous 9-mer tables require $4^8 = 65{,}536$ cells within $\pm 4$\,bp, and WEFT scans all 378 pairs at 16 cells per pair. \textbf{b}, Aligned mutational windows (SBS2) versus 3:1 trinucleotide-matched genomic controls. \textbf{c}, Real $4 \times 4$ count tables at $(-4, +2)$ in PCAWG validation SBS2 ($n = 46{,}113$ mutated, $138{,}339$ controls); outlined anti-diagonal cells denote Watson--Crick pairs. \textbf{d}, IPF pairwise interaction log-odds ratio and observed-minus-expected cell counts ($G^2 = 833.7$, $\mathrm{df} = 9$). \textbf{e}, Stratified contrast comparing SBS2 against SBS13 cancels the shared $(-4, +2)$ hairpin ($G^2 = 15$) while preserving downstream $(+2, +3)$ divergence ($G^2 = 466$). \textbf{f}, Stratified Westfall--Young max-$T$ permutation distribution ($R = 1{,}000$) and FWER $0.05$ threshold ($G^2 = 32.9$) versus observed SBS2 pairs. \textbf{g}, Empirical FWER across 342 noise-only screens with Wilson 95\% confidence intervals. \textbf{h}, Calibrated pairwise interaction arc map for PCAWG validation SBS2 (above ruler) versus matched SBS5 baseline (below ruler).}
+  \label{fig:method}
+\end{figure}
+
+\subsection{Weighted residual auditing diagnoses model misses and defines its own power}
+
+To audit any external sequence predictor---whether a $k$-mer table, a regularized tree, or a deep neural network---WEFT replaces case-control labels with each site's weighted model residual. For binary outcomes $y_i \in \{0, 1\}$ with held-out calibrated probabilities $\hat{p}_i$, WEFT evaluates the score residual $u_i = y_i - \hat{p}_i$ under exact Fisher information weight $w_i = \hat{p}_i (1 - \hat{p}_i)$ (Fig.~\ref{fig:audit}a; continuous outcomes use the Gauss--Newton latent-scale score $u_i = g'(\hat{\eta}_i)(y_i - g(\hat{\eta}_i))$ with weight $w_i = g'(\hat{\eta}_i)^2$). Grouping sites into 64 quantile strata of $\hat{p}_i$ and centering weighted residuals within every stratum eliminates global link miscalibration without erasing sequence-specific errors (Fig.~\ref{fig:audit}b). Exact weighted single-position ($F_1$) and pairwise ($F_2$) ANOVA score statistics then pinpoint individual positions and cooperating pairs that the audited model missed, calibrated by permuting $(u_i, w_i)$ strictly within prediction strata (Fig.~\ref{fig:audit}c,d).
+
+Crucially, an audit that returns zero significant hits is interpretable only alongside three diagnostic quantities that WEFT computes automatically. First, statistical power is governed not by total site count $n$ but by total effective information weight $W = \sum_i w_i$: highly accurate models push most sites toward $\hat{p}_i \approx 0$ or $1$, collapsing $w_i$. On chromosome~9 canonical versus random-decoy 5' splice sites, for example, MaxEntScan retains $W = 1{,}262$ whereas SpliceAI-10k collapses to $W = 167$ with $7.0\%$ of all squared residuals concentrated in just 10 sites, creating a low-information regime where zero hits cannot exclude moderate missing effects (Fig.~\ref{fig:audit}e). Second, when a model is trained on a finite split of size $n_{\text{train}}$ and audited on a held-out split of size $n_{\text{test}}$, estimation variance in the fitted parameters inflates naive held-out test statistics by $1 + n_{\text{test}} / n_{\text{train}}$ even when the model family is exact. Across 40 random splits of a well-specified null logistic model, empirical mean $\chi^2 / \mathrm{df}$ tracks this prediction closely---median $1.975$ at a 50:50 split (theory $2.000$) and $1.112$ at a 90:10 split (theory $1.111$)---and a refit-bootstrap null restores the ratio to nominal calibration (median $0.93$; Fig.~\ref{fig:audit}f). Third, local window residuals can act as proxies for an unmodeled regional covariate whenever flanking base composition correlates with broad chromosomal domains: on chromosome~18 germline $\text{A}>\text{C}$ mutations, megabase residual $z$-scores correlate strongly with megabase GC content ($r = -0.70$ across 38 megabases; Fig.~\ref{fig:audit}g), demonstrating why persistent local hits should always be checked against regional covariates.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/fig2_audit_concept.pdf}
+  \caption{\textbf{Conceptual and diagnostic framework for WEFT residual model auditing.} \textbf{a}--\textbf{d}, Simulated 600-site walkthrough (tagged \textit{Simulated}). \textbf{a}, Binary outcomes $y_i$, model predictions $\hat{p}_i$, residuals $u_i = y_i - \hat{p}_i$, and Fisher weights $w_i = \hat{p}_i(1-\hat{p}_i)$ peaking at uncertain predictions ($\hat{p}_i = 0.5$). \textbf{b}, Centering weighted residuals within prediction-quantile bands removes global link miscalibration. \textbf{c}, Single-position weighted score scan ($F_1$) flags an unmodeled base preference at position 3 above the within-band shuffle threshold ($q_{95} = 4.1$). \textbf{d}, Pairwise $4 \times 4$ residual peel ($F_2$) exposes an unmodeled Watson--Crick pair at $(5, 7)$ after subtracting single-position effects. \textbf{e}--\textbf{g}, Real-data diagnostic boundaries. \textbf{e}, Information weight $W$ collapses for SpliceAI-10k ($W = 167$) versus MaxEntScan ($W = 1{,}262$) on chromosome~9 random-decoy 5' splice sites, motivating hard-decoy enrichment (Fig.~\ref{fig:splicing}). \textbf{f}, Held-out parameter fitting noise across 40 splits matches $1 + n_{\text{test}}/n_{\text{train}}$ at 50:50 and 90:10 splits and is corrected by refit-bootstrap calibration. \textbf{g}, Megabase GC content versus residual $z$-score on chromosome~18 $\text{A}>\text{C}$ illustrates how regional covariates can project onto local sequence windows (dissected in Fig.~\ref{fig:models}).}
+  \label{fig:audit}
+\end{figure}
+
+\subsection{APOBEC hairpins explain the order-3 motif and separate from a downstream SBS2--SBS13 difference}
+
+To test whether WEFT recovers fine-scale structural biology and resolves mechanistic questions, we dissected APOBEC3A/B-driven mutagenesis (SBS2 and SBS13) across PCAWG and independent whole-genome cancer cohorts \cite{roberts2013apobec,chan2015apobec3a,buisson2019passenger,petljak2022mechanisms}. Mapping WEFT's coordinates directly onto the canonical 3-nucleotide DNA hairpin places the mutated cytosine at position $0$, the loop apex at $(-2, -1, 0)$, the closing base pair at $(-3, +1)$, and the outer stem rungs at $(-4, +2)$ through $(-8, +6)$ (Fig.~\ref{fig:apobec}a). Real $4 \times 4$ interaction log-odds matrices for SBS2 display crisp anti-diagonal Watson--Crick enrichment at both $(-3, +1)$ and $(-4, +2)$, whereas matched SBS5 controls remain completely flat across all 16 base combinations (Fig.~\ref{fig:apobec}b). Stratifying independent whole-genome cohorts by contiguous Watson--Crick stem length starting at $(-4, +2)$ produces a monotonic dose-response rising from $1.0\times$ at stem length $0$ to $3.3\times$ at stem length $\ge 5$\,bp in SBS2 and $3.1\times$ in SBS13, while negative-control SBS1 and SBS5 cohorts remain flat near unity across all stem lengths (Fig.~\ref{fig:apobec}c).
+
+WEFT's three-way scan also identified a highly significant order-3 signal at $(-4, -3, +2)$ in both PCAWG and independent SBS2 cohorts. Rather than reflecting an exotic three-body loop-apex interaction, conditioning position $-3$ across all four $\mathrm{TC}N$ trinucleotides reveals its exact physical origin: because controls are matched on the immediate $+1$ base, pairing at the adjacent stem rung $(-4, +2)$ stabilizes the closing rung $(-3, +1)$, causing position $-3$ to switch cleanly to the Watson--Crick complement of $+1$ across all four trinucleotides ($\mathrm{TCA} \to \mathrm{T}$ at $1.59\times$, $\mathrm{TCC} \to \mathrm{G}$ at $2.29\times$, $\mathrm{TCG} \to \mathrm{C}$ at $4.71\times$, and $\mathrm{TCT} \to \mathrm{A}$ at $1.09\times$ in PCAWG validation SBS2; Fig.~\ref{fig:apobec}d). Directly quantifying this neighbour reinforcement confirms that Watson--Crick pairing at $(-3, +1)$ increases from an odds ratio of $1.02\times$ when $(-4, +2)$ is unpaired to $1.52\times$ when $(-4, +2)$ is paired (Fig.~\ref{fig:apobec}d, right).
+
+By contrast, directly contrasting SBS2 ($\mathrm{C}>\mathrm{T}$) against SBS13 ($\mathrm{C}>\mathrm{G}/\mathrm{A}$) using WEFT's exact stratified difference-in-differences test cancels the shared $(-4, +2)$ hairpin stem ($G^2 = 8$ in external whole genomes, $15$ in PCAWG validation) and isolates a reproducible cluster of downstream pairwise differences spanning $+2$ to $+8$, dominated by $(+2, +3)$ ($G^2 = 838.5$; 8 of 9 PCAWG contrast pairs replicate in independent whole genomes with median same-orientation $r = 0.89$; Fig.~\ref{fig:apobec}e and Extended Data Fig.~\ref{fig:ed3}b). Crucially, this $(+2, +3)$ divergence is not an artifact of hairpin enrichment or signature-attribution bleeding: it strengthens when restricted to high-posterior APOBEC hypermutated tumours ($P \ge 0.95$, $G^2 = 1{,}010.0$, 16-cell pattern correlation $r = 0.99$), persists strongly after removing all 3-nt and 4-nt hairpin stems ($G^2 = 458.6$, $r = 0.98$), and remains intact even within non-hairpin $\mathrm{TCA}$ sites alone ($G^2 = 147.8$, $r = 0.96$), while the matched SBS1-versus-SBS5 control yields zero significant pairs (Fig.~\ref{fig:apobec}f). Because SBS2 and SBS13 share the initial APOBEC3 deamination step and diverge during downstream uracil excision and translesion synthesis \cite{petljak2022mechanisms}, this hairpin-independent $+2$ to $+8$ footprint points to sequence-dependent processing after deamination.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/fig3_apobec.pdf}
+  \caption{\textbf{APOBEC DNA hairpin geometry, four-triplet partner switching, and hairpin-independent SBS2--SBS13 divergence.} \textbf{a}, DNA stem-loop schematic in WEFT coordinates: mutated C at $0$, 3-nt loop at $(-2, -1, 0)$, closing pair at $(-3, +1)$, and outer stem rungs $(-4, +2)$ to $(-8, +6)$. \textbf{b}, Real $4 \times 4$ interaction log-odds ratios at $(-3, +1)$ and $(-4, +2)$ in PCAWG validation SBS2 versus matched SBS5 baseline; Watson--Crick cells are outlined. \textbf{c}, Monotonic mutation odds ratio versus contiguous Watson--Crick stem length starting at $(-4, +2)$ in independent whole-genome SBS2 and SBS13 versus SBS1 and SBS5 negative controls (95\% confidence intervals; SBS2 foreground bin counts indicated). \textbf{d}, Dissection of the $(-4, -3, +2)$ three-way hit across all four $\mathrm{TC}N$ trinucleotides in PCAWG validation SBS2: when $(-4, +2)$ is paired, position $-3$ switches to the exact Watson--Crick partner of $+1$ ($\mathrm{TCA} \to \mathrm{T}$, $\mathrm{TCC} \to \mathrm{G}$, $\mathrm{TCG} \to \mathrm{C}$, $\mathrm{TCT} \to \mathrm{A}$), driven by neighbour reinforcement of $(-3, +1)$ pairing (right panel, $1.52\times$ versus $1.02\times$). \textbf{e}, Stratified SBS2-versus-SBS13 contrast arc map in external whole genomes cancels $(-4, +2)$ ($G^2 = 8$) and isolates downstream $+2$ to $+8$ pairs led by $(+2, +3)$ ($G^2 = 838.5$). \textbf{f}, Restriction control ladder for $(+2, +3)$ confirming persistence at $P \ge 0.95$, after removing all hairpins, and inside non-hairpin $\mathrm{TCA}$ sites ($r = 0.96$--$0.99$ across the 16-cell $\Delta\text{log-OR}$ matrix shown at right).}
+  \label{fig:apobec}
+\end{figure}
+
+\subsection{A pan-cancer interaction atlas replicates across cohorts and separates POLE and nucleosome phasing}
+
+Applying stratified difference-in-differences contrasts across eleven mutational processes on a common log-$G^2$ scale reveals starkly distinct interaction architectures---from compact hairpins in SBS2 and SBS13, to proximal pyrimidine-dimer pairs in UV-driven SBS7a, to window-spanning periodic lattices in SBS17b, SBS17a, and mismatch-repair-deficient (MMR/MSI) tumours, against a zero-hit SBS1-versus-SBS5 whole-genome baseline floor (Fig.~\ref{fig:atlas}a; on whole-exome controls, SBS1 versus SBS5 shows one borderline pair at $(-8, +11)$, $G^2 = 33.7$ versus $q_{95} = 32.5$, $p_{\text{adj}} = 0.033$). Across 232 matched PCAWG-confirmed pairwise interactions evaluated in independent non-PCAWG whole genomes, effect sizes measured by Amari pairwise $\mathrm{KL}_2$ replicate tightly along the 1:1 line ($\log_{10}$ Pearson $r = 0.908$, median external-to-PCAWG ratio $0.89\times$; Fig.~\ref{fig:atlas}b), with high FWER replication rates across individual cohorts (80/87 in SBS17b, 70/79 in SBS17a, 32/35 in SBS7a, 14/14 in SBS13, 13/13 in MMR/MSI, and 10/10 in SBS2; Extended Data Fig.~\ref{fig:ed3}a). Accounting for contrast orientation, median 16-cell $\Delta\text{log-OR}$ correlations across all nine active whole-genome contrasts span $r = 0.50$ to $0.92$ (Extended Data Fig.~\ref{fig:ed3}b). As expected when contrasting broad mutational processes with subtle regional rate differences, background contrast $\lambda_2$ reaches $1.27$--$1.53$ in SBS17a/b, MMR/MSI, and POLE, which WEFT's stratified permutation thresholds absorb automatically (Extended Data Fig.~\ref{fig:ed2}b).
+
+Two contrasting architectures highlight WEFT's ability to resolve spatial asymmetry and long-range phasing. In POLE-exonuclease-deficient exomes (SBS10a contrasted against matched exome SBS5), single-position contrast $G^2$ peaks sharply at $-2$ ($2{,}411$), $+2$ ($1{,}453$), and $+3$ ($821$) and extends upstream across $-8$ to $-5$ ($G^2 = 108$--$187$), whereas pairwise interactions are exclusively downstream: all 5 significant pairs out of 378 tested---$(+5, +6)$, $(+2, +3)$, $(+3, +4)$, $(+4, +5)$, and $(+2, +4)$---fall within $+2$ to $+6$ (among 91 upstream, 196 spanning, and 91 downstream pairs tested; Fig.~\ref{fig:atlas}c), separating single-base template contacts upstream from cooperative duplex interactions downstream of the mutated base. Conversely, extending the window to $\pm 75$\,bp around SBS17b $\mathrm{T}>\mathrm{G}$ mutations \cite{secrier2016mutational,tomkova2018mutational} reveals a sustained sinusoidal A/T-versus-G/C oscillation matching the $10.3$\,bp helical repeat of nucleosomal DNA ($P^* = 10.30$\,bp, $R^2 = 0.57$ across $|\text{offset}| = 4$--$75$\,bp; Fig.~\ref{fig:atlas}d) \cite{pich2018somatic}. Periodogram analysis shows the exact same $10.3$\,bp peak in SBS17a ($P^* = 10.30$\,bp, $\pm 75$\,bp correlation with SBS17b $r = 0.969$) and in SBS28 ($P^* = 10.35$\,bp, $r = 0.888$ across all non-$\pm 1$ offsets and $r = 0.790$ strictly on $16$--$75$\,bp), while matched SBS3 $\mathrm{T}>N$ mutations remain flat across all candidate periods (Fig.~\ref{fig:atlas}d, right).
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/fig4_atlas.pdf}
+  \caption{\textbf{Pan-cancer interaction atlas, independent replication, POLE asymmetry, and nucleosome phasing.} \textbf{a}, Common-scale pairwise interaction atlas across eleven mutational processes (stratified contrasts against matched baselines in independent whole genomes and POLE exomes) plus the zero-hit SBS1-versus-SBS5 negative-control floor. \textbf{b}, Log--log replication of Amari pairwise $\mathrm{KL}_2$ across 232 matched PCAWG-confirmed pairs tested in independent whole genomes ($r = 0.908$, median ratio $0.89\times$; open circles indicate 13 unreplicated weak pairs). \textbf{c}, Exome POLE (SBS10a versus SBS5 stratified contrast): single-position $G^2$ extends upstream ($-8$ to $-5$, $G^2 = 108$--$187$) alongside peaks at $-2$, $+2$, and $+3$, whereas all 5 significant pairwise interactions lie strictly downstream ($+2$ to $+6$). \textbf{d}, Extended $\pm 75$\,bp A/T-versus-G/C log-odds profile around SBS17b mutations with fitted $10.30$\,bp sinusoid (left) and periodogram across $6$--$16$\,bp comparing SBS17b, SBS17a, SBS28, and the flat SBS3 baseline (right).}
+  \label{fig:atlas}
+\end{figure}
+
+\subsection{Residual auditing separates published germline models and isolates regional GC effects on chromosome 18}
+
+We next applied WEFT's weighted residual audit to published human germline mutation-rate predictors evaluated strictly on held-out even chromosomes from the high-coverage 1000 Genomes Project (GRCh38 chromosomes 22, 20, and 18) \cite{byrskabishop2022highcoverage}. Using published odd-chromosome Baymer models spanning 3-mer to 9-mer contexts \cite{adams2023baymer}, increasing context radius improves AUROC and steadily reduces pairwise residual hits across chromosomes 22, 20, and 18---with one honest minor exception on chromosome~22 CpG $\mathrm{C}>\mathrm{T}$ where AUROC dips slightly between 3-mer and 5-mer ($0.538 \to 0.536$) before rising at 7-mer and 9-mer (Fig.~\ref{fig:models}a). Even at 9-mer resolution ($\pm 4$\,bp), however, Baymer leaves substantial residual structure on chromosome~22 CpG $\mathrm{C}>\mathrm{T}$ (5/20 single-position and 4/190 pairwise hits at $W = 5{,}168$, peaking outside $\pm 4$\,bp and at flanking positions). Auditing Roulette~v5.2---which combines 7-mer context with methylation, chromatin, and transcription features into 38--95 distinct rate strata per mutation class (Extended Data Fig.~\ref{fig:ed4}a) \cite{seplyarskiy2023roulette}---eliminates every remaining CpG $\mathrm{C}>\mathrm{T}$ residual hit (0/20 order-1, 0/190 order-2) at virtually identical effective information weight ($W = 4{,}877$ versus $5{,}168$; Fig.~\ref{fig:models}b), confirming that its clean audit reflects genuine explanatory gain rather than loss of statistical power.
+
+A parallel nested somatic $k$-mer ladder (3-mer through 11-mer on PCAWG SBS2, SBS7a, and SBS17b) demonstrates why dense contiguous context models stall: moving from 7-mer to 11-mer adds $4^{10} \approx 10^6$ states yet leaves prominent distal residuals across $\pm 6$ to $\pm 15$\,bp and plateaus or degrades held-out log-likelihood, whereas a sparse WEFT-guided model incorporating only significant single positions and pairs improves held-out $\Delta\text{LL}$ across all three signatures and clears refit-bootstrap null checks ($p_{\text{refit}} = 0.56$ for SBS2 and $0.12$ for SBS17b; Fig.~\ref{fig:models}c).
+
+Across our three held-out germline chromosomes, one striking outlier emerged: on chromosome~18 $\text{A}>\text{C}$, Baymer 9-mer retained 16/20 order-1 and 12/190 order-2 residual hits ($W = 25{,}999$), whereas chromosome~22 $\text{A}>\text{C}$ showed only 1/20 order-1 and 0/190 order-2 hits---and remained at 1/20 and 0/190 on chromosome~22 even when RepeatMasker filtering was removed in a sensitivity rebuild using the exact chromosome~18 sampler (Extended Data Fig.~\ref{fig:ed4}b). Localizing the chromosome~18 $\text{A}>\text{C}$ residual along the distal arm (43--80\,Mb) pinpointed pronounced positive residual excursions inside GC-poor megabase domains, led by 65--68\,Mb ($30$--$32\%$ GC, megabase residual $z = +7.5$ to $+13.8$), whereas chromosome~20 $\text{A}>\text{C}$ stayed near zero across its distal arm (Fig.~\ref{fig:models}d, left). Stratifying chromosome~18 $\text{A}>\text{C}$ strictly by megabase GC content confirmed the regional origin: hits concentrated in low-GC domains ($< 36\%$ GC: 11/20 order-1, 8/190 order-2, $W = 10{,}978$), dropped in mid-GC domains ($36$--$41\%$: 4/20, 2/190, $W = 8{,}256$), and vanished in high-GC domains ($\ge 41\%$: 1/20, 0/190, $W = 6{,}765$; Fig.~\ref{fig:models}d, middle), matching chromosome~22. Consistent with a regional GC covariate projecting onto every local base, the weighted GC-minus-AT residual mean on chromosome~18 $\text{A}>\text{C}$ was negative at 18 of 20 flanking positions while peaking at positions $-1$ and $+1$ (Fig.~\ref{fig:models}e), showing how WEFT's local-to-regional diagnostic workflow distinguishes true sequence interactions from unmodeled domain-scale variation (whether biological or calling-related).
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/fig5_mutation_models.pdf}
+  \caption{\textbf{Residual auditing of published germline mutation models, nested somatic $k$-mer ladders, and the chromosome~18 regional-GC diagnostic.} \textbf{a}, Published odd-chromosome Baymer 3- to 9-mer confirmation across held-out chromosomes 22, 20, and 18 showing AUROC (top), order-2 residual hits (middle), and order-1 residual hits (bottom) for seven mutation classes. \textbf{b}, Two-dimensional per-position $F_1$ residual strips for chromosome~22 CpG $\mathrm{C}>\mathrm{T}$ across Baymer 3--9-mer and Roulette~v5.2 (orange dots: FWER $\le 0.05$); Roulette clears all hits at matched weight ($W = 4{,}877$ versus $5{,}168$). \textbf{c}, Nested somatic 3- to 11-mer ladders versus sparse WEFT-selected models on SBS2, SBS7a, and SBS17b showing 2D $F_1$ strips, pairwise hit counts (right edges), and held-out $\Delta\text{LL}$ with refit-null $P$ values. \textbf{d}, Megabase residual $z$-scores along distal chromosome~18 versus chromosome~20 $\text{A}>\text{C}$ (GC $< 36\%$ domains shaded orange; left) and GC-stratified audits on chromosome~18 showing hits collapsing from 11/20, 8/190 in low-GC bins to 1/20, 0/190 in high-GC bins (right). \textbf{e}, Chromosome~18 $\text{A}>\text{C}$ Baymer 9-mer 20-position $F_1$ profile coloured by signed GC-minus-AT residual (negative at 18/20 positions).}
+  \label{fig:models}
+\end{figure}
+
+\subsection{Auditing splicing models resolves branchpoint misses, hard-decoy bounds, and non-canonical donor failure}
+
+Finally, we audited two foundational splicing predictors---the 9-nt/23-nt maximum-entropy motif model MaxEntScan \cite{yeo2004maximum} and the 10-kb deep convolutional network SpliceAI-10k \cite{jaganathan2019predicting}---across genomic GENCODE splice sites \cite{frankish2021gencode} and a massively parallel 5' splice-site assay in \textit{BRCA2} exon~17 \cite{wong2018quantitative}. On 3' splice sites ($-35$ to $+5$\,bp relative to the intron--exon junction), mirroring MaxEntScan's order-1 residual profile between 5-chromosome motif-matched hard decoys (top) and chromosome~9 random decoys (bottom) reveals a sharp cluster of missed signal at positions $-25$ to $-21$---precisely the canonical human splicing branchpoint zone lying immediately upstream of MaxEntScan's 23-nt footprint ($-20$ to $+3$; 30/38 order-1 and 24/703 order-2 hits on hard decoys at $W = 2{,}965$; Fig.~\ref{fig:splicing}a) \cite{mercer2015genomewide}.
+
+Because random genomic decoys collapse SpliceAI-10k's information weight ($W = 167$ on chromosome~9 5'SS; Fig.~\ref{fig:audit}e), we constructed an unbiased shared-domain hard-decoy benchmark across five chromosomes (calibrating a two-parameter Platt scale on chromosome~1 and auditing strictly on chromosomes 3, 5, 7, and 9) that applies the identical sequence-only inclusion filter ($6.5 \le \text{MaxEnt} \le 9.2$, canonical dinucleotides, and $+5$\,G for 5'SS) to both real splice sites and decoys, avoiding collider bias. On this shared domain---testing 37 positions and 666 pairs for 5'SS (excluding invariant $+1$\,G, $+2$\,T, and $+5$\,G) and 38 positions and 703 pairs for 3'SS---MaxEntScan leaves 34/37 order-1 and 116/666 order-2 hits on 5'SS ($W = 2{,}458$), whereas SpliceAI-10k drops to 0/37 order-1 and 0/666 order-2 hits on 5'SS ($W = 266$; $W = 255$ inside the $0.01 < \hat{p} < 0.99$ boundary) and 1/38 order-1 and 0/703 order-2 hits on 3'SS ($W = 213$; boundary $W = 202$; Fig.~\ref{fig:splicing}b), while cutting top-10-site squared-residual concentration from $7.0\%$--$8.4\%$ on chromosome~9 to $4.5\%$--$5.3\%$ (Extended Data Fig.~\ref{fig:ed5}a). Rather than claiming SpliceAI is error-free, WEFT's planted-effect power calibration quantifies the exact exclusion bound supported by these weights: across 20 replicates per effect size, WEFT detects a planted missing pair of odds ratio $3.32\times$ ($\beta = 1.2$) in 19/20 replicates ($95\%$) on 5'SS and 12/20 replicates ($60\%$) on 3'SS while holding null FWER to 0/20 and 1/20, whereas weaker pairs ($\text{OR} \le 2.23\times$) remain below high-power detection at $W \approx 213$--$266$ (Fig.~\ref{fig:splicing}c).
+
+Evaluating both predictors against experimental splicing activity across all $6{,}078$ held-out 9-nt 5' splice-site variants from Wong et al.'s \textit{BRCA2} exon~17 minigene assay \cite{wong2018quantitative} uncovers a sharp mechanistic regime split. Separating canonical GT donors ($n = 3{,}054$, $\mathrm{Var}(\log_{10}\mathrm{PSI}) = 0.41$) from non-canonical GC donors ($n = 3{,}024$, $\mathrm{Var} = 0.09$) shows that on canonical GT variants SpliceAI-10k ($R^2 = 0.77$) substantially outperforms both MaxEntScan ($R^2 = 0.66$) and an additive monotonic-link model ($R^2 = 0.66$) and approaches a pairwise global-epistasis model ($R^2 = 0.80$; Fig.~\ref{fig:splicing}d and Extended Data Fig.~\ref{fig:ed5}b) \cite{otwinowski2018inferring,tareen2022mavenn,zhou2022higherorder}. On non-canonical GC donors, however, MaxEntScan collapses completely ($R^2 = 0.00$) and SpliceAI-10k captures little variance ($R^2 = 0.06$) compared with a pairwise latent model ($R^2 = 0.22$). Even within canonical GT donors, auditing each model's Gauss--Newton score residuals on its own separate $F_1$ scale reveals distinct local gaps: MaxEntScan misses 4/7 positions led by $-1$ ($F_1 = 63.1$) and $+5$ ($43.8$; $q_{80} = 9.68$), while SpliceAI-10k misses 6/7 positions peaking at the intronic U1-base-pairing tail $+4$ to $+6$ ($F_1 = 14.7$--$23.8$; $q_{80} = 3.53$; Fig.~\ref{fig:splicing}e).
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/fig6_splicing.pdf}
+  \caption{\textbf{Residual auditing of MaxEntScan and SpliceAI-10k on genomic hard decoys and the \textit{BRCA2} exon~17 splicing assay.} \textbf{a}, Mirrored 3'SS MaxEntScan order-1 residual profile (5-chromosome shared-domain hard decoys above; chromosome~9 random decoys below) highlighting strong missed signal across the $-25$ to $-21$ branchpoint zone immediately outside MaxEntScan's 23-nt footprint ($-20$ to $+3$). \textbf{b}, Effective information weight $W$ and residual hit counts for MaxEntScan and SpliceAI-10k on 5'SS (37 tested positions, 666 pairs after excluding invariant $+1, +2, +5$) and 3'SS (38 positions, 703 pairs). \textbf{c}, Planted-effect power grids for SpliceAI-10k hard decoys (20 replicates per effect size) establishing 95\% (5'SS) and 60\% (3'SS) detection power at $\text{OR} = 3.32\times$ ($\beta = 1.2$) with nominal 0--5\% null FWER. \textbf{d}, Held-out $R^2$ on Wong et al.\ \textit{BRCA2} exon~17 split into canonical GT ($\mathrm{Var} = 0.41$) versus non-canonical GC ($\mathrm{Var} = 0.09$) donors. \textbf{e}, Separate-axis GT-only order-1 residual profiles for MaxEntScan (top, $q_{80} = 9.68$) and SpliceAI-10k (bottom, $q_{80} = 3.53$).}
+  \label{fig:splicing}
+\end{figure}
+
+% ==============================================================================
+% DISCUSSION (No subheadings, per Nature Methods style)
+% ==============================================================================
+\section{Discussion}
+
+Sequence-context models in genomics are typically judged by one of two extremes: global predictive accuracy, which hides where errors live, or visual inspection of consensus motifs, which misses cooperative interactions and lacks formal error control. WEFT bridges these regimes by pairing exhaustive low-order interaction testing across wide anchored windows with prediction-stratified weighted residual auditing. Because every test evaluates 16-cell pairs or 64-cell triples rather than $4^{2r}$-state contiguous oligomers, WEFT scales cleanly to $\pm 15$--20\,bp windows across millions of genomic loci while remaining fast enough for 1,000 stratified permutations per scan.
+
+Across three distinct biological domains, this position-resolved perspective changes the scientific conclusions drawn from existing datasets and models. In somatic cancer genomics, exact stratified contrasts separated conserved structural mechanisms---such as the APOBEC DNA hairpin ladder and the $10.3$\,bp nucleosome phasing shared across SBS17b, SBS17a, and SBS28---from process-specific differences such as the hairpin-independent $(+2, +3)$ divergence between SBS2 and SBS13 and the asymmetric upstream-versus-downstream architecture of POLE exonuclease mutagenesis. Dissecting the apparent order-3 APOBEC hit at $(-4, -3, +2)$ across all four $\mathrm{TC}N$ triplets also illustrates a general cautionary lesson for sequence-interaction analysis: when matching holds one position ($+1$) fixed, two adjacent pairwise interactions---here $(-3, +1)$ and $(-4, +2)$---can manifest as a statistically genuine three-way interaction unless interrogated stratum by stratum.
+
+In predictive model auditing, WEFT shifts evaluation from ``which model has higher AUROC?'' to ``which specific positions and pairs remain unexplained, and how large an effect could still hide beneath the audit's information floor?'' Comparing Baymer and Roulette on chromosome~22 CpG transitions demonstrates that a clean residual audit at matched information weight ($W = 4{,}877$ versus $5{,}168$) provides direct evidence that Roulette's chromatin and methylation covariates absorb the local flanking signal missed by a sequence-only 9-mer tree. Conversely, auditing SpliceAI-10k demonstrates both strengths and boundaries: on motif-matched genomic hard decoys, SpliceAI absorbs virtually all local 40-nt pairwise structure down to an exclusion bound of $\text{OR} \approx 3.3\times$, whereas on experimental \textit{BRCA2} exon~17 variants it still exhibits localized $+4$ to $+6$ residuals on canonical GT donors and captures little activity on non-canonical GC donors.
+
+Four methodological boundaries govern how WEFT results should be interpreted and guide future extensions. First, residual auditing cannot conjure power where a model's predictions are already near-deterministic: when total information weight $W$ falls into the low hundreds, zero significant hits establish an upper bound on missed effect size rather than proof of perfection, making planted-effect power curves essential. Second, as chromosome~18 $\text{A}>\text{C}$ illustrates, local sequence windows correlate with megabase-scale GC content, replication timing, and chromatin state \cite{schusterbockler2012chromatin,polak2015celloforigin,stamatoyannopoulos2009human,supek2015differential}; persistent pan-window residuals of uniform GC sign therefore flag an unmodeled regional covariate rather than a local binding motif until verified within matched regional domains. Third, held-out audits of finite-sample models inherit parameter-estimation variance scaling as $1 + n_{\text{test}}/n_{\text{train}}$, which requires either large external training sets or refit-bootstrap calibration when auditing in-house models. Fourth, WEFT is designed for anchored windows with fixed relative coordinates and does not test unaligned, variable-spacing motifs without prior alignment. Within anchored genomic sequences---spanning mutagenesis, splicing, chromatin cleavage, and multiplex assays of variant effect---WEFT provides a fast, calibrated, and interpretable standard for both interaction discovery and model verification.
+
+% ==============================================================================
+% METHODS
+% ==============================================================================
+\section{Methods}
+
+\subsection{Anchored sequence encoding and bit-parallel tabulation}
+WEFT represents fixed-length anchored sequence windows in a compact 2-bit format so that every single-position, pairwise, and three-way contingency table across the window can be counted in a single cache-friendly pass. Given $N$ sequences of length $L$ over the alphabet $\{\mathrm{A}, \mathrm{C}, \mathrm{G}, \mathrm{T}\}$ (typically $L = 30$ for $\pm 15$\,bp flanking windows with the mutated anchor base omitted, or $L = 40$ for genomic splice sites), each base is encoded as a 2-bit integer ($\mathrm{A}=0, \mathrm{C}=1, \mathrm{G}=2, \mathrm{T}=3$) and packed into two 64-bit unsigned words supporting windows up to $L = 64$. Sequences containing ambiguous bases (\texttt{N}) are excluded prior to tabulation. Extracting the joint state of any offset pair $(i, j)$ or triple $(i, j, k)$ reduces to bit shifts and masks, accumulating counts into contiguous 16-entry or 64-entry histograms per stratum. All permutation replicates operate on pre-packed sequence arrays in parallel across worker threads using deterministic split-mix random number streams (\texttt{weft v1.0.0}).
+
+\subsection{Two-sample discrete interaction testing via IPF and Amari KL}
+To test whether two sequence positions cooperate beyond their individual base preferences, WEFT compares each observed pairwise contingency table against the exact additive log-linear expectation. For a two-sample comparison of foreground ($g = 1$) versus control ($g = 0$) sequences at an offset pair $(i, j)$, let $O_{g,a,b}$ denote the observed count of base $a \in \{0,1,2,3\}$ at offset $i$ and base $b \in \{0,1,2,3\}$ at offset $j$ in group $g$. Under the no-three-way-interaction log-linear null hypothesis---which preserves all single-position foreground/control effects ($O_{g,a,\cdot}$ and $O_{g,\cdot,b}$) as well as the pooled background dinucleotide correlation ($O_{\cdot,a,b}$)---the maximum-likelihood expected counts $E_{g,a,b}$ are obtained via iterative proportional fitting (IPF) \cite{deming1940least,darroch1972generalized} until the maximum marginal discrepancy falls below $10^{-10}$. The exact likelihood-ratio interaction statistic is
+\begin{equation}
+  G^2_{ij} = 2 \sum_{g \in \{0,1\}} \sum_{a=0}^{3} \sum_{b=0}^{3} O_{g,a,b} \ln \frac{O_{g,a,b}}{E_{g,a,b}},
+  \label{eq:g2_discrete}
+\end{equation}
+which has 9 asymptotic degrees of freedom under the null. Order-1 tests at single offset $i$ evaluate the $2 \times 4$ likelihood-ratio $G^2_i$ ($\mathrm{df} = 3$), and order-3 tests at triple $(i, j, k)$ fit the $2 \times 4^3$ all-two-way-margins IPF model ($\mathrm{df} = 27$). To quantify sample-size-invariant effect size, WEFT computes Amari's information-geometric interaction divergence \cite{amari2001information}: adding a Dirichlet pseudocount $\alpha = 0.5$ to form smoothed group distributions $P_1, P_0$, WEFT projects $P_1$ onto the exponential family matching $P_1$'s marginals and $P_0$'s interaction structure via IPF to obtain $\tilde{P}_1$, yielding $\mathrm{KL}_2(i, j) = \sum_{a,b} P_1(a,b) \ln (P_1(a,b) / \tilde{P}_1(a,b))$ in nats, alongside the double-centered 16-cell interaction log-odds matrix $\Delta \theta_{ab}$. Matched context offsets (such as $-1$ and $+1$ in trinucleotide-matched cancer scans) are excluded from order-1 and from pairs where both offsets are matched, or excluded entirely via \texttt{--exclude-offsets -1,1} in standard $\pm 15$\,bp scans (378 tested pairs).
+
+\subsection{Exact stratified difference-in-differences contrasts}
+To compare two biological processes $c \in \{0, 1\}$ (for example, SBS2 versus SBS5, or SBS2 versus SBS13) without pooling strata that differ in base composition, WEFT fits an exact stratified $S \times 2 \times 2 \times 4^2$ log-linear model. Let $O_{s,c,g,a,b}$ be the observed count in stratum $s \in \{1,\dots,S\}$ (such as the 16 flanking trinucleotide contexts), process $c \in \{0,1\}$, group $g \in \{0,1\}$ (foreground versus matched control), and base pair $(a, b)$. Under the null hypothesis that the foreground-versus-control pairwise interaction is identical between processes $c = 0$ and $c = 1$ within every stratum, WEFT fits the expected counts $E_{s,c,g,a,b}$ preserving all stratum-specific $(s, c, g, a)$, $(s, c, g, b)$, and $(s, c, a, b)$ margins together with the common-interaction margin $O_{s,\cdot,g,a,b}$ via IPF, and computes
+\begin{equation}
+  G^2_{\mathrm{dd}}(i, j) = 2 \sum_{s=1}^{S} \sum_{c,g \in \{0,1\}} \sum_{a,b=0}^{3} O_{s,c,g,a,b} \ln \frac{O_{s,c,g,a,b}}{E_{s,c,g,a,b}}.
+  \label{eq:g2_dd}
+\end{equation}
+For the Simpson's-paradox comparison (Extended Data Fig.~\ref{fig:ed1}a,b), WEFT was run on the identical input file with and without the \texttt{--factorial-pooled} option. Note that in the original non-PCAWG contrast script, condition labels were assigned as $(c=0\text{: target}, c=1\text{: baseline})$, opposite to the PCAWG script $(c=0\text{: baseline}, c=1\text{: target})$; all reported cross-cohort contrast correlations align both sets to the same orientation ($\text{target} - \text{baseline}$).
+
+\subsection{Prediction-stratified weighted residual auditing}
+To test whether an existing sequence model leaves unexplained single-position or pairwise structure on held-out data, WEFT computes exact weighted score statistics strictly within prediction strata. For binary outcomes $y_i \in \{0,1\}$ with held-out calibrated probabilities $\hat{p}_i$ (calibrated on an independent training or proximal split via two-parameter Platt logistic recalibration \cite{platt1999probabilistic} so that score-scale offset and slope do not trigger spurious calibration hits), each site carries score residual $u_i = y_i - \hat{p}_i$ and Fisher weight $w_i = \hat{p}_i(1 - \hat{p}_i)$. For continuous outcomes $y_i$ predicted through a strictly monotonic global-epistasis link $\hat{y}_i = g(\hat{\eta}_i)$ with derivative $g'(\hat{\eta}_i) > 0$, each site carries Gauss--Newton latent-scale score $u_i = g'(\hat{\eta}_i)(y_i - \hat{y}_i)$ and weight $w_i = g'(\hat{\eta}_i)^2$ \cite{otwinowski2018inferring,tareen2022mavenn}. Sites are partitioned into $S = 64$ quantile strata of $\hat{p}_i$ (or $\hat{y}_i$, reduced to $S = 32$ for smaller subsets), and residuals are centered within each stratum:
+\begin{equation}
+  \tilde{u}_i = u_i - \frac{\sum_{k \in s(i)} u_k}{\sum_{k \in s(i)} w_k} w_i,
+  \label{eq:center}
+\end{equation}
+which enforces $\sum_{k \in s} \tilde{u}_k = 0$ in every prediction band and removes arbitrary monotone link miscalibration. Defining total effective information weight $W = \sum_{i=1}^{N} w_i$, the single-position weighted score statistic at offset $j$ is
+\begin{equation}
+  F_1(j) = \frac{1}{3} \sum_{b=0}^{3} \frac{\left( \sum_{i:\, x_{ij}=b} \tilde{u}_i \right)^2}{\sum_{i:\, x_{ij}=b} w_i},
+  \label{eq:f1}
+\end{equation}
+and the pairwise interaction statistic $F_2(j, k)$ fits the weighted two-way additive decomposition $\hat{\mu}_{ab} = \alpha_a + \beta_b$ across the 16 cells of $(j, k)$ by weighted least squares (weights $W_{ab} = \sum_{i:\, x_{ij}=a, x_{ik}=b} w_i$) and evaluates the residual interaction sum of squares divided by $9$:
+\begin{equation}
+  F_2(j, k) = \frac{1}{9} \sum_{a,b=0}^{3} W_{ab} \left( \frac{U_{ab}}{W_{ab}} - \hat{\alpha}_a - \hat{\beta}_b \right)^2, \qquad U_{ab} = \sum_{i:\, x_{ij}=a, x_{ik}=b} \tilde{u}_i.
+  \label{eq:f2}
+\end{equation}
+When auditing an in-house model trained on $n_{\text{train}}$ sites and evaluated on $n_{\text{test}}$ held-out sites, estimation variance in the fitted parameters inflates held-out score statistics under a true null by a factor of $1 + n_{\text{test}} / n_{\text{train}}$. To verify this inflation and calibrate in-house model audits (Fig.~\ref{fig:audit}f and Fig.~\ref{fig:models}c), we simulated 40 random 50:50 and 90:10 splits of a 20,000-site null logistic model ($k = 24$ features) and implemented a full refit-bootstrap null for the nested somatic $k$-mer ladders in which synthetic outcomes $y^* \sim \mathrm{Bernoulli}(\hat{p})$ are drawn on training plus test sites and the entire selection-and-fitting pipeline is refitted on the training split across 40 replicates.
+
+\subsection{Stratified Westfall--Young max-\texorpdfstring{$T$}{T} calibration and GPD tail}
+To control FWER across all correlated positions or pairs without assuming independence or asymptotic $\chi^2$ exactness, WEFT generates $R = 1{,}000$ permutations (500 for auxiliary null replicates) by shuffling group labels $g_i$ (discrete mode), process-by-group pairs within strata (contrast mode), or joint $(u_i, w_i)$ pairs within prediction strata (continuous/residual mode). On each permutation $r$, WEFT records the window-wide maximum statistic $M^{(r)} = \max_{t \in \mathcal{F}} T_t^{(r)}$ across all non-excluded tests $\mathcal{F}$ of a given order. The empirical FWER-adjusted $P$ value for observed statistic $T_t$ is $p_{\text{emp}}(t) = (1 + \sum_{r=1}^{R} \mathbf{1}[M^{(r)} \ge T_t]) / (R + 1)$. For ranking extreme signals that exceed all $R$ permutation maxima, WEFT fits a generalized Pareto distribution (GPD) with shape parameter constrained to $\xi \ge 0$ to the upper $250$ exceedances above the 75th percentile threshold $u$ of $\{M^{(r)}\}$ \cite{knijnenburg2009fewer} and verifies goodness of fit via the Anderson--Darling statistic ($p > 0.05$). In prose, extreme findings are described as below permutation resolution alongside their exact $G^2$ or $F$ values rather than relying on extrapolated tail probabilities. For order-3 scans, triples with minimum expected cell count below $1.0$ are excluded prior to max-$T$ calibration to prevent sparse-cell artifacts.
+
+\subsection{Somatic cancer cohorts and mechanistic analyses}
+Somatic single-nucleotide variant cohorts were built from PCAWG whole genomes \cite{pcawg2020pancancer,alexandrov2020repertoire} split at the donor level into strict discovery and locked validation halves, and from independent non-PCAWG whole-genome and whole-exome cohorts compiled from published cancer sequencing studies (including breast, oesophageal, melanoma, colorectal, and hypermutated POLE tumours, deduplicated strictly against PCAWG donors and filtered to hg19-matched coordinates with $99.24\%$ reference agreement for exomes) \cite{nikzainal2016landscape,degasperi2022substitution,secrier2016mutational}. Mutations were oriented to pyrimidine reference bases ($\mathrm{C}$ or $\mathrm{T}$) and assigned to mutational signatures by COSMIC v3 posterior attribution. For each mutation, three non-mutated genomic control sites were drawn locally from the same chromosome and exact trinucleotide context, forming $\pm 15$\,bp windows (30 flanking bases) stratified by donor and trinucleotide context.
+
+For APOBEC hairpin stem-length titration (Fig.~\ref{fig:apobec}c), contiguous Watson--Crick base-pairing length $L \in \{0, 1, 2, 3, 4, \ge 5\}$ was counted outward from $(-4, +2)$ for 3-nt loops (and $(-5, +2)$ for 4-nt loops), computing odds ratios and Wald 95\% confidence intervals relative to $L = 0$. For the $(-4, -3, +2)$ four-triplet dissection (Fig.~\ref{fig:apobec}d), foreground and control windows were stratified into $\mathrm{TCA}$, $\mathrm{TCC}$, $\mathrm{TCG}$, and $\mathrm{TCT}$ and split by Watson--Crick pairing at $(-4, +2)$ to estimate per-base odds ratios at position $-3$. For the $\pm 75$\,bp nucleosome phasing analysis (Fig.~\ref{fig:atlas}d), A/T-versus-G/C log-odds ratios were tabulated across offsets $-75$ to $+75$ (excluding $0$ and $\pm 1$) and fitted by ordinary least squares to $y(x) = \beta_0 + \beta_1 \cos(2\pi x / P) + \beta_2 \sin(2\pi x / P)$ across periods $P \in [6.0, 16.0]$\,bp (step $0.05$\,bp) over $|\text{offset}| \in [4, 75]$\,bp.
+
+\subsection{Germline mutation-rate benchmarks}
+Germline benchmarks used rare high-confidence biallelic single-nucleotide variants ($1 \le \mathrm{AC} \le 2$, $\mathrm{AN} \ge 5{,}000$, \texttt{PASS}) from the high-coverage 1000 Genomes Project NYGC release aligned to GRCh38 \cite{byrskabishop2022highcoverage,schneider2017evaluation} on three held-out even chromosomes (chromosomes 22, 20, and 18), paired 1:3 per mutation class with non-polymorphic callable reference controls. Published odd-chromosome Baymer models (3-, 5-, 7-, and 9-mer tables trained strictly on odd autosomes) \cite{adams2023baymer} and Roulette~v5.2 chromosome~22 base-resolution mutation rates \cite{seplyarskiy2023roulette} were evaluated on $\pm 10$\,bp windows (20 flanking positions). On chromosome~22, primary analyses restricted windows to non-RepeatMasker uppercase \texttt{ACGT} bases shared with the Roulette domain; to test whether RepeatMasker filtering explained the chromosome~18 $\text{A}>\text{C}$ residual outlier, we additionally rebuilt chromosome~22 using the exact unmasked sampler applied to chromosomes 20 and 18 (Extended Data Fig.~\ref{fig:ed4}b). Each chromosome was split spatially at the median genomic coordinate: proximal sites calibrated a two-parameter Platt prior on log mutation rate, and distal sites were strictly audited by WEFT. For the exploratory chromosome~18 $\text{A}>\text{C}$ localization (Fig.~\ref{fig:models}d,e), distal sites were binned into 38 non-overlapping 1-Mb windows to compute megabase GC fraction, weighted residual $z$-scores, and GC-stratified audits ($<36\%$, $36$--$41\%$, $\ge 41\%$ GC).
+
+\subsection{Splicing benchmarks and planted-effect power calibration}
+Genomic splice-site benchmarks were constructed from GENCODE v44 canonical protein-coding transcripts on GRCh38 \cite{frankish2021gencode} using 40-nt windows ($-20$ to $+20$ for 5'SS; $-35$ to $+5$ for 3'SS) scored by MaxEntScan \cite{yeo2004maximum} and the five-model SpliceAI-10k ensemble \cite{jaganathan2019predicting} over full 10,001-bp centered genomic contexts. Because random intronic decoys on chromosome~9 yield near-zero SpliceAI probabilities and collapse effective weight $W$, we constructed a shared-domain hard-decoy benchmark across chromosomes 1, 3, 5, 7, and 9 by applying the identical sequence-only filter $D$ to both canonical splice sites ($y=1$) and non-annotated decoys ($y=0$, separated by $\ge 50$\,bp from any annotated splice site): for 5'SS, $6.5 \le \text{MaxEnt5} \le 9.2$, canonical $+1$\,G/$+2$\,T, $+3 \in \{\mathrm{A},\mathrm{G}\}$, and $+5 = \mathrm{G}$ (yielding 37 variable positions and 666 pairs); for 3'SS, $6.5 \le \text{MaxEnt3} \le 9.2$, canonical $-2$\,A/$-1$\,G, and $-3 \in \{\mathrm{C},\mathrm{T}\}$ (38 positions and 703 pairs). Because $P(\text{include} \mid y=1, x) / P(\text{include} \mid y=0, x) = 1$ across $D$, Bayes' rule guarantees zero ascertainment distortion on conditional log-odds. Platt recalibration was fitted strictly on chromosome~1 and audited on chromosomes 3, 5, 7, and 9. Planted-effect power calibration (Fig.~\ref{fig:splicing}c) perturbed SpliceAI's calibrated log-odds on the test sites by $\beta \in \{0.0, 0.5, 0.8, 1.2\}$ ($\text{OR} = 1.00\times, 1.65\times, 2.23\times, 3.32\times$) for a synthetic Watson--Crick indicator at a held-out pair---$(-4, +6)$ for 5'SS and $(-23, -8)$ for 3'SS---and simulated 20 Bernoulli outcome replicates per $\beta$, measuring full-scan FWER ($\beta = 0$) and target-pair detection rate at FWER $\le 0.05$.
+
+For experimental 5' splice-site activity, we analyzed all $30{,}483$ 9-nt \textit{BRCA2} exon~17 variants from Wong et al.\ \cite{wong2018quantitative} using the fixed training ($n = 24{,}405$) and held-out test ($n = 6{,}078$) splits (converting RNA \texttt{U} to \texttt{T} and embedding each 9-mer into its native 10,001-bp \textit{BRCA2} exon~17 genomic flank for SpliceAI-10k scoring). Monotonic six-parameter double-tanh global-epistasis models (order-1, order-2, and order-3 ridge-regularized latent predictors) and 1D monotonic link calibrations for MaxEntScan and SpliceAI-10k were fitted by L-BFGS-B strictly on training data and audited on the held-out test split, both overall and stratified into canonical GT ($n = 3{,}054$) and non-canonical GC ($n = 3{,}024$) donors.
+
+\subsection{Software implementation and reproducibility}
+WEFT is implemented in Rust (\texttt{weft v1.0.0}) with zero external runtime dependencies beyond the standard library and Rayon parallelism, recording exact version and CLI arguments into every output summary JSON. Numerical parity between the Rust core and an independent Python reference implementation is verified to $< 5 \times 10^{-9}$ with bit-identical thread-count determinism (1 versus 16 threads). All figure panels and summary numbers are generated programmatically from committed JSON/TSV outputs via \texttt{benchmarks/export\_paper\_assets.py} and \texttt{python/paper\_figs/build\_all.py}.
+
+% ==============================================================================
+% AVAILABILITY & BACKMATTER
+% ==============================================================================
+\section{Data availability}
+All processed benchmark summaries, per-position and pairwise audit tables, and figure-ready datasets are available in the repository under \texttt{benchmarks/results/}. Raw PCAWG somatic mutation calls are controlled-access via the ICGC Data Portal and dbGaP (accession phs000178); open-access non-PCAWG somatic calls, 1000 Genomes Project 30$\times$ NYGC GRCh38 VCFs (\url{https://ftp.1000genomes.ebi.ac.uk}), published Baymer tables \cite{adams2023baymer}, Roulette~v5.2 mutation rates \cite{seplyarskiy2023roulette}, GENCODE v44 annotations (\url{https://www.gencodegenes.org}), and Wong et al.\ \textit{BRCA2} exon~17 MPSA measurements \cite{wong2018quantitative} are publicly accessible from their original repositories.
+
+\section{Code availability}
+The WEFT Rust source code (\texttt{v1.0.0}), Python wrappers, unit and CLI integration tests, runnable 3-mode demo (\texttt{examples/run\_demo.py}), benchmark scripts, and figure-generation pipeline are openly available under the MIT License at \url{https://github.com/ojr-projects/WEFT}.
+
+\section{Author contributions \& competing interests}
+\textbf{Author contributions:} O.J.R.\ conceived the study, developed the statistical methodology and Rust software, performed all benchmark analyses, and wrote the manuscript. \textbf{Competing interests:} The author declares no competing interests.
+
+% ==============================================================================
+% REFERENCES
+% ==============================================================================
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+% ==============================================================================
+% EXTENDED DATA FIGURES & SUPPLEMENTARY TABLES
+% ==============================================================================
+\clearpage
+\section{Extended Data Figures}
+\setcounter{figure}{0}
+\renewcommand{\figurename}{Extended Data Fig.}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/extended_data/ed1_simpson_and_gpd.pdf}
+  \caption{\textbf{Exact stratification removes Simpson's-paradox pooling bias and GPD tail check.} \textbf{a}, Pooled versus exact stratified $S \times 2 \times 2 \times 4^2$ contrast $G^2$ across all 378 pairs on the PCAWG validation SBS1-versus-SBS5 negative control: pooling inflates $\lambda_2$ from $1.000$ to $1.172$ and maximum $G^2$ from $28.5$ to $112.1$. \textbf{b}, Corresponding pooled versus stratified comparison for SBS2 versus SBS5. \textbf{c}, Empirical survival distribution of $R = 1{,}000$ stratified max-$T$ permutation maxima on PCAWG validation SBS2 with fitted generalized Pareto tail ($\xi = 0.04$, $\sigma = 2.63$, Anderson--Darling statistic $0.42 < 0.77$ critical value).}
+  \label{fig:ed1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/extended_data/ed2_null_calibration.pdf}
+  \caption{\textbf{Genomic inflation calibration across control cohorts and stratified contrasts.} \textbf{a}, Pairwise median inflation factor $\lambda_2$ across all 42 real control-versus-control screens (19 PCAWG WGS, 17 external WGS, 6 external WES). \textbf{b}, Contrast $\lambda_2$ across external WGS and WES stratified difference-in-differences contrasts; elevated background $\lambda_2$ ($1.27$--$1.53$) in broad signatures is accounted for automatically by stratified max-$T$ permutation thresholds.}
+  \label{fig:ed2}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/extended_data/ed3_external_cohorts.pdf}
+  \caption{\textbf{Independent external whole-genome replication of PCAWG interactions and contrasts.} \textbf{a}, Number of PCAWG-confirmed pairwise interactions (grey) replicated at FWER $\le 0.05$ in independent non-PCAWG whole genomes (teal) alongside median 16-cell interaction log-odds ratio correlation $r$. \textbf{b}, Same-orientation median 16-cell $\Delta\text{log-OR}$ replication correlation $r$ and FWER replication counts across all nine active stratified contrasts.}
+  \label{fig:ed3}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/extended_data/ed4_germline_checks.pdf}
+  \caption{\textbf{Roulette rate discretization and chromosome~22 unmasked-sampler sensitivity check.} \textbf{a}, Number of distinct Roulette~v5.2 mutation-rate values observed on the chromosome~22 distal test half across all eight mutation classes ($38$--$95$ distinct values) with total information weight $W$. \textbf{b}, Comparison of Baymer 9-mer residual hit counts on chromosome~22 with RepeatMasker exclusion (masked) versus the exact unmasked sampler used on chromosomes 18 and 20: chromosome~22 $\text{A}>\text{C}$ remains at 1/20 order-1 and 0/190 order-2 even without RepeatMasker filtering.}
+  \label{fig:ed4}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/extended_data/ed5_splicing_diagnostics.pdf}
+  \caption{\textbf{Splicing residual concentration and global-epistasis order spectrum.} \textbf{a}, Share of total squared residuals $\sum (y_i - \hat{p}_i)^2$ concentrated in the top 10 sites across chromosome~9 random decoys versus 5-chromosome shared-domain hard decoys. \textbf{b}, Per-order held-out test $R^2$ spectrum ($n = 6{,}078$) on Wong et al.\ \textit{BRCA2} exon~17 comparing raw linear models against monotonic-link global-epistasis models and MaxEntScan.}
+  \label{fig:ed5}
+\end{figure}
+
+\clearpage
+\section{Supplementary Tables}
+
+\begin{table}[H]
+\centering
+\sffamily\footnotesize
+\caption*{\textbf{Supplementary Table 1 $\mid$ Noise-only calibration summary across 402 control screens.}}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Screen family & Screens ($n$) & Order-1 FWER & Order-2 FWER & Median / mean $\lambda_2$ \\
+\midrule
+Synthetic discrete (null) & 100 & 2/100 (2.0\%) & 1/100 (1.0\%) & 1.00 \\
+Synthetic stratified contrast (null) & 100 & 2/100 (2.0\%) & 5/100 (5.0\%) & 1.00 \\
+Synthetic continuous residual (null) & 100 & 2/100 (2.0\%) & 2/100 (2.0\%) & 1.00 \\
+PCAWG WGS control vs control & 19 & 2/19 (10.5\%) & 1/19 (5.3\%) & 0.993 (mean) \\
+External non-PCAWG WGS control vs control & 17 & 0/17 (0.0\%) & 0/17 (0.0\%) & 1.005 (median) \\
+External non-PCAWG WES control vs control & 6 & 0/6 (0.0\%) & 1/6 (16.7\%) & 1.023 (median) \\
+Miscalibrated-link residual nulls (germline \& splicing) & 60 & 1/60 (1.7\%) & 2/60 (3.3\%) & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\sffamily\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\caption*{\textbf{Supplementary Table 2 $\mid$ External whole-genome and whole-exome stratified contrast summary and PCAWG replication.}}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Stratified contrast & $n_{\text{fg},A}$ & $n_{\text{fg},B}$ & $\lambda_2$ & Sig.\ pairs & PCAWG rep.\ (same-orient.\ $r$) & Leading pair ($G^2_{\text{dd}}$) \\
+\midrule
+SBS2 vs SBS5 (WGS) & 98,283 & 96,459 & 1.074 & 11 & 6/6 ($r = 0.92$) & $(-4, +2)$ ($275.8$) \\
+SBS13 vs SBS5 (WGS) & 98,453 & 96,459 & 1.100 & 7 & 5/7 ($r = 0.82$) & $(-4, +2)$ ($250.5$) \\
+SBS2 vs SBS13 (WGS) & 98,283 & 98,453 & 1.110 & 16 & 8/9 ($r = 0.89$) & $(+2, +3)$ ($838.5$) \\
+SBS7a vs SBS5 (WGS) & 94,180 & 96,459 & 1.174 & 15 & 13/15 ($r = 0.83$) & $(-3, -2)$ ($424.3$) \\
+SBS17b vs SBS3\_T (WGS) & 99,280 & 98,745 & 1.533 & 58 & 35/37 ($r = 0.91$) & $(-3, -2)$ ($788.5$) \\
+SBS17a vs SBS3\_T (WGS) & 50,078 & 98,745 & 1.274 & 34 & 22/29 ($r = 0.84$) & $(-3, -2)$ ($676.3$) \\
+SBS28 vs SBS3\_T (WGS) & 13,811 & 98,745 & 1.133 & 9 & --- & $(-3, -2)$ ($119.3$) \\
+SBS18 vs SBS5 (WGS) & 62,718 & 96,459 & 1.145 & 4 & 2/3 ($r = 0.76$) & $(+2, +3)$ ($177.2$) \\
+SBS4 vs SBS5 (WGS) & 94,681 & 96,459 & 1.128 & 4 & --- & $(-3, -2)$ ($176.6$) \\
+SBS22 vs SBS3\_T (WGS) & 61,648 & 98,745 & 1.032 & 5 & 5/5 ($r = 0.50$) & $(+2, +3)$ ($312.0$) \\
+MMR/MSI vs SBS3\_T (WGS) & 64,437 & 98,745 & 1.470 & 48 & 12/13 ($r = 0.68$) & $(+2, +4)$ ($247.8$) \\
+POLE SBS10a vs SBS5 (WES) & 15,386 & 77,722 & 1.293 & 5 & --- & $(+5, +6)$ ($66.8$) \\
+SBS1 vs SBS5 (WGS neg.\ ctrl) & 58,720 & 96,459 & 0.986 & 0 & 0/0 & None \\
+SBS1 vs SBS5 (WES neg.\ ctrl) & 22,766 & 77,722 & 1.048 & 1 & --- & $(-8, +11)$ ($33.7$, $p_{\text{adj}} = 0.033$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\sffamily\footnotesize
+\caption*{\textbf{Supplementary Table 3 $\mid$ Germline residual audit summary on held-out chromosomes 22, 20, and 18 (Baymer 9-mer and Roulette v5.2).}}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Chromosome & Class & Model & $n_{\text{test}}$ & $W_{\text{tot}}$ & AUROC & Order-1 (/20) & Order-2 (/190) \\
+\midrule
+chr22 (masked) & $\mathrm{C}>\mathrm{T}$ CpG & Baymer 9-mer & 44,077 & 5,168 & 0.561 & 5 & 4 \\
+chr22 (masked) & $\mathrm{C}>\mathrm{T}$ CpG & Roulette v5.2 & 44,077 & 4,877 & 0.621 & 0 & 0 \\
+chr22 (masked) & $\mathrm{A}>\mathrm{C}$ & Baymer 9-mer & 49,310 & 9,395 & 0.608 & 1 & 0 \\
+chr22 (unmasked) & $\mathrm{A}>\mathrm{C}$ & Baymer 9-mer & 49,758 & 9,464 & --- & 1 & 0 \\
+chr20 (unmasked) & $\mathrm{A}>\mathrm{C}$ & Baymer 9-mer & 85,468 & 15,903 & 0.611 & 3 & 0 \\
+chr18 (unmasked) & $\mathrm{A}>\mathrm{C}$ (all distal) & Baymer 9-mer & 142,004 & 25,999 & 0.605 & 16 & 12 \\
+chr18 (unmasked) & $\mathrm{A}>\mathrm{C}$ (GC $< 36\%$) & Baymer 9-mer & 59,967 & 10,978 & --- & 11 & 8 \\
+chr18 (unmasked) & $\mathrm{A}>\mathrm{C}$ (GC $\ge 41\%$) & Baymer 9-mer & 36,900 & 6,765 & --- & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\sffamily\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\caption*{\textbf{Supplementary Table 4 $\mid$ Splicing model audits across 5-chromosome hard decoys and Wong et al.\ \textit{BRCA2} exon~17.}}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Benchmark & Model & $n_{\text{test}}$ & $W_{\text{tot}}$ & AUROC / $R^2$ & Order-1 hits & Order-2 hits & Planted $\text{OR}=3.32\times$ \\
+\midrule
+5'SS hard decoys (chr3/5/7/9) & MaxEntScan & 11,240 & 2,458 & 0.648 & 34/37 & 116/666 & --- \\
+5'SS hard decoys (chr3/5/7/9) & SpliceAI-10k & 11,240 & 266 & 0.996 & 0/37 & 0/666 & 19/20 (95\%) \\
+3'SS hard decoys (chr3/5/7/9) & MaxEntScan & 12,899 & 2,965 & 0.637 & 30/38 & 24/703 & --- \\
+3'SS hard decoys (chr3/5/7/9) & SpliceAI-10k & 12,899 & 213 & 0.998 & 1/38 & 0/703 & 12/20 (60\%) \\
+\textit{BRCA2} GT donors & MaxEntScan + link & 3,054 & --- & $R^2=0.664$ & 4/7 & 3/21 & --- \\
+\textit{BRCA2} GT donors & SpliceAI-10k + link & 3,054 & --- & $R^2=0.774$ & 6/7 & 7/21 & --- \\
+\textit{BRCA2} GT donors & GE Pairwise & 3,054 & --- & $R^2=0.802$ & --- & --- & --- \\
+\textit{BRCA2} GC donors & MaxEntScan / SpliceAI / GE-2 & 3,024 & --- & $0.00 / 0.06 / 0.22$ & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
