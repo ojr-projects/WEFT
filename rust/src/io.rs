@@ -286,6 +286,36 @@ fn gpd_json(d: &GpdDiag) -> String {
     )
 }
 
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn cli_args_json(args: &[String]) -> String {
+    let mut out = String::from("[");
+    for (i, a) in args.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        out.push_str(&json_escape(a));
+    }
+    out.push(']');
+    out
+}
+
 fn write_perm_max(prefix: &str, m1: &[f64], m2: &[f64], m3: &[f64]) -> io::Result<()> {
     let mut w = BufWriter::new(File::create(format!("{prefix}.perm_max.tsv"))?);
     writeln!(w, "perm\tmax_o1\tmax_o2\tmax_o3")?;
@@ -304,6 +334,7 @@ pub fn write_discrete_outputs(
     seed: u64,
     elapsed_sec: f64,
     dump_perm_max: bool,
+    cli_args: &[String],
 ) -> io::Result<()> {
     ensure_parent_dir(prefix)?;
 
@@ -423,6 +454,8 @@ pub fn write_discrete_outputs(
 
     let mut w = BufWriter::new(File::create(format!("{prefix}.summary.json"))?);
     writeln!(w, "{{")?;
+    writeln!(w, "  \"weft_version\": \"{}\",", env!("CARGO_PKG_VERSION"))?;
+    writeln!(w, "  \"cli_args\": {},", cli_args_json(cli_args))?;
     writeln!(w, "  \"mode\": \"discrete\",")?;
     writeln!(w, "  \"n_fg\": {},", out.n_fg)?;
     writeln!(w, "  \"n_bg\": {},", out.n_bg)?;
@@ -466,6 +499,7 @@ pub fn write_factorial_outputs(
     seed: u64,
     elapsed_sec: f64,
     dump_perm_max: bool,
+    cli_args: &[String],
 ) -> io::Result<()> {
     ensure_parent_dir(prefix)?;
 
@@ -557,6 +591,8 @@ pub fn write_factorial_outputs(
 
     let mut w = BufWriter::new(File::create(format!("{prefix}.summary.json"))?);
     writeln!(w, "{{")?;
+    writeln!(w, "  \"weft_version\": \"{}\",", env!("CARGO_PKG_VERSION"))?;
+    writeln!(w, "  \"cli_args\": {},", cli_args_json(cli_args))?;
     writeln!(w, "  \"mode\": \"factorial\",")?;
     writeln!(w, "  \"n_a1\": {},", out.n_a1)?;
     writeln!(w, "  \"n_b1\": {},", out.n_b1)?;
@@ -595,6 +631,7 @@ pub fn write_continuous_outputs(
     seed: u64,
     elapsed_sec: f64,
     dump_perm_max: bool,
+    cli_args: &[String],
 ) -> io::Result<()> {
     ensure_parent_dir(prefix)?;
 
@@ -689,6 +726,8 @@ pub fn write_continuous_outputs(
 
     let mut w = BufWriter::new(File::create(format!("{prefix}.summary.json"))?);
     writeln!(w, "{{")?;
+    writeln!(w, "  \"weft_version\": \"{}\",", env!("CARGO_PKG_VERSION"))?;
+    writeln!(w, "  \"cli_args\": {},", cli_args_json(cli_args))?;
     writeln!(w, "  \"mode\": \"continuous\",")?;
     writeln!(w, "  \"n_seqs\": {},", out.n_seqs)?;
     writeln!(w, "  \"n_strata\": {},", out.n_strata)?;

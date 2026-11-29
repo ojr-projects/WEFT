@@ -129,6 +129,8 @@ fn cli_continuous_score_input_and_stratum_centering() {
     assert!(status.success());
 
     let sum = fs::read_to_string(format!("{}.summary.json", out.display())).unwrap();
+    assert!(sum.contains("\"weft_version\": \"1.0.0\""));
+    assert!(sum.contains("\"cli_args\": ["));
     assert!(sum.contains("\"centered_strata\": true"));
     assert!(sum.contains("\"score_input\": true"));
 

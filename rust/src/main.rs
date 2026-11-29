@@ -169,6 +169,7 @@ fn parse_exclude(offsets: &[i32], spec: &Option<String>) -> Result<Vec<bool>, St
 }
 
 fn run(cli: Cli) -> Result<(), String> {
+    let raw_cli_args: Vec<String> = std::env::args().collect();
     let args = match &cli.cmd {
         Command::Discrete(a) | Command::Factorial(a) | Command::Continuous(a) => a.clone(),
     };
@@ -213,6 +214,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 a.seed,
                 dt,
                 a.dump_perm_max,
+                &raw_cli_args,
             )
             .map_err(|e| format!("Failed writing outputs: {e}"))?;
             if !a.quiet {
@@ -262,6 +264,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 a.seed,
                 dt,
                 a.dump_perm_max,
+                &raw_cli_args,
             )
             .map_err(|e| format!("Failed writing outputs: {e}"))?;
             if !a.quiet {
@@ -308,6 +311,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 a.seed,
                 dt,
                 a.dump_perm_max,
+                &raw_cli_args,
             )
             .map_err(|e| format!("Failed writing outputs: {e}"))?;
             if !a.quiet {
