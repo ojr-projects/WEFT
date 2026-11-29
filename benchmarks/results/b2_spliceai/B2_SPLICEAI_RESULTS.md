@@ -67,7 +67,7 @@ All null gates passed (`FWER <= 3/20` at `β = 0.0` under broken calibration `0.
 
 ### 3B. Unbiased Shared-Domain Hard Decoys Across All 5 Official Test Chromosomes (`chr1` cal $\to$ `chr3+5+7+9` audit)
 
-Exact shared `x`-only domain applied identically to both canonical (`y=1`) and in-gene decoys (`y=0`) — zero collider/ascertainment bias (`5'SS`: `6.5 <= MaxEnt5 <= 9.2`, `+5=G`, `+3 in {A,G}`; `3'SS`: `6.5 <= MaxEnt3 <= 9.2`, `-3 in {C,T}`):
+Exact shared `x`-only domain applied identically to both canonical (`y=1`) and in-gene decoys (`y=0`) — zero collider/ascertainment bias (`5'SS`: `6.5 <= MaxEnt5 <= 9.2`, `+5=G`, `+3 in {A,G}`; `3'SS`: `6.5 <= MaxEnt3 <= 9.2`, `-3 in {C,T}`). Information is well-distributed across sites (the 10 largest residuals carry `4%` of squared residual vs `76–90%` on random `chr9` decoys; `316` 5'SS and `356` 3'SS sites have `|residual| > 0.5`). Decoys are sites absent from the `MANE_Select` transcript; checking against all other GENCODE transcripts shows minor alternative-isoform label noise (`17/79` high-scoring 5'SS decoys = `5%` of squared residual; `7/46` 3'SS = `2%`), which does not affect conclusions. Note that `MaxEntScan` 5'SS hard-decoy hits (`34/38, 120/703`) retain the exon-vs-intron caveat (`90%` of in-gene decoys are intronic), whereas `MaxEntScan` 3'SS branchpoint residuals (`-25..-21`) compare intronic-vs-intronic sequence. For `SpliceAI-10k`, the boundary-subset (`0.01 < p < 0.99`) rows have nominal thresholds (`q80 ≈ 4`) and are the primary reported figures:
 
 | Site Type (`n_audit`) | Model | AUROC | LogLoss | $W_{\text{tot}}$ (`effN` / `top2`) | o1 (`sig/38`, `q80`) | o2 (`sig/703`, `q80`) |
 |---|---|---:|---:|---|---:|---:|

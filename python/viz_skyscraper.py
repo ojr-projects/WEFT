@@ -179,7 +179,7 @@ def main() -> None:
     specs = [
         ("SBS2", "SBS2 (APOBEC3A/B)\n9→11-mer Stalls on Hairpins; WEFT Clears Roof"),
         ("SBS7a", "SBS7a (UV Melanoma)\n11-mer Hits Sparsity Wall; WEFT Clears Roof"),
-        ("SBS17b", "SBS17b (10.3-bp Nucleosome Phasing)\nContiguous k-mers Stall; WEFT Clears Skyscraper"),
+        ("SBS17b", "SBS17b (10.29-bp Periodic A/T Phasing)\nContiguous k-mers Stall; WEFT Clears Skyscraper"),
     ]
     for i, (coh, ttl) in enumerate(specs):
         ax = fig.add_subplot(1, 3, i + 1, projection="3d")

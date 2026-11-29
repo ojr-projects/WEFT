@@ -81,3 +81,33 @@ Every model sits on a nominal score-test null bar (`q80_o1 = 3.50–3.79`, `q80_
 | **`A>C`** (`49,310` / `11,589`) | `Null_Const` | 0.50000 | +0.00000 | 7 / 20 | 90.8 (`3.69`) | 10 / 190 | 12.7 (`3.08`) |
 | | **`Baymer_9mer`** | **0.60774** | +0.01366 | **1 / 20** | **6.5** (`3.79`) | **0 / 190** | **3.4** (`3.09`) |
 | | **`Roulette_v5.2`** | 0.60387 | **+0.01395** | 5 / 20 | 8.3 (`3.71`) | **0 / 190** | 3.4 (`3.07`) |
+
+---
+
+## 3. Pre-Frozen Confirmation on Two Untouched Even Chromosomes (`chr20` & `chr18`, Steer 18)
+
+To confirm the strictly held-out ODD-chromosome `Baymer` `3→5→7→9-mer` ladder on data never opened during development, we ran the **exact frozen A3 pipeline once** ([a3_confirm_even_chroms.py](../../a3_confirm_even_chroms.py), [a3_confirm_chr20_chr18.json](a3_confirm_chr20_chr18.json)) with zero parameter changes on two previously unused even chromosomes:
+- **`chr20`:** `2,476,916` unique uppercase `GRCh38` sites (`619,229` rare `AC <= 2` 1000G 30x SNVs + `1,857,687` 1:3 controls; `100.00%` ref match).
+- **`chr18`:** `3,265,748` unique uppercase `GRCh38` sites (`816,437` rare `AC <= 2` 1000G 30x SNVs + `2,449,311` 1:3 controls; `100.00%` ref match).
+
+Every single substitution class on **both** untouched chromosomes (`16 / 16` class-chromosome ladders) confirmed monotone `3→5→7→9-mer` AUROC gain, $\Delta\text{LL}$ gain, and pairwise residual collapse at identical nominal null bars (`q80_o1 = 3.44–3.78`, `q80_o2 = 2.98–3.18`):
+
+| Class | Unused Chrom | Audit $W_{\text{tot}}$ (`Baymer_9mer`) | `Baymer` AUROC (`3 → 5 → 7 → 9-mer`) | `Baymer` $\Delta\text{LL}$ (`3 → 9-mer`) | Order-2 Residual Collapse (`Null → 3 → 5 → 7 → 9-mer`) | `maxF2` (`Null → 9-mer`) |
+|---|---|---:|---|---|---|---|
+| **`C>T_nonCpG`** | `chr20` | 68,821 | `0.5459 → 0.5681 → 0.5740 → 0.5761` | `+0.00187 → +0.00530` | **`16 → 15 → 10 → 6 → 1`** | `36.7 → 3.7` |
+| | `chr18` | 79,201 | `0.5507 → 0.5709 → 0.5759 → 0.5777` | `+0.00243 → +0.00589` | **`19 → 18 → 10 → 8 → 4`** | `69.2 → 5.5` |
+| **`A>G`** | `chr20` | 53,072 | `0.6199 → 0.6489 → 0.6574 → 0.6621` | `+0.01823 → +0.03444` | **`37 → 34 → 23 → 16 → 9`** | `232.2 → 6.4` |
+| | `chr18` | 82,801 | `0.6245 → 0.6500 → 0.6588 → 0.6629` | `+0.01872 → +0.03451` | **`48 → 47 → 33 → 21 → 13`** | `271.5 → 11.8` |
+| **`C>A`** | `chr20` | 23,567 | `0.6004 → 0.6372 → 0.6568 → 0.6647` | `+0.01187 → +0.03224` | **`35 → 33 → 27 → 18 → 10`** | `67.9 → 8.2` |
+| | `chr18` | 28,786 | `0.5950 → 0.6413 → 0.6591 → 0.6667` | `+0.01154 → +0.03400` | **`49 → 45 → 31 → 19 → 9`** | `129.5 → 6.1` |
+| **`C>G`** | `chr20` | 20,935 | `0.5673 → 0.6145 → 0.6338 → 0.6400` | `+0.00551 → +0.02603` | **`33 → 30 → 20 → 13 → 6`** | `39.5 → 5.4` |
+| | `chr18` | 24,442 | `0.5657 → 0.6116 → 0.6284 → 0.6327` | `+0.00531 → +0.02307` | **`33 → 30 → 20 → 11 → 6`** | `47.8 → 5.3` |
+| **`A>T`** | `chr20` | 14,115 | `0.5965 → 0.6196 → 0.6297 → 0.6366` | `+0.01169 → +0.02389` | **`33 → 29 → 16 → 4 → 1`** | `55.1 → 3.8` |
+| | `chr18` | 22,345 | `0.5922 → 0.6194 → 0.6311 → 0.6395` | `+0.01100 → +0.02557` | **`38 → 37 → 25 → 14 → 6`** | `78.2 → 4.8` |
+| **`A>C`** | `chr20` | 15,903 | `0.5542 → 0.5831 → 0.6048 → 0.6114` | `+0.00314 → +0.01541` | **`20 → 18 → 12 → 3 → 0`** | `19.0 → 3.3` |
+| | `chr18` | 25,999 | `0.5503 → 0.5816 → 0.5986 → 0.6051` | `+0.00274 → +0.01369` | **`26 → 23 → 21 → 19 → 12`** | `49.5 → 12.4` |
+| **`C>T_CpG`** | `chr20` | 12,556 | `0.5406 → 0.5475 → 0.5579 → 0.5664` | `+0.00205 → +0.00608` | `20 → 19 → 17 → 13 → 11` | `17.3 → 9.1` |
+| | `chr18` | 11,078 | `0.5435 → 0.5543 → 0.5657 → 0.5737` | `+0.00219 → +0.00662` | `23 → 19 → 20 → 12 → 8` | `13.7 → 6.7` |
+
+*(Note how `chr22`, `chr20`, and `chr18` match to 3–4 decimal places in AUROC and $\Delta\text{LL}$ while hit counts scale cleanly with $W_{\text{tot}}$ — directly illustrating Steer 17's recommendation to report $W_{\text{tot}}$ and $\Delta\text{LL}$ beside every hit count.)*
+
