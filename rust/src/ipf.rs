@@ -1463,6 +1463,250 @@ pub fn ipf_factorial_dd_order3(
     ((2.0 * acc).max(0.0), min_exp)
 }
 
+#[inline]
+fn ipf_step_2264(
+    mu: &mut [[[f64; 64]; 2]; 2],
+    m_cgab: &[[[f64; 16]; 2]; 2],
+    m_cgac: &[[[f64; 16]; 2]; 2],
+    m_cgbc: &[[[f64; 16]; 2]; 2],
+    m_cabc: &[[f64; 64]; 2],
+    m_gabc: &[[f64; 64]; 2],
+) {
+    for ci in 0..2 {
+        for gi in 0..2 {
+            for ab in 0..16 {
+                let base = 4 * ab;
+                let s = mu[ci][gi][base]
+                    + mu[ci][gi][base + 1]
+                    + mu[ci][gi][base + 2]
+                    + mu[ci][gi][base + 3];
+                if s > 0.0 {
+                    let f = m_cgab[ci][gi][ab] / s;
+                    mu[ci][gi][base] *= f;
+                    mu[ci][gi][base + 1] *= f;
+                    mu[ci][gi][base + 2] *= f;
+                    mu[ci][gi][base + 3] *= f;
+                }
+            }
+            for a in 0..4 {
+                let abase = 16 * a;
+                for cc in 0..4 {
+                    let s = mu[ci][gi][abase + cc]
+                        + mu[ci][gi][abase + 4 + cc]
+                        + mu[ci][gi][abase + 8 + cc]
+                        + mu[ci][gi][abase + 12 + cc];
+                    if s > 0.0 {
+                        let f = m_cgac[ci][gi][4 * a + cc] / s;
+                        mu[ci][gi][abase + cc] *= f;
+                        mu[ci][gi][abase + 4 + cc] *= f;
+                        mu[ci][gi][abase + 8 + cc] *= f;
+                        mu[ci][gi][abase + 12 + cc] *= f;
+                    }
+                }
+            }
+            for bc in 0..16 {
+                let s = mu[ci][gi][bc]
+                    + mu[ci][gi][16 + bc]
+                    + mu[ci][gi][32 + bc]
+                    + mu[ci][gi][48 + bc];
+                if s > 0.0 {
+                    let f = m_cgbc[ci][gi][bc] / s;
+                    mu[ci][gi][bc] *= f;
+                    mu[ci][gi][16 + bc] *= f;
+                    mu[ci][gi][32 + bc] *= f;
+                    mu[ci][gi][48 + bc] *= f;
+                }
+            }
+        }
+    }
+    for ci in 0..2 {
+        for idx in 0..64 {
+            let s = mu[ci][0][idx] + mu[ci][1][idx];
+            if s > 0.0 {
+                let f = m_cabc[ci][idx] / s;
+                mu[ci][0][idx] *= f;
+                mu[ci][1][idx] *= f;
+            }
+        }
+    }
+    for gi in 0..2 {
+        for idx in 0..64 {
+            let s = mu[0][gi][idx] + mu[1][gi][idx];
+            if s > 0.0 {
+                let f = m_gabc[gi][idx] / s;
+                mu[0][gi][idx] *= f;
+                mu[1][gi][idx] *= f;
+            }
+        }
+    }
+}
+
+/// Exact stratified S x 2 x 2 x 64 nested LRT for order-3 factorial dd (27 df).
+/// Eliminates Simpson pooling bias when strata differ in baseline triplet composition & condition mix.
+pub fn ipf_stratified_dd_order3(
+    strata_tabs: &[([[f64; 64]; 2], [[f64; 64]; 2])],
+    n_iter: usize,
+    tol: f64,
+) -> (f64, f64) {
+    let active: Vec<[[[f64; 64]; 2]; 2]> = strata_tabs
+        .iter()
+        .filter_map(|&(c0, c1)| {
+            let n00: f64 = c0[0].iter().sum();
+            let n01: f64 = c0[1].iter().sum();
+            let n10: f64 = c1[0].iter().sum();
+            let n11: f64 = c1[1].iter().sum();
+            if n00 > 0.0 && n01 > 0.0 && n10 > 0.0 && n11 > 0.0 {
+                Some([c0, c1])
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    if active.is_empty() {
+        return (0.0, 0.0);
+    }
+    if active.len() == 1 {
+        let c = &active[0];
+        return ipf_factorial_dd_order3(&c[0][0], &c[0][1], &c[1][0], &c[1][1], n_iter, tol);
+    }
+
+    let ns = active.len();
+    let mut m_cgab = vec![[[[0.0f64; 16]; 2]; 2]; ns];
+    let mut m_cgac = vec![[[[0.0f64; 16]; 2]; 2]; ns];
+    let mut m_cgbc = vec![[[[0.0f64; 16]; 2]; 2]; ns];
+    let mut m_cabc = vec![[[0.0f64; 64]; 2]; ns];
+    let mut m_gabc = vec![[[0.0f64; 64]; 2]; ns];
+    let mut m_pool = [[[0.0f64; 64]; 2]; 2];
+    let mut mu0 = vec![[[[0.0f64; 64]; 2]; 2]; ns];
+
+    for (s, c) in active.iter().enumerate() {
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for a in 0..4 {
+                    for b in 0..4 {
+                        for cc in 0..4 {
+                            let idx = 16 * a + 4 * b + cc;
+                            let v = c[ci][gi][idx];
+                            m_cgab[s][ci][gi][4 * a + b] += v;
+                            m_cgac[s][ci][gi][4 * a + cc] += v;
+                            m_cgbc[s][ci][gi][4 * b + cc] += v;
+                            m_cabc[s][ci][idx] += v;
+                            m_gabc[s][gi][idx] += v;
+                            m_pool[ci][gi][idx] += v;
+                        }
+                    }
+                }
+            }
+        }
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for a in 0..4 {
+                    for b in 0..4 {
+                        for cc in 0..4 {
+                            let idx = 16 * a + 4 * b + cc;
+                            if m_cgab[s][ci][gi][4 * a + b] > 0.0
+                                && m_cgac[s][ci][gi][4 * a + cc] > 0.0
+                                && m_cgbc[s][ci][gi][4 * b + cc] > 0.0
+                                && m_cabc[s][ci][idx] > 0.0
+                                && m_gabc[s][gi][idx] > 0.0
+                            {
+                                mu0[s][ci][gi][idx] = 1.0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for it in 0..n_iter {
+            ipf_step_2264(&mut mu0[s], &m_cgab[s], &m_cgac[s], &m_cgbc[s], &m_cabc[s], &m_gabc[s]);
+            if it >= 8 && it % 8 == 0 {
+                let mut err = 0.0f64;
+                for ci in 0..2 {
+                    for gi in 0..2 {
+                        for ab in 0..16 {
+                            let base = 4 * ab;
+                            let sm = mu0[s][ci][gi][base]
+                                + mu0[s][ci][gi][base + 1]
+                                + mu0[s][ci][gi][base + 2]
+                                + mu0[s][ci][gi][base + 3];
+                            err = err.max((sm - m_cgab[s][ci][gi][ab]).abs());
+                        }
+                    }
+                }
+                if err < tol {
+                    break;
+                }
+            }
+        }
+    }
+
+    let mut mu1 = mu0.clone();
+    for it in 0..n_iter {
+        for ci in 0..2 {
+            for gi in 0..2 {
+                for idx in 0..64 {
+                    let mut sm = 0.0;
+                    for s in 0..ns {
+                        sm += mu1[s][ci][gi][idx];
+                    }
+                    if sm > 0.0 {
+                        let f = m_pool[ci][gi][idx] / sm;
+                        for s in 0..ns {
+                            mu1[s][ci][gi][idx] *= f;
+                        }
+                    }
+                }
+            }
+        }
+        for s in 0..ns {
+            ipf_step_2264(&mut mu1[s], &m_cgab[s], &m_cgac[s], &m_cgbc[s], &m_cabc[s], &m_gabc[s]);
+        }
+        if it >= 8 && it % 8 == 0 {
+            let mut err = 0.0f64;
+            for ci in 0..2 {
+                for gi in 0..2 {
+                    for idx in 0..64 {
+                        let mut sm = 0.0;
+                        for s in 0..ns {
+                            sm += mu1[s][ci][gi][idx];
+                        }
+                        err = err.max((sm - m_pool[ci][gi][idx]).abs());
+                    }
+                }
+            }
+            if err < tol {
+                break;
+            }
+        }
+    }
+
+    let mut acc = 0.0;
+    let mut min_exp = f64::INFINITY;
+    for ci in 0..2 {
+        for gi in 0..2 {
+            for idx in 0..64 {
+                let mut pool_m0 = 0.0;
+                for s in 0..ns {
+                    let m1 = mu1[s][ci][gi][idx];
+                    let m0 = mu0[s][ci][gi][idx];
+                    pool_m0 += m0;
+                    if m1 > 0.0 && m0 > 0.0 {
+                        acc += m1 * (m1 / m0).ln();
+                    }
+                }
+                if pool_m0 > 0.0 {
+                    min_exp = min_exp.min(pool_m0);
+                }
+            }
+        }
+    }
+    if !min_exp.is_finite() {
+        min_exp = 0.0;
+    }
+    ((2.0 * acc).max(0.0), min_exp)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1564,5 +1808,43 @@ mod tests {
         let g2_strat = ipf_stratified_dd_order2(&[s0, s1], 60, 1e-10);
         assert!(g2_pooled > 50.0, "expected huge pooled Simpson artifact, got {g2_pooled}");
         assert!(g2_strat < 1e-9, "expected ZERO stratified dd under H0, got {g2_strat}");
+    }
+
+    #[test]
+    fn test_stratified_dd_order3_zero_under_simpson_bias() {
+        let make_stratum3 = |n0: f64, n1: f64, base_c: f64, fg_c: f64| -> ([[f64; 64]; 2], [[f64; 64]; 2]) {
+            let mut a1 = [0.0; 64];
+            let mut b1 = [0.0; 64];
+            let mut a2 = [0.0; 64];
+            let mut b2 = [0.0; 64];
+            let mut sb = 0.0;
+            let mut sa = 0.0;
+            for a in 0..4 {
+                for b in 0..4 {
+                    for c in 0..4 {
+                        let idx = 16 * a + 4 * b + c;
+                        let parity = ((a == b && b == c) as u8) as f64;
+                        let pb = (base_c * parity + 0.15 * (a as f64)).exp();
+                        let pa = pb * (fg_c * (((a + c == 3) && (b == 1)) as u8 as f64)).exp();
+                        b1[idx] = pb;
+                        a1[idx] = pa;
+                        sb += pb;
+                        sa += pa;
+                    }
+                }
+            }
+            for idx in 0..64 {
+                b1[idx] = b1[idx] / sb * n0;
+                a1[idx] = a1[idx] / sa * n0;
+                b2[idx] = b1[idx] * (n1 / n0);
+                a2[idx] = a1[idx] * (n1 / n0);
+            }
+            ([a1, b1], [a2, b2])
+        };
+        let s0 = make_stratum3(8000.0, 14000.0, 1.0, 0.9);
+        let s1 = make_stratum3(8000.0, 2000.0, -0.9, 0.0);
+        let (g2_strat, min_e) = ipf_stratified_dd_order3(&[s0, s1], 60, 1e-10);
+        assert!(min_e > 10.0, "expected well-populated min_e, got {min_e}");
+        assert!(g2_strat < 1e-8, "expected ZERO stratified o3 dd under H0, got {g2_strat}");
     }
 }

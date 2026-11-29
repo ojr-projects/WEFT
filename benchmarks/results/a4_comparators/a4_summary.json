@@ -1,327 +1,177 @@
 {
-  "elapsed_sec": 24.7,
-  "mutation_motif_and_pmsignature": {
+  "elapsed_sec": 131.4,
+  "split": "90:10",
+  "structural_controls": {
     "SBS2": {
-      "n_total": 160000,
-      "weft_full_sig_o2": 24,
-      "weft_in_5mer_sig_o2": 3,
-      "weft_outside_5mer_sig_o2": 21,
-      "pct_pairs_outside_5mer": 87.5,
-      "pct_g2_outside_5mer": 93.3,
-      "test_ll_null": 0.69315,
-      "test_ll_mutation_motif_5mer": 0.68366,
-      "test_ll_pmsignature_indep30": 0.67997,
-      "mutation_motif_home_pm2bp_o1": 1,
-      "mutation_motif_home_pm2bp_o2": 0,
-      "mutation_motif_full30_o1": 10,
-      "mutation_motif_full30_o2": 9,
-      "mutation_motif_q80": [
-        3.88,
-        4.06
-      ],
-      "pmsignature_full30_o1": 2,
-      "pmsignature_full30_o2": 9,
-      "pmsignature_q80": [
-        3.94,
-        4.01
-      ]
+      "n_total": 218283,
+      "n_train_90": 196454,
+      "n_audit_10": 21829,
+      "weft_full_sig_o2": 28,
+      "pct_g2_outside_5mer": 93.8,
+      "test_ll_null": 0.68867,
+      "test_ll_5mer_class": 0.67895,
+      "test_ll_indep30_class": 0.67581,
+      "5mer_total_weight": 5296.2,
+      "5mer_home_pm2bp_o1": 1,
+      "5mer_home_pm2bp_o2": 0,
+      "5mer_full30_o1": 3,
+      "5mer_full30_o2": 4,
+      "indep30_total_weight": 5259.4,
+      "indep30_home_o1": 0,
+      "indep30_missed_o2": 1
     },
     "SBS7a": {
-      "n_total": 160000,
-      "weft_full_sig_o2": 64,
-      "weft_in_5mer_sig_o2": 5,
-      "weft_outside_5mer_sig_o2": 59,
-      "pct_pairs_outside_5mer": 92.2,
-      "pct_g2_outside_5mer": 62.3,
-      "test_ll_null": 0.69315,
-      "test_ll_mutation_motif_5mer": 0.63814,
-      "test_ll_pmsignature_indep30": 0.63017,
-      "mutation_motif_home_pm2bp_o1": 1,
-      "mutation_motif_home_pm2bp_o2": 1,
-      "mutation_motif_full30_o1": 15,
-      "mutation_motif_full30_o2": 25,
-      "mutation_motif_q80": [
-        3.82,
-        3.28
-      ],
-      "pmsignature_full30_o1": 0,
-      "pmsignature_full30_o2": 32,
-      "pmsignature_q80": [
-        3.84,
-        3.32
-      ]
+      "n_total": 214180,
+      "n_train_90": 192762,
+      "n_audit_10": 21418,
+      "weft_full_sig_o2": 72,
+      "pct_g2_outside_5mer": 62.8,
+      "test_ll_null": 0.6866,
+      "test_ll_5mer_class": 0.63128,
+      "test_ll_indep30_class": 0.6256,
+      "5mer_total_weight": 4714.1,
+      "5mer_home_pm2bp_o1": 0,
+      "5mer_home_pm2bp_o2": 0,
+      "5mer_full30_o1": 8,
+      "5mer_full30_o2": 9,
+      "indep30_total_weight": 4645.2,
+      "indep30_home_o1": 0,
+      "indep30_missed_o2": 14
     },
     "SBS17b": {
-      "n_total": 160000,
-      "weft_full_sig_o2": 103,
-      "weft_in_5mer_sig_o2": 5,
-      "weft_outside_5mer_sig_o2": 98,
-      "pct_pairs_outside_5mer": 95.1,
-      "pct_g2_outside_5mer": 82.8,
-      "test_ll_null": 0.69315,
-      "test_ll_mutation_motif_5mer": 0.63332,
-      "test_ll_pmsignature_indep30": 0.58286,
-      "mutation_motif_home_pm2bp_o1": 2,
-      "mutation_motif_home_pm2bp_o2": 0,
-      "mutation_motif_full30_o1": 26,
-      "mutation_motif_full30_o2": 53,
-      "mutation_motif_q80": [
-        3.86,
-        3.36
-      ],
-      "pmsignature_full30_o1": 3,
-      "pmsignature_full30_o2": 51,
-      "pmsignature_q80": [
-        3.83,
-        3.35
-      ]
+      "n_total": 219280,
+      "n_train_90": 197352,
+      "n_audit_10": 21928,
+      "weft_full_sig_o2": 123,
+      "pct_g2_outside_5mer": 82.9,
+      "test_ll_null": 0.68913,
+      "test_ll_5mer_class": 0.63545,
+      "test_ll_indep30_class": 0.58913,
+      "5mer_total_weight": 4821.7,
+      "5mer_home_pm2bp_o1": 0,
+      "5mer_home_pm2bp_o2": 0,
+      "5mer_full30_o1": 25,
+      "5mer_full30_o2": 13,
+      "indep30_total_weight": 4360.3,
+      "indep30_home_o1": 0,
+      "indep30_missed_o2": 16
     },
     "SBS4": {
-      "n_total": 160000,
-      "weft_full_sig_o2": 20,
-      "weft_in_5mer_sig_o2": 3,
-      "weft_outside_5mer_sig_o2": 17,
-      "pct_pairs_outside_5mer": 85.0,
-      "pct_g2_outside_5mer": 50.6,
-      "test_ll_null": 0.69315,
-      "test_ll_mutation_motif_5mer": 0.68716,
-      "test_ll_pmsignature_indep30": 0.68436,
-      "mutation_motif_home_pm2bp_o1": 1,
-      "mutation_motif_home_pm2bp_o2": 2,
-      "mutation_motif_full30_o1": 15,
-      "mutation_motif_full30_o2": 4,
-      "mutation_motif_q80": [
-        3.84,
-        3.25
-      ],
-      "pmsignature_full30_o1": 1,
-      "pmsignature_full30_o2": 5,
-      "pmsignature_q80": [
-        3.89,
-        3.28
-      ]
+      "n_total": 214681,
+      "n_train_90": 193212,
+      "n_audit_10": 21469,
+      "weft_full_sig_o2": 23,
+      "pct_g2_outside_5mer": 46.5,
+      "test_ll_null": 0.68695,
+      "test_ll_5mer_class": 0.68057,
+      "test_ll_indep30_class": 0.67638,
+      "5mer_total_weight": 5203.9,
+      "5mer_home_pm2bp_o1": 0,
+      "5mer_home_pm2bp_o2": 0,
+      "5mer_full30_o1": 8,
+      "5mer_full30_o2": 0,
+      "indep30_total_weight": 5193.8,
+      "indep30_home_o1": 1,
+      "indep30_missed_o2": 1
     }
   },
-  "vcregression_and_multilocus": {
-    "loci": {
-      "SMN1_ex7": {
-        "n_train": 24044,
-        "n_test": 6012,
-        "linear_vc_spectrum_r2": {
-          "order1": 0.2028,
-          "order2": 0.4997,
-          "order3": 0.6326,
-          "delta_o2": 0.2969,
-          "delta_o3": 0.1329
+  "smn1_floor_diagnostic": {
+    "SMN1_all_floor_clipped": {
+      "n_total": 30056,
+      "n_test": 4509,
+      "linear_r2": [
+        0.2049,
+        0.503,
+        0.6424
+      ],
+      "ge_r2": [
+        0.2074,
+        0.5293
+      ],
+      "audits": {
+        "GE_Additive": {
+          "total_weight": 2266.0,
+          "sig_o1": 0,
+          "sig_o2": 17,
+          "sig_o3": 8,
+          "q80": [
+            3.36,
+            3.31
+          ],
+          "top_o3": [
+            "(-1,2,3)[13.8]",
+            "(2,3,4)[7.3]",
+            "(-2,-1,2)[6.9]",
+            "(-3,-2,-1)[6.0]",
+            "(3,4,5)[4.7]"
+          ]
         },
-        "ge_r2": {
-          "GE_Additive": 0.2062,
-          "GE_Pairwise": 0.5239
-        },
-        "audits": {
-          "GE_Additive": {
-            "sig_o1": 0,
-            "sig_o2": 18,
-            "sig_o3": 9,
-            "q80": [
-              3.41,
-              3.2
-            ],
-            "top_o2": [
-              "(-1,2)[140.7]",
-              "(-3,-2)[35.6]",
-              "(3,4)[33.9]",
-              "(4,5)[25.2]",
-              "(2,5)[24.5]",
-              "(5,6)[20.3]"
-            ],
-            "top_o3": [
-              "(-1,2,3)[16.0]",
-              "(-2,-1,2)[11.5]",
-              "(2,3,4)[9.9]",
-              "(-3,-2,-1)[8.9]",
-              "(3,4,5)[6.2]"
-            ]
-          },
-          "GE_Pairwise": {
-            "sig_o1": 0,
-            "sig_o2": 0,
-            "sig_o3": 17,
-            "q80": [
-              3.36,
-              3.16
-            ],
-            "top_o2": [
-              "(-1,6)[3.5]",
-              "(-3,6)[3.3]",
-              "(-1,5)[3.0]"
-            ],
-            "top_o3": [
-              "(2,3,4)[21.6]",
-              "(-1,2,3)[16.3]",
-              "(-3,-2,-1)[14.7]",
-              "(-2,-1,2)[14.5]",
-              "(2,3,5)[8.6]"
-            ]
-          }
-        }
-      },
-      "BRCA2_ex17": {
-        "n_train": 24044,
-        "n_test": 6012,
-        "linear_vc_spectrum_r2": {
-          "order1": 0.1813,
-          "order2": 0.4108,
-          "order3": 0.5008,
-          "delta_o2": 0.2294,
-          "delta_o3": 0.09
-        },
-        "ge_r2": {
-          "GE_Additive": 0.4417,
-          "GE_Pairwise": 0.5378
-        },
-        "audits": {
-          "GE_Additive": {
-            "sig_o1": 0,
-            "sig_o2": 5,
-            "sig_o3": 2,
-            "q80": [
-              6.98,
-              6.01
-            ],
-            "top_o2": [
-              "(5,6)[22.4]",
-              "(-2,-1)[17.6]",
-              "(3,4)[13.5]",
-              "(-3,-2)[11.1]",
-              "(-2,3)[8.7]",
-              "(-3,3)[7.4]"
-            ],
-            "top_o3": [
-              "(-2,-1,2)[5.9]",
-              "(-1,2,5)[4.5]"
-            ]
-          },
-          "GE_Pairwise": {
-            "sig_o1": 0,
-            "sig_o2": 0,
-            "sig_o3": 4,
-            "q80": [
-              3.38,
-              3.12
-            ],
-            "top_o2": [],
-            "top_o3": [
-              "(-1,5,6)[7.4]",
-              "(-1,2,5)[5.0]",
-              "(2,3,4)[4.1]",
-              "(-2,-1,5)[3.5]"
-            ]
-          }
-        }
-      },
-      "IKBKAP_ex20": {
-        "n_train": 24044,
-        "n_test": 6012,
-        "linear_vc_spectrum_r2": {
-          "order1": 0.0667,
-          "order2": 0.1992,
-          "order3": 0.2884,
-          "delta_o2": 0.1325,
-          "delta_o3": 0.0892
-        },
-        "ge_r2": {
-          "GE_Additive": 0.3304,
-          "GE_Pairwise": 0.1992
-        },
-        "audits": {
-          "GE_Additive": {
-            "sig_o1": 0,
-            "sig_o2": 3,
-            "sig_o3": 1,
-            "q80": [
-              12.05,
-              9.25
-            ],
-            "top_o2": [
-              "(5,6)[18.7]",
-              "(3,4)[16.6]",
-              "(-3,-2)[14.2]",
-              "(2,5)[4.4]"
-            ],
-            "top_o3": [
-              "(-3,2,4)[6.1]"
-            ]
-          },
-          "GE_Pairwise": {
-            "sig_o1": 5,
-            "sig_o2": 1,
-            "sig_o3": 6,
-            "q80": [
-              2.92,
-              3.01
-            ],
-            "top_o2": [],
-            "top_o3": [
-              "(2,3,4)[4.5]",
-              "(2,4,5)[4.4]",
-              "(-1,3,5)[3.5]",
-              "(-1,2,5)[3.4]",
-              "(-1,2,3)[3.3]"
-            ]
-          }
+        "GE_Pairwise": {
+          "total_weight": 10342.3,
+          "sig_o1": 0,
+          "sig_o2": 0,
+          "sig_o3": 14,
+          "q80": [
+            3.32,
+            3.16
+          ],
+          "top_o3": [
+            "(2,3,4)[15.5]",
+            "(-1,2,3)[13.7]",
+            "(-2,-1,2)[10.9]",
+            "(-3,-2,-1)[10.9]",
+            "(-3,-2,2)[8.9]"
+          ]
         }
       }
     },
-    "cross_locus": {
-      "SMN1_ex7_to_BRCA2_ex17": {
-        "cross_r2": 0.4286,
-        "sig_o1": 7,
-        "sig_o2": 0,
-        "q80": [
-          8.25,
-          8.43
-        ],
-        "top_o1": [
-          "2(103.3)",
-          "-1(64.0)",
-          "-3(49.9)",
-          "3(42.4)",
-          "6(21.0)",
-          "5(15.2)"
-        ],
-        "top_o2": []
-      },
-      "IKBKAP_ex20_to_BRCA2_ex17": {
-        "cross_r2": 0.2033,
-        "sig_o1": 6,
-        "sig_o2": 1,
-        "q80": [
-          10.23,
-          9.14
-        ],
-        "top_o1": [
-          "2(89.2)",
-          "-1(48.0)",
-          "5(35.5)",
-          "6(30.5)",
-          "4(30.5)",
-          "3(27.3)"
-        ],
-        "top_o2": []
-      },
-      "SMN1_ex7_to_IKBKAP_ex20": {
-        "cross_r2": 0.2157,
-        "sig_o1": 1,
-        "sig_o2": 0,
-        "q80": [
-          19.64,
-          16.76
-        ],
-        "top_o1": [
-          "6(57.5)"
-        ],
-        "top_o2": []
+    "SMN1_active_PSI_ge_1pct": {
+      "n_total": 11609,
+      "n_test": 1742,
+      "linear_r2": [
+        0.1693,
+        0.5273,
+        0.6511
+      ],
+      "ge_r2": [
+        0.2817,
+        0.5572
+      ],
+      "audits": {
+        "GE_Additive": {
+          "total_weight": 164.8,
+          "sig_o1": 0,
+          "sig_o2": 1,
+          "sig_o3": 11,
+          "q80": [
+            4.53,
+            3.57
+          ],
+          "top_o3": [
+            "(-2,-1,2)[7.8]",
+            "(-3,-1,2)[7.5]",
+            "(2,3,5)[5.7]",
+            "(2,3,4)[5.6]",
+            "(-3,2,4)[5.0]"
+          ]
+        },
+        "GE_Pairwise": {
+          "total_weight": 2529.3,
+          "sig_o1": 0,
+          "sig_o2": 0,
+          "sig_o3": 5,
+          "q80": [
+            3.79,
+            3.64
+          ],
+          "top_o3": [
+            "(-3,-2,-1)[6.6]",
+            "(-1,2,3)[5.0]",
+            "(2,3,4)[5.0]",
+            "(2,4,5)[4.7]",
+            "(2,3,5)[3.8]"
+          ]
+        }
       }
     }
   }

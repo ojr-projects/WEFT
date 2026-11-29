@@ -695,6 +695,9 @@ pub fn write_continuous_outputs(
     writeln!(w, "  \"centered_strata\": {},", out.centered_strata)?;
     writeln!(w, "  \"weighted\": {},", out.weighted)?;
     writeln!(w, "  \"score_input\": {},", out.score_input)?;
+    writeln!(w, "  \"total_weight\": {:.6},", out.total_weight)?;
+    writeln!(w, "  \"eff_n\": {:.2},", out.eff_n)?;
+    writeln!(w, "  \"top2_stratum_weight_frac\": {:.6},", out.top2_stratum_weight_frac)?;
     writeln!(w, "  \"perm_max_o1_q80\": {:.6},", out.perm_max_o1_q80)?;
     writeln!(w, "  \"perm_max_o1_q95\": {:.6},", out.perm_max_o1_q95)?;
     writeln!(w, "  \"perm_max_o2_q80\": {:.6},", out.perm_max_o2_q80)?;

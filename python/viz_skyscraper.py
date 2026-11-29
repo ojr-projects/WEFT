@@ -130,16 +130,17 @@ def plot_tower(ax, cohort: str, title: str, meta_rows: list[dict], elev: float =
 
         # Floor callout on right side: k-mer name, pair count, and held-out Log-Loss!
         n_p = mrow["sig_o2"]
+        pw = "pair" if n_p == 1 else "pairs"
         ll = mrow["val_ll"]
         if is_roof:
-            txt = f"WEFT sparse ({mrow['n_states']}p)\n{n_p} pairs | LL={ll:.4f}"
+            txt = f"WEFT sparse ({mrow['n_states']}p)\n{n_p} {pw} | LL={ll:.4f}"
             tcol = "#34d399"
         elif k == "11mer":
-            txt = f"11-mer (±5, 1.05M)\n{n_p} pairs | LL={ll:.4f}"
+            txt = f"11-mer (±5, 1.05M)\n{n_p} {pw} | LL={ll:.4f}"
             tcol = "#fbbf24"
         else:
             st_lbl = {16: "16", 256: "256", 4096: "4k", 65536: "65k"}[mrow["n_states"]]
-            txt = f"{mrow['label']} ({st_lbl})\n{n_p} pairs | LL={ll:.4f}"
+            txt = f"{mrow['label']} ({st_lbl})\n{n_p} {pw} | LL={ll:.4f}"
             tcol = "#cbd5e1"
         ax.text(
             L + 3.0, L * 0.92, z, txt,
@@ -190,7 +191,7 @@ def main() -> None:
     )
     fig.text(
         0.5, 0.922,
-        "Trained on 50% PCAWG discovery donors, audited on 50% unseen validation donors | LL = held-out Bernoulli log-loss (lower is better)",
+        "Trained on 90% PCAWG windows, audited on 10% held-out windows (1.11× fitting-noise control) | LL = held-out Bernoulli log-loss (lower is better)",
         color="#94a3b8", fontsize=9.2, ha="center",
     )
 

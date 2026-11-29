@@ -13,8 +13,8 @@ use crate::hoeffding::{anova_order1_weighted, AnovaModel2, AnovaModel3};
 use crate::ipf::{
     amari_kl_order1, amari_kl_order2, amari_kl_order3, g2_order1_twosample, interaction_lor_order2,
     ipf_factorial_dd_order1, ipf_factorial_dd_order2, ipf_factorial_dd_order3,
-    ipf_stratified_dd_order1, ipf_stratified_dd_order2, ipf_twosample_order2, ipf_twosample_order3,
-    stratified_lor_diff_order2, wc_vs_nonwc_lor,
+    ipf_stratified_dd_order1, ipf_stratified_dd_order2, ipf_stratified_dd_order3,
+    ipf_twosample_order2, ipf_twosample_order3, stratified_lor_diff_order2, wc_vs_nonwc_lor,
 };
 use crate::pack::{shapes_order2, shapes_order3, SeqBank, Shape2, Shape3};
 
@@ -919,6 +919,12 @@ pub fn run_factorial(
     let mut sc1_bg_tot: Vec<Vec<[u32; 4]>> = Vec::new();
     let mut sc2_fg_tot: Vec<Vec<[u32; 16]>> = Vec::new();
     let mut sc2_bg_tot: Vec<Vec<[u32; 16]>> = Vec::new();
+    let mut sc3_fg_tot: Vec<Vec<[u32; 64]>> = Vec::new();
+    let mut sc3_bg_tot: Vec<Vec<[u32; 64]>> = Vec::new();
+    let mut sc3_a1: Vec<Vec<[u32; 64]>> = Vec::new();
+    let mut sc3_b1: Vec<Vec<[u32; 64]>> = Vec::new();
+    let mut sc3_a2: Vec<Vec<[u32; 64]>> = Vec::new();
+    let mut sc3_b2: Vec<Vec<[u32; 64]>> = Vec::new();
 
     let (g2_1, obs2): (Vec<f64>, Vec<(f64, [f64; 16])>) = if use_stratified {
         let mut sc1_a1 = Vec::with_capacity(n_strata);
@@ -970,6 +976,36 @@ pub fn run_factorial(
             sc1_bg_tot.push(bg1);
             sc2_fg_tot.push(fg2);
             sc2_bg_tot.push(bg2);
+            if cfg.max_order >= 3 {
+                let a1_3 = count_subset_3(&s_idx_a1[su]);
+                let b1_3 = count_subset_3(&s_idx_b1[su]);
+                let a2_3 = count_subset_3(&s_idx_a2[su]);
+                let b2_3 = count_subset_3(&s_idx_b2[su]);
+                let fg3: Vec<[u32; 64]> = (0..sh3.len())
+                    .map(|i| {
+                        let mut o = [0u32; 64];
+                        for k in 0..64 {
+                            o[k] = a1_3[i][k] + a2_3[i][k];
+                        }
+                        o
+                    })
+                    .collect();
+                let bg3: Vec<[u32; 64]> = (0..sh3.len())
+                    .map(|i| {
+                        let mut o = [0u32; 64];
+                        for k in 0..64 {
+                            o[k] = b1_3[i][k] + b2_3[i][k];
+                        }
+                        o
+                    })
+                    .collect();
+                sc3_a1.push(a1_3);
+                sc3_b1.push(b1_3);
+                sc3_a2.push(a2_3);
+                sc3_b2.push(b2_3);
+                sc3_fg_tot.push(fg3);
+                sc3_bg_tot.push(bg3);
+            }
         }
 
         let g1: Vec<f64> = (0..len)
@@ -1081,16 +1117,33 @@ pub fn run_factorial(
         })
         .collect();
 
-    let obs3: Vec<(f64, f64)> = (0..sh3.len())
-        .into_par_iter()
-        .map(|idx| {
-            let a1 = u32_to_f64_64(&c3_a1[idx]);
-            let b1 = u32_to_f64_64(&c3_b1[idx]);
-            let a2 = u32_to_f64_64(&c3_a2[idx]);
-            let b2 = u32_to_f64_64(&c3_b2[idx]);
-            ipf_factorial_dd_order3(&a1, &b1, &a2, &b2, 50, 1e-8)
-        })
-        .collect();
+    let obs3: Vec<(f64, f64)> = if use_stratified {
+        (0..sh3.len())
+            .into_par_iter()
+            .map(|idx| {
+                let tabs: Vec<([[f64; 64]; 2], [[f64; 64]; 2])> = (0..n_strata)
+                    .map(|s| {
+                        (
+                            [u32_to_f64_64(&sc3_a1[s][idx]), u32_to_f64_64(&sc3_b1[s][idx])],
+                            [u32_to_f64_64(&sc3_a2[s][idx]), u32_to_f64_64(&sc3_b2[s][idx])],
+                        )
+                    })
+                    .collect();
+                ipf_stratified_dd_order3(&tabs, 50, 1e-8)
+            })
+            .collect()
+    } else {
+        (0..sh3.len())
+            .into_par_iter()
+            .map(|idx| {
+                let a1 = u32_to_f64_64(&c3_a1[idx]);
+                let b1 = u32_to_f64_64(&c3_b1[idx]);
+                let a2 = u32_to_f64_64(&c3_a2[idx]);
+                let b2 = u32_to_f64_64(&c3_b2[idx]);
+                ipf_factorial_dd_order3(&a1, &b1, &a2, &b2, 50, 1e-8)
+            })
+            .collect()
+    };
     let g2_3: Vec<f64> = obs3.iter().map(|v| v.0).collect();
     let keep3_testable: Vec<bool> = (0..sh3.len())
         .map(|idx| keep3[idx] && obs3[idx].1 >= cfg.min_exp)
@@ -1127,6 +1180,8 @@ pub fn run_factorial(
                     if use_stratified { vec![vec![[0u32; 4]; len]; n_strata] } else { Vec::new() },
                     if use_stratified { vec![vec![[0u32; 16]; sh2.len()]; n_strata] } else { Vec::new() },
                     if use_stratified { vec![vec![[0u32; 16]; sh2.len()]; n_strata] } else { Vec::new() },
+                    if use_stratified && cfg.max_order >= 3 { vec![vec![[0u32; 64]; sh3.len()]; n_strata] } else { Vec::new() },
+                    if use_stratified && cfg.max_order >= 3 { vec![vec![[0u32; 64]; sh3.len()]; n_strata] } else { Vec::new() },
                 )
             },
             |(
@@ -1145,6 +1200,8 @@ pub fn run_factorial(
                 spb1,
                 spa2,
                 spb2,
+                spa3,
+                spb3,
             ),
              r| {
                 let mut rng = Rng::from_seed(cfg.seed, r as u64);
@@ -1155,17 +1212,11 @@ pub fn run_factorial(
                 let mut m3 = 0.0f64;
 
                 if use_stratified {
-                    let mut all_a = Vec::new();
-                    let mut all_b = Vec::new();
                     for s in 0..n_strata {
                         sel_a.clear();
                         sample_without_replacement(&fg_groups[s].0, fg_groups[s].1, &mut rng, scratch, sel_a);
                         sel_b.clear();
                         sample_without_replacement(&bg_groups[s].0, bg_groups[s].1, &mut rng, scratch, sel_b);
-                        if cfg.max_order >= 3 {
-                            all_a.extend_from_slice(sel_a);
-                            all_b.extend_from_slice(sel_b);
-                        }
                         buf_a.fill_from_indices(bank, sel_a);
                         buf_b.fill_from_indices(bank, sel_b);
                         count_order1_subset(buf_a, len, &mut spa1[s]);
@@ -1173,6 +1224,10 @@ pub fn run_factorial(
                         if cfg.max_order >= 2 {
                             count_order2_subset(buf_a, &sh2, &mut spa2[s]);
                             count_order2_subset(buf_b, &sh2, &mut spb2[s]);
+                        }
+                        if cfg.max_order >= 3 {
+                            count_order3_subset(buf_a, &sh3, &mut spa3[s]);
+                            count_order3_subset(buf_b, &sh3, &mut spb3[s]);
                         }
                     }
 
@@ -1221,24 +1276,21 @@ pub fn run_factorial(
                     }
 
                     if cfg.max_order >= 3 {
-                        buf_a.fill_from_indices(bank, &all_a);
-                        buf_b.fill_from_indices(bank, &all_b);
-                        count_order3_subset(buf_a, &sh3, pa3);
-                        count_order3_subset(buf_b, &sh3, pb3);
+                        let mut tabs3 = Vec::with_capacity(n_strata);
                         for idx in 0..sh3.len() {
                             if !keep3_testable[idx] {
                                 continue;
                             }
-                            let a1 = sub_arr_64(&c3_fg_tot[idx], &pa3[idx]);
-                            let b1 = sub_arr_64(&c3_bg_tot[idx], &pb3[idx]);
-                            let (v, min_e) = ipf_factorial_dd_order3(
-                                &u32_to_f64_64(&a1),
-                                &u32_to_f64_64(&b1),
-                                &u32_to_f64_64(&pa3[idx]),
-                                &u32_to_f64_64(&pb3[idx]),
-                                24,
-                                1e-6,
-                            );
+                            tabs3.clear();
+                            for s in 0..n_strata {
+                                let a1 = sub_arr_64(&sc3_fg_tot[s][idx], &spa3[s][idx]);
+                                let b1 = sub_arr_64(&sc3_bg_tot[s][idx], &spb3[s][idx]);
+                                tabs3.push((
+                                    [u32_to_f64_64(&a1), u32_to_f64_64(&b1)],
+                                    [u32_to_f64_64(&spa3[s][idx]), u32_to_f64_64(&spb3[s][idx])],
+                                ));
+                            }
+                            let (v, min_e) = ipf_stratified_dd_order3(&tabs3, 24, 1e-6);
                             if min_e >= cfg.min_exp && v > m3 {
                                 m3 = v;
                             }
@@ -1509,6 +1561,9 @@ pub struct ContinuousOutput {
     pub centered_strata: bool,
     pub weighted: bool,
     pub score_input: bool,
+    pub total_weight: f64,
+    pub eff_n: f64,
+    pub top2_stratum_weight_frac: f64,
     pub perm_max_o1_q80: f64,
     pub perm_max_o1_q95: f64,
     pub perm_max_o2_q80: f64,
@@ -1554,6 +1609,24 @@ pub fn run_continuous(
         None => vec![1.0; n],
     };
     let sqrt_w: Vec<f64> = w_vec.iter().map(|&v| v.sqrt()).collect();
+    let total_weight: f64 = w_vec.iter().sum();
+    let sum_w2: f64 = w_vec.iter().map(|&v| v * v).sum();
+    let eff_n: f64 = if sum_w2 > 0.0 {
+        (total_weight * total_weight) / sum_w2
+    } else {
+        0.0
+    };
+    let mut stratum_w: Vec<f64> = stratum_buckets
+        .iter()
+        .map(|b| b.iter().map(|&idx| w_vec[idx]).sum::<f64>())
+        .collect();
+    stratum_w.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
+    let top2_w: f64 = stratum_w.iter().take(2).sum();
+    let top2_stratum_weight_frac: f64 = if total_weight > 0.0 {
+        top2_w / total_weight
+    } else {
+        0.0
+    };
 
     let mut u_obs = vec![0.0f64; n];
     if cfg.score_input {
@@ -1912,6 +1985,9 @@ pub fn run_continuous(
         centered_strata,
         weighted,
         score_input: cfg.score_input,
+        total_weight,
+        eff_n,
+        top2_stratum_weight_frac,
         perm_max_o1_q80,
         perm_max_o1_q95,
         perm_max_o2_q80,

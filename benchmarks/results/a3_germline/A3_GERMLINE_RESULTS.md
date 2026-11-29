@@ -1,9 +1,11 @@
 # Workstream A3 Results: Published `Baymer` (Zenodo `7843023`) vs `Roulette v5.2` Base-Resolution Germline Residual Audit on Held-Out `chr22`
 
+*(Updated in Round 3 per Steer 13: adds explicit quantization, training-domain, and effect-size caveats on the `Roulette v5.2` comparison.)*
+
 **Engine:** WEFT Rust CLI (`--score-input`, exact Fisher latent-scale score ANOVA, 64 $\hat p$-quantile strata with within-stratum weighted residual centering, $R = 1{,}000$ permutations, FWER $\le 0.05$)  
 **Published Models Audited (External Precomputed Rate Tables — Not Refitted Proxies):**
-- **`Baymer` (`3-, 5-, 7-, 9-mer`):** Adams et al. (2023 *PLOS Genetics*, Zenodo `7843023`), strictly **ODD-chromosome-trained** posterior rates (`ODD.nfe_min_ac_2.nc_accessibility_mask.summary_json_converted.csv`) $\rightarrow$ **100% strictly out-of-sample on EVEN chromosome `chr22`**.
-- **`Roulette v5.2`:** Seplyarskiy et al. (2023 *Nature Genetics*, Harvard BWH `22_rate_v5.2_TFBS_correction_all.tsv.gz`), base-resolution `GRCh38` `chr22` mutation rates combining 7-mer local context with CpG methylation, TFBS, and chromatin/epigenetic features.
+- **`Baymer` (`3-, 5-, 7-, 9-mer`):** Adams et al. (2023 *PLOS Genetics*, Zenodo `7843023`), strictly **ODD-chromosome-trained** posterior rates (`ODD.nfe_min_ac_2.nc_accessibility_mask.summary_json_converted.csv`) $\rightarrow$ **100% strictly held out on EVEN chromosome `chr22`**.
+- **`Roulette v5.2`:** Seplyarskiy et al. (2023 *Nature Genetics*, Harvard BWH `22_rate_v5.2_TFBS_correction_all.tsv.gz`), base-resolution `GRCh38` `chr22` mutation rates combining 7-mer local context with CpG methylation, TFBS, and chromatin/epigenetic features. *(Note: `Roulette` was trained genome-wide on gnomAD, which includes `chr22` and overlaps 1000G samples, so `Roulette` is not strictly held out from `chr22` in the way ODD-chromosome `Baymer` is.)*
 
 **Held-Out Germline Variant Benchmark (`chr22`, `GRCh38`):**
 - **Source:** 1000 Genomes 30x NYGC high-coverage `chr22` (`PASS`, biallelic SNVs, `AN >= 5,000`, rare `AC <= 2` singletons & doubletons) intersected with `Roulette v5.2` callable `chr22` (`109.3M` site-allele rows, **`100.00%` reference base match** to `GRCh38`), restricted to non-RepeatMasker unique uppercase `ACGT` $\pm 10\text{ bp}$ windows (`L = 20`, offsets `-10..-1, +1..+10`).
@@ -13,22 +15,18 @@
 
 ---
 
-## Executive Headline: Orthogonal Blind Spots Exposed Across Two Flagship Germline Models
+## Executive Headline
 
-WEFT reveals that `Baymer` (9-mer sequence tree) and `Roulette v5.2` (7-mer + epigenetics/methylation) exhibit **strictly complementary, coordinate-localized blind spots** invisible to aggregate AUROC alone:
-
-1. **Where `Roulette v5.2` crushes `Baymer_9mer` — Epigenetic / CpG-Island Methylation (`C>T_CpG`):**
+1. **Cleanest Published Sequence-Context Ladder (`Baymer` `3→5→7→9-mer`, strictly held out on `chr22`):**
+   - Across all six germline substitution classes on strictly held-out EVEN `chr22`, WEFT's nominal score test (`q80_o1 ≈ 3.65, q80_o2 ≈ 3.06`, high Fisher power) tracks a **monotone, ring-by-ring collapse of residual blind spots** from `Baymer_3mer` $\to$ `5mer` $\to$ `7mer` $\to$ `9mer` (e.g., `C>T_nonCpG`: `o1 = 12 → 10 → 5 → 4 → 2`, `o2 = 9 → 9 → 5 → 2 → 0/190`; `A>G`: `o2 = 27 → 24 → 12 → 5 → 4/190`; `A>C`: `o2 = 10 → 9 → 6 → 1 → 0/190`; `A>T`: `o2 = 16 → 13 → 6 → 3 → 1/190`).
+2. **Epigenetic / CpG-Island Methylation Closure (`C>T_CpG`):**
    - Pure sequence `Baymer_9mer` (`AUROC = 0.5605`, $\Delta\text{LL} = +0.00275$) leaks **`o1 = 5/20`** (`-7, +10, +2, -9`) and **`o2 = 4/190`** (`(+9,+10), (+4,+5), (+7,+8)`) because distal GC/CpG-rich flanks act as sequence proxies for unmethylated CpG islands.
-   - **`Roulette_v5.2`** incorporates base-resolution methylation (`AUROC = 0.6212`, $\Delta\text{LL} = +0.01700$, **6.2× Baymer's log-likelihood gain**) and earns an **exact zero-blind-spot certificate: `o1 = 0/20` (`maxF = 3.2`), `o2 = 0/190` (`maxF = 2.5`)**.
-   - Similarly on `C>A` and `C>G`, `Roulette_v5.2` slashes `Baymer_9mer`'s massive `+1` CpG transversion residual by **~10×** (`F(+1)`: `351.1 -> 29.2` on `C>A`; `290.8 -> 31.9` on `C>G`).
-2. **Where `Baymer_9mer` exposes exact sequence-span blind spots in `Roulette v5.2` — The `±4 bp` 9-mer Boundary (`A>G`, `C>G`, `C>A`, `A>C`):**
-   - Because `Roulette`'s sequence kernel stops at 7-mer ($\pm 3\text{ bp}$), WEFT pinpoints sharp residual interactions directly on the **`±4 bp` 9-mer ring** inside `Roulette v5.2`:
-     - **`A>G`:** `Roulette_v5.2` leaks **`o1 = 11/20`** (`+3 [23.4], +4 [11.6], -3 [7.4]`) and **`o2 = 7/190`** led by **`(+3,+4) [8.5], (-4,-3) [4.9], (-4,-2) [4.6], (+1,+3) [4.1], (-2,+4) [4.0]`** — whereas ODD-trained `Baymer_9mer` clears `<=3 bp` completely (`0` hits) and cuts `o2` from `7 -> 4` (`maxF2 = 4.6`).
-     - **`C>G`:** `Roulette_v5.2` leaks **`o1 = +3 [44.7], -3 [32.3]`** and **`o2 = 6/190`** (`(-3,-2) [6.1], (-3,-1) [5.7], (-4,-2) [4.7], (-2,+4) [4.3], (-4,-3) [3.9]`), vs `Baymer_9mer` `o2 = 3/190` (`maxF2 = 3.9`).
-     - **`C>A`:** `Roulette_v5.2` still leaks **`(-4,-3) [6.5]`** and **`(+3,+4) [3.0]`** at the 9-mer boundary.
-     - **`A>C`:** `Baymer_9mer` reduces `o1` to `1/20` and `o2` to **`0/190`**, whereas `Roulette_v5.2` still leaks `o1 = 5/20` (`+1, -3, +2, +4, -8`).
-3. **Where BOTH published models still leak — Distal `±5..±10 bp` Sequence Context:**
-   - Across `A>G` (`-5, +5, +6, +7`), `C>A` (`-5, +7, -7, -8`, `(+1,+8)`), `C>G` (`-5, +5, -7`), `A>T` (`+7`), and `C>T_nonCpG` (`+7, -10`), distal positions beyond the 9-mer span survive in **both** `Baymer_9mer` and `Roulette v5.2`.
+   - **`Roulette_v5.2`**, which incorporates base-resolution CpG methylation, jumps to **`AUROC = 0.6212` (+0.061)** and **$\Delta\text{LL} = +0.01700$ (6.2× Baymer's gain)** and clears all residuals cleanly (**`o1 = 0/20` [`maxF = 3.2`], `o2 = 0/190` [`maxF = 2.5`]**).
+   - Similarly on `C>A` and `C>G`, `Roulette_v5.2` slashes `Baymer_9mer`'s large `+1` CpG transversion residual by ~10× (`F(+1)`: `351.1 -> 29.2` on `C>A`; `290.8 -> 31.9` on `C>G`).
+3. **Important Cautions on Small Residuals in `Roulette v5.2` & Distal `±5..±10 bp` Hits (Steer 13):**
+   - **Rate quantization in distributed `Roulette` files:** The distributed `chr22` `Roulette` rate column is discretized to **`59–100` distinct values per mutation class** (~10% multiplicative steps), compared to `~54,000+` distinct values in `Baymer_9mer`. Residuals of 2–5% (`0.02–0.05` on the logit scale) fall within this published rate binning. Moreover, `Roulette`'s strongest residual hits in `A>G` (`+3 [23.4]`, `-3 [7.4]`) and `C>G` (`+3 [44.7]`, `-3 [32.3]`, `(-3,-2) [6.1]`) include positions **inside** its own 7-mer window as well as the `±4 bp` 9-mer boundary (`(+3,+4) [8.5]`, `(-4,-3) [4.9–6.5]`, `(-4,-2) [4.6–4.7]`).
+   - **Effect sizes & open cause of distal `±5..±10 bp` hits:** The distal hits surviving in both models (`-5, +5, +6, +7, -10`) have modest effect sizes (`0.02–0.05` logit, i.e., ~2–5% relative rate shift). They are not removed by adjusting for outer-window GC fraction, but because cases are called rare variants in 1000G 30x WGS, their mechanistic cause remains open (potentially mixing genuine extended sequence mutagenesis with subtle context-dependent calling or filtering).
+   - **Training-domain asymmetry:** ODD-trained `Baymer` is strictly held out from `chr22`, whereas `Roulette` was trained genome-wide on gnomAD (which includes `chr22` and overlaps 1000G individuals).
 
 ---
 
@@ -47,7 +45,7 @@ WEFT reveals that `Baymer` (9-mer sequence tree) and `Roulette v5.2` (7-mer + ep
 
 ## 2. Full Head-to-Head Held-Out `chr22` Audit Table (Distal 50% Audit Split, `L=20`, `R=1,000`)
 
-Every model sits on an identical nominal score-test null bar (`q80_o1 = 3.50–3.79`, `q80_o2 = 2.96–3.18`). Reported `o1` / `o2` counts use max-T FWER $\le 0.05$ (`summary.json`).
+Every model sits on a nominal score-test null bar (`q80_o1 = 3.50–3.79`, `q80_o2 = 2.96–3.18`). Reported `o1` / `o2` counts use max-T FWER $\le 0.05$ (`summary.json`).
 
 | Germline Class (`n_audit` / `fg`) | Model | AUROC | $\Delta\text{LL}$ vs Null | o1 (`sig/20`) | max $F_1$ (`q80`) | o2 (`sig/190`) | max $F_2$ (`q80`) |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -70,7 +68,7 @@ Every model sits on an identical nominal score-test null bar (`q80_o1 = 3.50–3
 | | `Baymer_5mer` | 0.64937 | +0.03250 | 10 / 20 | 118.5 (`3.56`) | 12 / 190 | 12.4 (`3.08`) |
 | | `Baymer_7mer` | 0.65802 | +0.03582 | 8 / 20 | 22.2 (`3.56`) | 5 / 190 | 9.0 (`3.04`) |
 | | **`Baymer_9mer`** | 0.66203 | +0.03766 | **7 / 20** | **13.8** (`3.62`) | **4 / 190** | **4.6** (`3.07`) |
-| | **`Roulette_v5.2`** | **0.66267** | **+0.03856** | **11 / 20** | 23.4 (`3.68`) | **7 / 190** | 8.5 (`3.05`) |
+| | **`Roulette_v5.2`** | **0.66267** | **+0.03856** | 11 / 20 | 23.4 (`3.68`) | 7 / 190 | 8.5 (`3.05`) |
 | **`C>A`** (`85,256` / `20,659`) | `Null_Const` | 0.50000 | +0.00000 | 13 / 20 | 1049.0 (`3.66`) | 24 / 190 | 37.0 (`3.07`) |
 | | **`Baymer_9mer`** | 0.66324 | +0.03162 | 12 / 20 | 351.1 (`3.75`) | 7 / 190 | 7.2 (`3.06`) |
 | | **`Roulette_v5.2`** | **0.68035** | **+0.04096** | **9 / 20** | **29.2** (`3.71`) | **3 / 190** | **6.5** (`3.08`) |

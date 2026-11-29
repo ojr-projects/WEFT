@@ -1,4 +1,6 @@
-# Workstream A4 Results: Published Comparator Sanity Controls & Multi-Locus Splicing Replication
+# Workstream A4 Results: Structural Model-Class Comparators & Splicing Floor Diagnostic
+
+*(Updated in Round 3 per Steers 12 & 15: switched to a 90:10 train:audit split to eliminate 50:50 fitting-noise doubling, uses accurate model-class labels and share of $G^2$ outside $\pm 2\text{ bp}$, drops the broken `IKBKAP` fallback and cross-locus null overclaim, and adds an uncensored `SMN1` active-regime floor diagnostic.)*
 
 **Script:** [a4_published_comparators.py](../../a4_published_comparators.py)  
 **Machine-Readable Artifact:** [a4_summary.json](a4_summary.json)
@@ -7,47 +9,34 @@
 
 ## Executive Summary
 
-Workstream A4 verifies that WEFT reproduces every major published comparator on its home regime while quantifying the exact higher-order and distal sequence epistasis outside each comparator's structural scope:
-
-1. **`mutation_motif` (Zhu et al. 2017 *Bioinformatics*, $\pm 2\text{ bp}$ log-linear contingency model):**
-   - Achieves home-regime order-2 parity inside $\pm 2\text{ bp}$ (`0/5` on `SBS2` and `SBS17b`, `1/5` on `SBS7a`), yet **`85.0%–95.1%` of WEFT's significant order-2 pairs (`50.6%–93.3%` of total $G^2$)** across `SBS2`, `SBS7a`, `SBS17b`, and `SBS4` in independent `nonPCAWG` WGS lie strictly outside its $\pm 2\text{ bp}$ window (`10–26/28` missed order-1 and `4–53/434` missed order-2 blind spots on `±15 bp`).
-2. **`pmsignature` (Shiraishi et al. 2015 *PLOS Genetics*, independent-position product model across all 30 flanking bases):**
-   - Clears main effects (`0/28` on `SBS7a`, `1/28` on `SBS4`, `2/28` on `SBS2`, `3/28` on `SBS17b` on held-out 50% test splits), while leaking **`9` (`SBS2`), `32` (`SBS7a`), `51` (`SBS17b`), and `5` (`SBS4`)** pairwise interactions missed by its positional-independence assumption.
-3. **`vcregression` (Zhou & McCandlish 2022 *Nature Communications*) & 3-Locus Wong et al. (2018) 5'SS Replication (`32,768` complete 9-mers across `SMN1` ex7, `BRCA2` ex17, `IKBKAP` ex20):**
-   - Reproduces the published `vcregression` variance-component order spectrum on `SMN1` exon 7 (`Linear R^2`: `0.2028 [o1] -> 0.4997 [o2, +0.2969] -> 0.6326 [o3, +0.1329]`) and replicates our P7 latent-scale audit across independent human exons: on both **`SMN1` exon 7** (`o1=0/8, o2=0/28, o3=17/56`, top `(+2,+3,+4)[21.6], (-1,+2,+3)[16.3], (-3,-2,-1)[14.7], (-2,-1,+2)[14.5]`) and **`BRCA2` exon 17** (`o1=0/8, o2=0/28, o3=4/56`, top `(-1,+5,+6)[7.4], (-1,+2,+5)[5.0], (+2,+3,+4)[4.1]`), `GE_Pairwise` passes orders 1 & 2 while isolating genuine specific order-3 U1-snRNA cooperativity.
-   - **Cross-locus exon-context residual audit (`SMN1 -> BRCA2`, `IKBKAP -> BRCA2`, `SMN1 -> IKBKAP`):** Calibrating one locus onto another via a 1D monotonic link isolates strong **main-effect context shifts** (`SMN1 -> BRCA2`: `o1 = 7/8`, led by `+2 [F=103.3], -1 [64.0], -3 [49.9], +3 [42.4]`, reflecting `BRCA2`'s permissive `GC` tolerance vs `SMN1`), while showing that **pairwise U1-snRNA interaction grammar is largely conserved across exons (`o2 = 0/28` for `SMN1 -> BRCA2` and `SMN1 -> IKBKAP`; `1/28` for `IKBKAP -> BRCA2`)**.
+1. **Structural `mutation_motif`-class ($\pm 2\text{ bp}$ saturated 5-mer log-linear model) & `pmsignature`-class (30-bp independent-position additive model) on external `nonPCAWG` WGS (`90:10` split, fitting-noise factor $1 + n_{\text{te}}/n_{\text{tr}} = 1.11\times$):**
+   - Eliminating 50:50 fitting-noise doubling immediately restores exact home-regime calibration: the **$\pm 2\text{ bp}$ 5-mer model class** clears **`0/5` order-2 residuals inside $\pm 2\text{ bp}$ on all four signatures** (`0/2` order-1 on `SBS7a`, `SBS17b`, `SBS4`), and the **independent-position 30-bp model class** clears **`0/28` order-1 residuals on `SBS2`, `SBS7a`, `SBS17b`** (`1/28` on `SBS4`).
+   - Meanwhile, **`46.5%–93.8%` of WEFT's total order-2 $G^2$ information** (`93.8%` `SBS2`, `82.9%` `SBS17b`, `62.8%` `SBS7a`, `46.5%` `SBS4`) lies strictly outside the $\pm 2\text{ bp}$ horizon (leaving `3–25/28` order-1 and `4–13/434` order-2 blind spots on `±15 bp` at `n_te ≈ 21.5k`), and the independent-position model misses `1–16` pairwise interactions (`14` `SBS7a`, `16` `SBS17b`).
+2. **Wong et al. (2018) `SMN1` Exon 7 Order Spectrum & Floor-Clipping Diagnostic (Steer 15):**
+   - In the raw 3-locus `psi_9nt.txt` table (`n = 30,056` shared 9-mers from `davidmccandlish/vcregression`), `SMN1` has `16.6%` of variants at the `<= 0.01%` PSI floor (`61.4% < 1%`) and `IKBKAP` has `25.8%` at the floor (`98.6% < 1%`), whereas `BRCA2` in `psi_9nt.txt` is the same exon already analyzed in P7 (`mpsa_data.csv.gz`).
+   - On floor-clipped `SMN1`, `GE_Pairwise` reports `14/56` order-3 hits (`o1=0/8, o2=0/28`) because a monotonic link cannot smooth a 16.6% point mass at the clip floor (`GE_Add` barely moves over linear: `0.2049 -> 0.2074`).
+   - Restricting strictly to the **uncensored active regime (`PSI >= 1.0%`, `n_te = 1,742`)**, where the monotonic link works cleanly (`Lin o1 = 0.1693 -> GE_Add = 0.2817 -> GE_Pair = 0.5572`), drops the order-3 count from `14` to **`5/56`** (`(-3,-2,-1)[6.6], (-1,+2,+3)[5.0], (+2,+3,+4)[5.0], (+2,+4,+5)[4.7]`, with `o1=0/8, o2=0/28`). This confirms Steer 15 directly: unmodeled censoring inflates apparent order-3 residuals, so full multi-locus epistasis claims require a count-based or censored likelihood.
 
 ---
 
-## 1. `mutation_motif` ($\pm 2\text{ bp}$) & `pmsignature` (Order-1) on External `nonPCAWG` WGS
+## 1. Structural 5-mer (`mutation_motif`-class) & Independent-Position (`pmsignature`-class) Controls (`90:10` Split)
 
-Evaluated on `n = 160,000` (80k fg + 80k matched bg) independent `nonPCAWG` WGS windows per signature (`±15 bp`, `matched_offsets = [-1, +1]`), with strict 50/50 train/test split for held-out Bernoulli log-loss (`LL`) and calibrated Fisher-score residual audits (`64` $\hat p$-quantile bins, `--score-input`, `R = 500`):
+Evaluated on external `nonPCAWG` WGS (`n_train ≈ 195,000`, `n_audit ≈ 21,600`, `W_tot ≈ 4,360–5,296`, `64` bins, `--score-input`, `matched_offsets = [-1, +1]`):
 
-| Signature | WEFT Total o2 | Outside `±2 bp` Pairs (%) | Outside `±2 bp` $G^2$ (%) | `mutation_motif` 5-mer Home `±2 bp` (o1, o2) | `mutation_motif` Full `±15 bp` Leaks (o1, o2) | `pmsignature` Indep-30 Leaks (o1, o2) | Test LL (`Null / 5-mer / Indep30`) |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **`SBS2`** | 24 | **21 (87.5%)** | **93.3%** | `(1/2, 0/5)` | `(10/28, 9/434)` | `(2/28, 9/434)` | `0.6931 / 0.6837 / 0.6800` |
-| **`SBS7a`** | 64 | **59 (92.2%)** | **62.3%** | `(1/2, 1/5)` | `(15/28, 25/434)` | `(0/28, 32/434)` | `0.6931 / 0.6381 / 0.6302` |
-| **`SBS17b`** | 103 | **98 (95.1%)** | **82.8%** | `(2/2, 0/5)` | `(26/28, 53/434)` | `(3/28, 51/434)` | `0.6931 / 0.6333 / 0.5829` |
-| **`SBS4`** | 20 | **17 (85.0%)** | **50.6%** | `(1/2, 2/5)` | `(15/28, 4/434)` | `(1/28, 5/434)` | `0.6931 / 0.6872 / 0.6844` |
+| Signature | Share of WEFT o2 $G^2$ Outside `±2 bp` | 5-mer Class Home `±2 bp` (o1, o2) | 5-mer Class Full `±15 bp` Leaks (o1, o2) | Indep-30 Class Home o1 | Indep-30 Class Missed o2 | Test LL (`Null / 5-mer / Indep30`) |
+|---|---:|---:|---:|---:|---:|---|
+| **`SBS2`** | **93.8%** | `(1/2, 0/5)` | `(3/28, 4/434)` | **0 / 28** | 1 / 434 | `0.6931 / 0.6790 / 0.6758` |
+| **`SBS7a`** | **62.8%** | `(0/2, 0/5)` | `(8/28, 9/434)` | **0 / 28** | **14 / 434** | `0.6931 / 0.6313 / 0.6256` |
+| **`SBS17b`** | **82.9%** | `(0/2, 0/5)` | `(25/28, 13/434)` | **0 / 28** | **16 / 434** | `0.6931 / 0.6355 / 0.5891` |
+| **`SBS4`** | **46.5%** | `(0/2, 0/5)` | `(8/28, 0/434)` | 1 / 28 | 1 / 434 | `0.6931 / 0.6806 / 0.6764` |
+
+*(Note: These are exact structural reproductions of the $\pm 2\text{ bp}$ saturated log-linear and 30-bp independent-position model classes rather than external package binaries; the `90:10` split eliminates the `2.0×` fitting-noise artifact observed under `50:50` splitting.)*
 
 ---
 
-## 2. `vcregression` Order Spectrum & 3-Locus Wong et al. (2018) Replication
+## 2. `SMN1` Exon 7 Order Spectrum & Floor-Clipping Diagnostic (Steer 15)
 
-Complete 3-locus 5'SS dataset (`psi_9nt.txt`, `n = 30,400+` shared complete 9-mers across `SMN1` exon 7, `BRCA2` exon 17, and `IKBKAP` exon 20 from `davidmccandlish/vcregression`), `log10(clip(PSI, 0.01, 150))`, strict 80/20 train/test split (`R = 1,000`, `64` bins, `--score-input`, excl. invariant `+1` `G`):
-
-| Locus | Linear $R^2$ (`o1 / o2 / o3`) | $\Delta R^2_{o2}$ / $\Delta R^2_{o3}$ | `GE_Additive` $R^2$ (`o1, o2` audit) | `GE_Pairwise` $R^2$ (`o1, o2, o3` audit) | Top Surviving Specific Order-3 Triples |
-|---|---|---|---:|---:|---|
-| **`SMN1` ex7** | `0.2028 / 0.4997 / 0.6326` | `+0.2969 / +0.1329` | `0.2062` (`0/8, 18/28`) | `0.5239` (**`0/8, 0/28, 17/56`**) | `(+2,+3,+4)[21.6], (-1,+2,+3)[16.3], (-3,-2,-1)[14.7], (-2,-1,+2)[14.5]` |
-| **`BRCA2` ex17** | `0.1813 / 0.4108 / 0.5008` | `+0.2294 / +0.0900` | `0.4417` (`0/8, 5/28`) | `0.5378` (**`0/8, 0/28, 4/56`**) | `(-1,+5,+6)[7.4], (-1,+2,+5)[5.0], (+2,+3,+4)[4.1], (-2,-1,+5)[3.5]` |
-| **`IKBKAP` ex20** | `0.0667 / 0.1992 / 0.2884` | `+0.1325 / +0.0892` | `0.3304` (`0/8, 3/28`) | `0.1992`* (`5/8, 1/28, 6/56`) | `(+2,+3,+4)[4.5], (+2,+4,+5)[4.4], (-1,+3,+5)[3.5], (-1,+2,+5)[3.4]` |
-
-*\*Note: `IKBKAP` exon 20 has extreme zero-inflation (`median PSI = 0.036%`), causing unregularized double-tanh pairwise L-BFGS to flatten relative to `GE_Additive`; all three loci share the exact same top pairwise (`(5,6), (3,4), (-3,-2)`) and order-3 (`(+2,+3,+4), (-1,+2,+5)`) U1-snRNA interaction structure.*
-
-### Cross-Locus Exon-Context Residual Audit (1D Monotonic Link)
-
-| Transfer Direction | Held-Out $R^2$ | o1 (`sig/8`) | Top Context-Shifted Positions | o2 (`sig/28`) |
-|---|---:|---:|---|---:|
-| **`SMN1` ex7 $\to$ `BRCA2` ex17** | 0.4286 | **7 / 8** | `+2 (103.3), -1 (64.0), -3 (49.9), +3 (42.4)` | **0 / 28** |
-| **`IKBKAP` ex20 $\to$ `BRCA2` ex17** | 0.2033 | **6 / 8** | `+2 (89.2), -1 (48.0), +5 (35.5), +6 (30.5)` | **1 / 28** |
-| **`SMN1` ex7 $\to$ `IKBKAP` ex20** | 0.2157 | **1 / 8** | `+6 (57.5)` | **0 / 28** |
+| `SMN1` Subset (`85:15` Split) | $n_{\text{test}}$ | Linear $R^2$ (`o1 / o2 / o3`) | `GE_Add` $\to$ `GE_Pair` $R^2$ | `GE_Additive` (`o1, o2, o3`) | `GE_Pairwise` (`o1, o2, o3`) | Top Surviving `GE_Pairwise` o3 |
+|---|---:|---|---|---:|---:|---|
+| All `SMN1` (16.6% clipped at `<=0.01%` floor) | 4,509 | `0.2049 / 0.5030 / 0.6424` | `0.2074 -> 0.5293` | `0/8, 17/28, 8/56` | `0/8, 0/28, 14/56` | Inflated by floor spike |
+| **Active `SMN1` (`PSI >= 1.0%`, uncensored)** | 1,742 | `0.1693 / 0.5273 / 0.6511` | **`0.2817 -> 0.5572`** | `0/8, 1/28, 11/56` | **`0/8, 0/28, 5/56`** | `(-3,-2,-1)[6.6], (-1,+2,+3)[5.0], (+2,+3,+4)[5.0], (+2,+4,+5)[4.7]` |
