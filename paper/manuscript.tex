@@ -44,7 +44,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\footnotesize\textcolor{weftgrey}{WEFT: sequence-position interactions and model auditing}}
-\fancyhead[R]{\sffamily\footnotesize\textcolor{weftgrey}{bioRxiv Preprint}}
+\fancyhead[R]{\sffamily\footnotesize\textcolor{weftgrey}{Technical Report}}
 \fancyfoot[C]{\sffamily\footnotesize\textcolor{weftgrey}{\thepage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{biorxivrule}\leaders\hrule height \headrulewidth\hfill}}
@@ -55,11 +55,11 @@
 % TITLE BLOCK
 % ==============================================================================
 \begin{flushleft}
-  {\sffamily\scriptsize\bfseries\textcolor{weftpurple}{BIORXIV PREPRINT \quad|\quad COMPUTATIONAL GENOMICS \& STATISTICAL METHODS}}\\[0.5em]
+  {\sffamily\scriptsize\bfseries\textcolor{weftpurple}{TECHNICAL REPORT \quad|\quad COMPUTATIONAL GENOMICS \& STATISTICAL METHODS}}\\[0.5em]
   {\sffamily\LARGE\bfseries Mapping sequence-position interactions and auditing predictive models with WEFT}\\[0.9em]
-  {\sffamily\normalsize Oliver J. R.\textsuperscript{1,*}}\\[0.35em]
-  {\sffamily\footnotesize\textcolor{weftgrey}{\textsuperscript{1}Affiliation to be completed prior to journal submission. \quad \textsuperscript{*}Correspondence: \url{https://github.com/ojr-projects/WEFT}}}\\[0.45em]
-  {\sffamily\footnotesize\textcolor{weftgrey}{Software release: \texttt{weft v1.0.0} \quad|\quad Manuscript prepared in \textit{Nature Methods} Article format}}
+  {\sffamily\normalsize Oliver J. R.\textsuperscript{*}}\\[0.35em]
+  {\sffamily\footnotesize\textcolor{weftgrey}{\textsuperscript{*}Correspondence \& repository: \url{https://github.com/ojr-projects/WEFT}}}\\[0.45em]
+  {\sffamily\footnotesize\textcolor{weftgrey}{Software release: \texttt{weft v1.0.0} \quad|\quad Open Technical Report (AI-assisted development; see Disclosure)}}
 \end{flushleft}
 \vspace{-0.2em}
 {\color{biorxivrule}\rule{\linewidth}{0.9pt}}
@@ -260,8 +260,8 @@ All processed benchmark summaries, per-position and pairwise audit tables, and f
 \section{Code availability}
 The WEFT Rust source code (\texttt{v1.0.0}), Python wrappers, unit and CLI integration tests, runnable 3-mode demo (\texttt{examples/run\_demo.py}), benchmark scripts, and figure-generation pipeline are openly available under the MIT License at \url{https://github.com/ojr-projects/WEFT}.
 
-\section{Author contributions \& competing interests}
-\textbf{Author contributions:} O.J.R.\ conceived the study, developed the statistical methodology and Rust software, performed all benchmark analyses, and wrote the manuscript. \textbf{Competing interests:} The author declares no competing interests.
+\section{AI-assisted development, authorship \& competing interests}
+\textbf{Authorship and AI-assisted development:} O.J.R.\ originated the core concept from prior sequence-analysis work, directed the project scope and benchmarking strategy, orchestrated iterative multi-agent AI development and cross-model adversarial auditing, and releases this work as an open technical report accompanying \texttt{weft v1.0.0}. Large language model agents substantially assisted in proposing and refining the statistical and information-geometric formulations (including the Amari projection and residual-auditing calibration diagnostics), implementing the Rust engine and Python benchmark and figure pipelines, conducting multi-round statistical and biological sense-audits across independent models, and drafting the text. Because the derivations, implementation, and prose were heavily facilitated by AI agents under human direction, this document is shared transparently as an open technical report rather than a traditional solo-authored journal submission. All source code, unit and CLI numerical-parity tests, benchmark summaries, and figure scripts are publicly available so readers can inspect, reproduce, and evaluate every claim directly from the artifacts. \textbf{Competing interests:} The author declares no competing interests.
 
 % ==============================================================================
 % REFERENCES

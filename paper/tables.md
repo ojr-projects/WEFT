@@ -1,6 +1,6 @@
 # Supplementary Tables for WEFT Manuscript
 
-All main-text display items are the six composite figures ([fig1_method.pdf](figures/fig1_method.pdf) through [fig6_splicing.pdf](figures/fig6_splicing.pdf)); summary tables are provided below as Supplementary Tables 1–4 (and embedded directly in [weft_biorxiv.pdf](weft_biorxiv.pdf)). Every value traces directly to committed outputs under `benchmarks/results/`.
+All main-text display items are the six composite figures ([fig1_method.pdf](figures/fig1_method.pdf) through [fig6_splicing.pdf](figures/fig6_splicing.pdf)); summary tables are provided below as Supplementary Tables 1–4 (and embedded directly in [weft_technical_report.pdf](weft_technical_report.pdf)). Every value traces directly to committed outputs under `benchmarks/results/`.
 
 ---
 

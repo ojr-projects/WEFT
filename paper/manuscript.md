@@ -1,7 +1,9 @@
 # Mapping sequence-position interactions and auditing predictive models with WEFT
 
 **Oliver J. R.**  
-*Compiled bioRxiv preprint PDF:* [weft_biorxiv.pdf](weft_biorxiv.pdf) | *LaTeX source:* [manuscript.tex](manuscript.tex) | *BibTeX:* [references.bib](references.bib) | *Supplementary Tables:* [tables.md](tables.md) | *Software:* `weft v1.0.0`
+*Compiled Technical Report PDF:* [weft_technical_report.pdf](weft_technical_report.pdf) | *LaTeX source:* [manuscript.tex](manuscript.tex) | *BibTeX:* [references.bib](references.bib) | *Supplementary Tables:* [tables.md](tables.md) | *Software:* `weft v1.0.0`
+
+> **AI-assisted development disclosure:** This document is released as an open technical report accompanying `weft v1.0.0`, rather than a traditional solo-authored journal submission. O.J.R. originated the core concept from prior work and directed the project and multi-agent adversarial auditing workflow; large language model agents substantially assisted in proposing the statistical/information-geometric formulations, writing the Rust/Python codebase and figure scripts, running cross-model audits, and drafting the text. All code, tests, benchmark outputs, and figure scripts are open so readers can independently inspect and verify every claim.
 
 ---
 
@@ -51,4 +53,4 @@ On 3' splice sites (−35 to +5 bp), MaxEntScan leaves 30/38 order-1 and 24/703 
 
 ---
 
-*Full Discussion (including the explicit boundary between known and new findings), Methods (Equations 1–5), Data/Code Availability, 43 verified References, Extended Data Figures 1–5, and Supplementary Tables 1–4 are typeset in [weft_biorxiv.pdf](weft_biorxiv.pdf) ([manuscript.tex](manuscript.tex)).*
+*Full Discussion (including the explicit boundary between known and new findings), Methods (Equations 1–5), Data/Code Availability, AI-Assisted Development Disclosure, 43 verified References, Extended Data Figures 1–5, and Supplementary Tables 1–4 are typeset in [weft_technical_report.pdf](weft_technical_report.pdf) ([manuscript.tex](manuscript.tex)).*

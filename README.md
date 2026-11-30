@@ -50,8 +50,12 @@ Inputs accept plain `.tsv`, `.tsv.gz`, or stdin (`-`). Every `<prefix>.summary.j
   - **Track 1 (Exploratory Somatic Discovery + Independent External Replication):** PCAWG (`1,831` WGS donors, `244/275` internal split replication) + zero-overlap `nonPCAWG` WGS (`1,529` donors, `252/275` [`91.6%`] external replication), APOBEC3A/B `(-3,+1)` stem-length titration (`1.00× → 4.13×`), `SBS2 vs SBS13` `+2..+7` divergence in `TCA` linear DNA, `SBS17a/b`/`SBS28` `10.29 bp` periodic `A/T` phasing, `POLE` `SBS10a` `+2..+6` asymmetry, and structural model-class comparisons (`A1`, `A2`, `A4`, `P5`).
   - **Track 2 (Mutation-Model Residual Auditing):** Strictly nested 6-floor `3→5→7→9→11-mer → WEFT` 3D skyscraper (`90:10` split + refit-bootstrap null) and held-out ODD-chrom-trained `Baymer` vs `Roulette v5.2` germline audits on `chr22` + pre-frozen confirmation on untouched `chr20` & `chr18` (`A3`, `P6`).
   - **Track 3 (Splicing Deep-Model Residual Auditing):** `MaxEntScan` vs official 5-model `SpliceAI-10k` GPU audits on held-out `chr7+chr9` and 5-chromosome shared-domain hard decoys + zero-shot Wong 2018 `BRCA2` exon 17 MPSA transfer (`B1–B2`, `P7`).
-- **`paper/`** — Manuscript draft, main & supplementary tables, and 300 DPI publication figures (`fig1–fig5`).
-- **`docs/`** — Mathematical specification (`THEORY_AND_PLAN.md`), master roadmap (`ROADMAP.md`), and six-pass external audit record (`interim_audit.md` + `*_AUDIT_RESPONSE.md`).
+- **`paper/`** — Open Technical Report ([`paper/weft_technical_report.pdf`](paper/weft_technical_report.pdf), LaTeX source [`paper/manuscript.tex`](paper/manuscript.tex), markdown summary [`paper/manuscript.md`](paper/manuscript.md), Supplementary Tables [`paper/tables.md`](paper/tables.md)), 6 main figures, and 5 Extended Data figures.
+- **`docs/`** — Mathematical specification (`THEORY_AND_PLAN.md`), master roadmap (`ROADMAP.md`), and audit records.
+
+## AI-Assisted Development Disclosure
+
+WEFT (`v1.0.0`) and its accompanying [Technical Report](paper/weft_technical_report.pdf) are released transparently as an open-source tool and technical report rather than a traditional solo-authored journal submission. The core problem was originated and directed by O.J.R. from prior sequence-analysis work, while large language model agents—orchestrated through iterative multi-model implementation and adversarial auditing—substantially assisted with the statistical/information-geometric formulation (including the Amari projection and residual-auditing calibration diagnostics), the Rust and Python codebases, benchmarking, figure generation, and prose drafting. Every claim is backed by runnable code, unit/CLI numerical-parity tests (`< 5e-9`), and reproducible benchmark artifacts in this repository so readers can verify results directly.
 
 ## License
 
