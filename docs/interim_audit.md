@@ -589,3 +589,75 @@ Not yet reviewed, in order of how much it matters:
 1. The manuscript and final figures, which do not exist yet. The next pass should check each claim and panel against the results documents.
 2. The planned benchmarks against the published tools.
 3. Modules never read: `pack.rs`, `eb.rs`, `spliceai_torch.py`, `b2_wong_deepdive.py`, most of `second_pass_closure.py`, the fitting loop of `ipf_stratified_dd_order3`.
+
+---
+
+# Seventh pass (2026-11-30, at commit `b9c7d7b`)
+
+Covers the six code areas that earlier passes listed as never read. Steer numbering would continue from 20; this pass adds none.
+
+## What was reviewed
+
+- Read in full: `rust/src/pack.rs`, `rust/src/eb.rs`, `python/spliceai_torch.py`, `benchmarks/b2_wong_deepdive.py`, `benchmarks/second_pass_closure.py`, and `ipf_stratified_dd_order3` with its step function `ipf_step_2264` in `rust/src/ipf.rs`.
+- Followed far enough to know how each is used: the callers in `perm.rs`, `count.rs` and `io.rs`; the scoring calls in `b2_spliceai_audit.py` and `b2_hard_decoy_5chrom.py`; the helper functions the Wong script imports; every `factorial` call in `benchmarks/`; the parts of `export_paper_assets.py` and `python/paper_figs/fig3_apobec.py` that read the closure and Wong outputs; and the matching sentences in `paper/manuscript.tex`.
+- Checks run, all read-only with output outside the repository:
+  1. `cargo test --release --locked --offline` with the build directory outside the repository: 10 unit tests and 3 CLI tests pass; `Cargo.lock` unchanged.
+  2. A numpy re-implementation of `ipf_stratified_dd_order2` and `_order3`, compared with the Rust unit-test table, with the release binary on a simulated data set (`--max-order 3`), and with a long-run reference on the nonPCAWG SBS2 and SBS13 cohort files.
+  3. 240 cached chr7 SpliceAI scores recomputed from single centred 10,001-bp windows.
+  4. Numbers in `second_pass_closure.json`, `b2_wong_deepdive.json`, `b2_summary.json`, `a2_summary.json` and the two paper-asset summaries compared with the manuscript.
+- Nothing in the pipeline was re-run.
+
+## Not reviewed
+
+- `spliceai_torch.py` was not compared with the reference Keras implementation: no environment here has TensorFlow. The architecture I checked it against (four stages of four residual units, kernels 11, 11, 21, 41, dilations 1, 4, 10, 25, skip connections after the input and each stage, 5,000-bp crop, output order neither/acceptor/donor, donor labelled at the last exon base and acceptor at the first) is from memory of the published model.
+- The rest of `export_paper_assets.py`, the figure code beyond the lines named above, and the manuscript as a whole. The manuscript now exists; the sentence-by-sentence check proposed in the fifth pass has not been done.
+- `b1_build_splicing_datasets.py` beyond decoy selection, and `a1_nonpcawg_extract.py`, which `second_pass_closure.py` imports its FASTA loader and lookup tables from.
+
+## Summary
+
+- No calculation fault in any of the six areas. Four are clean and need no action.
+- The order-3 stratified contrast does what its order-2 sibling does, and the Rust output matches an independent implementation to 5 × 10⁻⁹. No reported result depends on it: every contrast in the repository runs at order 2.
+- The two findings are about which script's numbers reached the manuscript. `second_pass_closure.py` produced the corrected APOBEC series and the high-purity SBS2 versus SBS13 restrictions that closed steers 8 and 10. The manuscript uses the earlier A2 numbers for the stem-length panel and for one of the three restriction rungs.
+- Nothing here changes a significance call.
+
+## What depends on each area
+
+| Area | Reported results that depend on it |
+|---|---|
+| `pack.rs` | Everything computed by the Rust core. The two-word path (windows longer than 32) carries the germline audits (40 positions) and the splice-site audits (40 positions). |
+| `eb.rs` | None. The shrunken effect sizes are written to the output tables and copied into the P5 candidate records, but no script ranks, filters or plots on them, and the manuscript does not mention them. |
+| `spliceai_torch.py` | Every SpliceAI number: the chr9 weights, the hard-decoy audit (0/37, 0/666, 1/38, 0/703), the planted-effect bound, and the Wong assay R² and hit counts. |
+| `b2_wong_deepdive.py` | The Wong table and null-gate row in `B2_SPLICEAI_RESULTS.md`. The manuscript's Wong numbers are recomputed in `export_paper_assets.py` with the same link fits and agree (below). |
+| `second_pass_closure.py` | The closures of steers 8, 9 and 10; the manuscript's P ≥ 0.95 and no-hairpin SBS2 versus SBS13 figures (G² 1,010.0 and 458.6); the ±75 bp profiles behind the periodicity panel. |
+| `ipf_stratified_dd_order3` | None. `p5_pcawg_report_and_dd.py`, `p5_audit_followups.py` and `export_paper_assets.py` pass `--max-order 2`; `a1_nonpcawg_scan.py`, `a2_mechanistic_doseresponse.py` and `second_pass_closure.py` use the default, which is 2. The order-3 tables in the results folders are all from single-cohort scans. |
+
+## What holds up (seventh pass)
+
+- **`pack.rs`.** Base codes, bit positions, the two-word split at position 32, the masks, and the row-major cell index (4a + b, 16a + 4b + c) are consistent with every extraction in `count.rs`, including the two-word and ambiguous-base paths. Lower case and U are read as bases. The unit test covers pairs and triples straddling the word boundary and passes. Ambiguous bases drop a sequence from the shapes that touch them, not from the whole scan as the methods text says; the cohort files contain none, so this changes nothing.
+- **`eb.rs`.** The null mean and variance used for shrinkage are right for a chi-square statistic and for a partial R². Unused by any result.
+- **`spliceai_torch.py`.** Layer order, weight transposition, batch-norm constants, crop, softmax, channel order, one-hot encoding and the plain average of the five models' probabilities match the published model as I recall it. The weight loader asserts every array shape, which would catch a skip convolution loaded into a residual slot. Chunked whole-gene scoring is exact because each chunk carries its own 5,000 bp on both sides. Callers reverse-complement minus-strand genes before scoring and read the donor channel at the last exon base and the acceptor channel at the first. Checked three ways:
+  - 240 cached chr7 scores (positives in and out of the final partial chunk, and decoys) recomputed from single centred windows agree to 2.6 × 10⁻⁴;
+  - mean score of real sites is the same on both strands (5′: 0.908 and 0.904; 3′: 0.910 and 0.903), and the other splice channel is below 0.001 at real sites;
+  - 94% of real sites score above 0.5 against 0.04–0.08% of decoys, which a mis-wired network would not produce.
+- **`b2_wong_deepdive.py`.** Links are fitted on the 2,000 calibration variants only and evaluated on the 6,078 test variants; the GT and GC subsets are split on sequence, not outcome; +2 is read from the right column; the score and weight (link slope times residual, slope squared) are the latent-scale test from steer 7. The JSON matches the script. The manuscript's recomputation agrees: R² 0.774 (GT) and 0.063 (GC) for SpliceAI, 6 of 7 positions and 7 of 21 pairs; MaxEntScan 4 of 7 and 3 of 21. Fitting the link on the subset or on all variants gives the same GT figure (0.7742 against 0.7737).
+- **`second_pass_closure.py`.** Strand orientation, reverse-complement control windows, trinucleotide matching, the posterior calculation and the Watson–Crick stem count are right. The stem series, the P ≥ 0.95 contrast figures and the null runs in the JSON match what the third pass and the response quote (nonPCAWG SBS2: 0.99× at one pair, 1.55× at two, 4.13× at five or more; 49 tumours; 0 false calls in 7 null cohorts). The docstring says tumours need at least 50% APOBEC load; the code and the response say 40%.
+- **`ipf_stratified_dd_order3`.** The null model fits the five per-stratum four-way margins, the alternative adds the margin pooled over strata, and the statistic is 2·Σ μ1·ln(μ1/μ0), with 27 degrees of freedom. This is the order-2 construction one order up. Strata with an empty condition-by-group cell are dropped, as at order 2. Checked:
+  - the unit-test table gives 1.9 × 10⁻¹² in my implementation (the test requires below 10⁻⁸);
+  - on a simulated data set (three strata, six positions, a planted condition-specific triple) run through the release binary, all 20 triples agree with my implementation to 5 × 10⁻⁹, as do the 15 pairs and the reported minimum expected count; the planted triple has G² = 296;
+  - on the real SBS2 versus SBS13 data my order-2 implementation reproduces the results file (838.46 at (+2,+3), 7.97 at (−4,+2)).
+- **Iteration caps.** Observed statistics are fitted with up to 50 iterations and permutation statistics with up to 24, at looser tolerance. I checked whether the shorter fit biases the permutation threshold, against a 1,500–3,000-iteration reference on the SBS2 versus SBS13 data and four relabelled copies. At order 2 both settings agree with the reference to 3 × 10⁻⁷ over all 378 pairs. At order 3 (203 of 3,276 triples sampled) the fits do not reach their tolerance within the cap, but the statistic is within 0.05 of the reference at 50 iterations and within 0.12 (0.6%) at 24, with a mean shift below 0.001, against G² values of 25–58. Immaterial. The methods text states a tolerance of 10⁻¹⁰, which the code does not use; give the actual settings.
+
+## Simple code and protocol items that affect results (seventh pass)
+
+- **The stem-length panel uses the series that steer 8 replaced.** `fig3_apobec.py` reads `a2_summary.json`, where the count starts at (−4,+2). The manuscript says so, and quotes 3.3× at five or more pairs. The same figure's schematic puts the closing pair at (−3,+1), and the methods call (−4,+2) the start "for 3-nt loops". Counted from the closing pair (`second_pass_closure.json`), the nonPCAWG SBS2 series is 0.99, 1.55, 1.89, 2.45, 4.13; the plotted one is 1.26, 1.39, 1.65, 2.15, 3.34. They differ in meaning at the first step: the plotted series shows an effect of one pair (1.26×), where a closing pair on its own has none (0.99×). Plot the closure series, or state that the plotted stem excludes the closing pair.
+- **The (+2,+3) restriction ladder mixes two analyses.** The manuscript gives three rungs: P ≥ 0.95 (G² = 1,010.0, r = 0.99), hairpins removed (458.6, r = 0.98), non-hairpin TCA only (147.8, r = 0.96). The first two are the closure's high-purity cohort. The third is the A2 run at P ≥ 0.70 with the old stem definition, which keeps sites paired at (−3,+1). The closure's own third rung is G² = 161.9 with r = 0.83 against the full pattern. The pair stays significant either way (adjusted p = 1.4 × 10⁻¹⁰). "Remains intact" at r = 0.96 is not what the like-for-like rung shows. Quote 161.9 and 0.83, or label the third rung as a different cohort.
+- **`all_p95_with_p1_legs` tests nothing new.** Its output is identical to `all_p95`. The strata are trinucleotides, so ±1 is constant within each stratum and a pair with a leg at ±1 has no within-stratum variation. I did not find this run quoted anywhere; do not cite it as a test of single-leg pairs in the contrast.
+- **The Wong null gate passes at its own limit at order 2.** 3 false-positive runs of 20, with the assertion set at 3 or fewer; order 1 gives 0 and order 3 gives 1. The SpliceAI order-2 hits on this assay (7 of 21 on GT) should be read with that in mind where they sit near the bar.
+- **Order-3 counts on the Wong data depend on the link input.** The same SpliceAI scores give 13 of 56 triples with a link on the logit and 2 of 56 with a link on the probability, at near-identical R² (0.659 and 0.658). The manuscript quotes neither; the B2 table should not be read at order 3.
+
+## To revisit (seventh pass)
+
+- The two manuscript items above, after the figure and sentence are changed.
+- `spliceai_torch.py` against the reference implementation on a handful of sequences, if a TensorFlow environment becomes available. The evidence here is strong but indirect.
+- The manuscript against the results documents, sentence by sentence. This pass found two mismatches while checking only the sentences that depend on two scripts.
+- If an order-3 contrast is ever reported: the minimum-expected-count filter in the stratified version uses expected counts pooled over strata (42% of per-stratum cells are empty in the SBS2 versus SBS13 tables), and the order-3 fits stop at the iteration cap. Neither matters today.

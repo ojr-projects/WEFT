@@ -100,7 +100,7 @@ def build_fig1_relay() -> None:
     human_bullets = [
         "• Conceived core idea from prior sequence work; set scope, datasets & stopping rules",
         "• Manually relayed every prompt, commit hash & audit file between the two models",
-        "• Decided naming (WEFT), scope exclusions, & Open Technical Report publication format",
+        "• Decided naming (WEFT), final mop-up audit & Open Technical Report format",
     ]
     for idx, line in enumerate(human_bullets):
         ax.text(
@@ -140,12 +140,12 @@ def build_fig1_relay() -> None:
         ha="center", va="center", fontsize=6.15, fontweight="bold", color="white", zorder=5,
     )
     auditor_lines = [
-        ("Core Audit:", "6 passes (28–29 Nov); 19 numbered steers"),
-        ("Audit Log:", "docs/interim_audit.md (591 lines + unread list)"),
+        ("Core Audit:", "7 passes (Passes 1–6 + Pass 7 mop-up); 19 steers"),
+        ("Audit Log:", "docs/interim_audit.md (663 lines + unread list)"),
         ("MS & Figs:", "7-subagent review (paper/suggestions/)"),
         ("Sense:", "Novelty & overclaim check (sense_audit.md)"),
         ("Layout:", "7-subagent zero-overlap pass (~700k tokens)"),
-        ("Explainer:", "Interactive site caught eq:g2_dd vs. ipf.rs"),
+        ("Explainer:", "Caught eq:g2_dd vs. ipf.rs & GPD tail wording"),
     ]
     for idx, (k, v) in enumerate(auditor_lines):
         yy = ax_y + ax_h - 0.092 - idx * 0.052
@@ -201,7 +201,7 @@ def build_fig1_relay() -> None:
         ("Numerical Parity", "Rust vs. Python ref.\nmax diff < 5e-9"),
         ("402 Null Screens", "Nominal 5% FWER\n(1–5%; λ₂ ≈ 1.00)"),
         ("Untouched Split", "Frozen chr20/chr18\nBaymer confirmation"),
-        ("Reproducible Trace", "27 git commits +\nnumber verifier script"),
+        ("Reproducible Trace", "29 git commits +\nnumber verifier script"),
     ]
     pad_x = 0.014
     gap = 0.012
@@ -232,7 +232,7 @@ def build_fig2_timeline() -> None:
     days = [
         (0.15, 8.15, "#f7f5fb", "DAY 1  ·  28 Nov 2026  (14 commits)", DARK_PURPLE),
         (8.30, 14.30, "#f4f8fb", "DAY 2  ·  29 Nov 2026  (7 commits)", SLATE),
-        (14.45, 19.90, "#f3faf7", "DAY 3  ·  30 Nov 2026  (6 commits)", TEAL),
+        (14.45, 19.90, "#f3faf7", "DAY 3  ·  30 Nov 2026  (8 commits)", TEAL),
     ]
     for x0, x1, fc, label, col in days:
         _box(ax, x0, 0.25, x1 - x0, 10.10, fc=fc, ec=LIGHT_GREY, lw=0.70, radius=0.16, zorder=0)
@@ -258,7 +258,7 @@ def build_fig2_timeline() -> None:
         (13.55, 7.88, "03936f7–91bdda5", "v1.0.0 & PDF", "CLI release + 11 figs"),
         (15.75, 6.20, "ee908d5", "Sense & Layout", "WEFT name + 0-overlap"),
         (17.20, 7.88, "6ef2c99", "Blind Review", "Bridges, λ₂, runtime"),
-        (18.60, 6.20, "c2578c9–2ac33e2", "Tech Report", "AI disclosure + eq:g2_dd"),
+        (18.60, 6.20, "c2578c9–HEAD", "Tech Rep & Mop-Up", "eq:g2_dd, Fig 3c/f, GPD"),
     ]
     bw = 2.42
     bh = 1.24
@@ -279,7 +279,7 @@ def build_fig2_timeline() -> None:
         (13.00, 3.05, "PASS 5–6 (@04b/284)", "Steer 19 + polish", "chr18 GC proxy; draft OK", ORANGE, "#fff8f0"),
         (15.75, 1.22, "MS / SENSE / LAYOUT", "7-agent swarms", "12 fixes, novelty, overlaps", ORANGE, "#fff8f0"),
         (17.20, 3.05, "BLIND REVIEWER", "Context-free agent", "Editorial & clarity pass", SLATE, "#f2f6fa"),
-        (18.60, 1.22, "EXPLAINER AUDIT", "Interactive site", "Caught eq:g2_dd vs ipf.rs", WINE, "#fff3f6"),
+        (18.60, 1.22, "EXPLAINER + PASS 7", "Site & 6-file mop-up", "eq:g2_dd, GPD & Fig 3c/f", WINE, "#fff3f6"),
     ]
     aw = 2.46
     ah = 1.28
@@ -312,13 +312,13 @@ def build_fig3_catches() -> None:
         "Code, equation,\nprose & fig drift",
         "Validation &\nsplit hygiene",
     ]
-    counts = [6, 5, 5, 5, 3]
+    counts = [6, 5, 5, 6, 3]
     colors = [ORANGE, DARK_PURPLE, WINE, SLATE, TEAL]
     details = [
         "Steers 2, 4, 8, 9, 10 + sense audit",
         "Steers 1, 5, 6, 7, 12  (pooling, scale, noise)",
         "Steers 3, 11, 13–15  (floor, W=167, noise)",
-        "Steer 16 + suggestions, layout, blind, eq:g2_dd",
+        "Steer 16 + MS, layout, blind, explainer, Pass 7",
         "Steers 17, 18, 19  (bootstrap, chr20/18, GC)",
     ]
 
@@ -326,9 +326,9 @@ def build_fig3_catches() -> None:
     ax.barh(y, counts, height=0.58, color=colors, edgecolor="white", linewidth=0.6, alpha=0.90, zorder=3)
     ax.set_yticks(y)
     ax.set_yticklabels(categories, fontsize=6.3, color=INK, fontweight="bold")
-    ax.set_xlim(0, 14.5)
+    ax.set_xlim(0, 15.2)
     ax.set_xticks([0, 2, 4, 6])
-    ax.set_xlabel("Distinct interventions  (19 steers + 5 post-v1.0.0 passes = 24)", fontsize=6.3, color=INK)
+    ax.set_xlabel("Distinct interventions  (19 steers + 6 post-v1.0.0 passes = 25)", fontsize=6.2, color=INK)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.grid(axis="x", color="#e5e7eb", linewidth=0.45, zorder=0)
@@ -367,7 +367,7 @@ def build_fig3_catches() -> None:
     limits = [
         ("Shared LLM priors:", "Both agents are LLMs; agreement ≠ independent human review."),
         ("Consistency, not truth:", "Read-only auditor did not rerun pipelines or search literature."),
-        ("Unread modules:", "pack.rs, eb.rs, spliceai_torch.py, b2_wong_deepdive.py, o3 loop."),
+        ("Residual unread scope:", "Pass 7 closed 6 core files; no TF Keras diff or full MS check."),
         ("Exploratory splits:", "All splits touched by Pass 4 except frozen chr20/chr18 run."),
     ]
     for idx, (k, v) in enumerate(limits):

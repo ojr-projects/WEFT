@@ -48,7 +48,7 @@ from style import (
 def build_fig3() -> None:
     setup_rc()
     apobec = load_json(ASSETS_DIR / "apobec_dissection.json")
-    a2 = load_json(RES_DIR / "a2_mechanistic/a2_summary.json")
+    sp2 = load_json(RES_DIR / "second_pass_closure/second_pass_closure.json")
     dd_213_np = [r for r in read_tsv(RES_DIR / "a1_nonpcawg/wgs_dd/SBS2_vs_SBS13.order2.tsv") if r["excluded"] != "1"]
 
     fig = plt.figure(figsize=(FULL_WIDTH_IN, 206.0 * MM_TO_IN))
@@ -158,22 +158,21 @@ def build_fig3() -> None:
               ha="center", va="bottom", fontsize=4.6, color=DARK_GREY)
 
     # ------------------------------------------------------------------
-    # Panel c: Stem-length monotonic dose-response
+    # Panel c: Stem-length dose-response from closing pair (-3, +1) (Steer 8 closure)
     # ------------------------------------------------------------------
     ax_c = fig.add_subplot(gs0[0, 2])
     clean_axes(ax_c, grid_axis="y")
     panel_label(ax_c, "c", "Stem-length dose-response", x=-0.18, y=1.02)
 
-    tit = a2["stem_titration"]
+    tit = sp2["steer8"]["true_stem_titration"]
     series = [
-        ("SBS2 (nonPCAWG)", tit["nonPCAWG_SBS2"]["loop3_stem"], DARK_PURPLE, "o", "-"),
-        ("SBS13 (nonPCAWG)", tit["nonPCAWG_SBS13"]["loop3_stem"], TEAL, "s", "-"),
-        ("SBS1 control", tit["nonPCAWG_SBS1_negctrl"]["loop3_stem"], GREY, "^", "--"),
-        ("SBS5 control", tit["nonPCAWG_SBS5C_negctrl"]["loop3_stem"], LIGHT_GREY, "v", ":"),
+        ("SBS2 (nonPCAWG)", tit["nonPCAWG_SBS2"]["loop3_from_m3_p1"], DARK_PURPLE, "o", "-"),
+        ("SBS13 (nonPCAWG)", tit["nonPCAWG_SBS13"]["loop3_from_m3_p1"], TEAL, "s", "-"),
+        ("SBS5 control", tit["nonPCAWG_SBS5C"]["loop3_from_m3_p1"], GREY, "v", "--"),
     ]
     ax_c.axhline(1.0, color=INK, lw=0.6, ls=":")
     for lbl, rows, col, mk, ls in series:
-        xs = np.array([r["stem_len"] for r in rows])
+        xs = np.array([r["L"] for r in rows])
         ors = np.array([r["or"] for r in rows])
         lo = np.array([r["ci95"][0] for r in rows])
         hi = np.array([r["ci95"][1] for r in rows])
@@ -182,27 +181,29 @@ def build_fig3() -> None:
             for xk, ok, hk in zip(xs, ors, hi):
                 if xk < 1:
                     continue
-                if xk == xs.max():
-                    # last point: label above the upper CI cap (no room to the right)
-                    ax_c.annotate(f"{ok:.1f}×", xy=(xk, hk), xytext=(0, 3.0), textcoords="offset points",
-                                  ha="center", va="bottom", fontsize=4.9, color=DARK_PURPLE, fontweight="bold")
+                if xk == 1:
+                    ax_c.annotate(f"{ok:.2f}×", xy=(xk, lo[xk]), xytext=(0, -4.5), textcoords="offset points",
+                                  ha="center", va="top", fontsize=4.8, color=DARK_PURPLE, fontweight="bold")
+                elif xk == xs.max():
+                    ax_c.annotate(f"{ok:.2f}×", xy=(xk, hk), xytext=(0, 3.0), textcoords="offset points",
+                                  ha="center", va="bottom", fontsize=4.8, color=DARK_PURPLE, fontweight="bold")
                 else:
-                    # below-right of the point: clear of the rising SBS2/SBS13 lines and the controls
-                    ax_c.annotate(f"{ok:.1f}×", xy=(xk, ok), xytext=(5.0, -6.0), textcoords="offset points",
-                                  ha="left", va="top", fontsize=4.9, color=DARK_PURPLE, fontweight="bold")
+                    ax_c.annotate(f"{ok:.2f}×", xy=(xk, ok), xytext=(4.5, -5.5), textcoords="offset points",
+                                  ha="left", va="top", fontsize=4.8, color=DARK_PURPLE, fontweight="bold")
     ax_c.set_yscale("log")
+    import matplotlib.ticker as mticker
+    ax_c.yaxis.set_minor_formatter(mticker.NullFormatter())
     ax_c.set_xticks(range(6))
     ax_c.set_xticklabels(["0", "1", "2", "3", "4", "≥5"])
     ax_c.set_yticks([1, 1.5, 2, 3, 4, 5])
     ax_c.set_yticklabels(["1×", "1.5×", "2×", "3×", "4×", "5×"])
-    ax_c.set_ylim(0.82, 5.2)
-    ax_c.set_xlabel("Contiguous WC stem length at (−4, +2) (bp)", fontsize=5.5)
+    ax_c.set_ylim(0.76, 6.2)
+    ax_c.set_xlabel("Contiguous WC stem from (−3, +1) (bp)", fontsize=5.5)
     ax_c.set_ylabel("Mutation odds ratio (vs stem = 0)", fontsize=5.6)
     ax_c.legend(loc="upper left", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.9)
-    fg_counts = [r["fg"] for r in tit["nonPCAWG_SBS2"]["loop3_stem"]]
-    # Counts note sits in the empty region beneath the legend (away from control error bars)
-    ax_c.text(0.03, 0.62, f"SBS2 n: L0={fg_counts[0]//1000}k, L3={fg_counts[3]:,}, L≥5={fg_counts[5]:,}",
-              transform=ax_c.transAxes, ha="left", va="top", fontsize=4.6, color=DARK_GREY)
+    fg_counts = [r["fg"] for r in tit["nonPCAWG_SBS2"]["loop3_from_m3_p1"]]
+    ax_c.text(0.03, 0.67, f"SBS2 n: L0={round(fg_counts[0]/1000)}k, L1={round(fg_counts[1]/1000)}k, L≥5={fg_counts[5]:,}",
+              transform=ax_c.transAxes, ha="left", va="top", fontsize=4.5, color=DARK_GREY)
 
     # ------------------------------------------------------------------
     # Panel d: Corrected order-3 (-4,-3,+2): ALL FOUR TCN triplets switch -3 to WC partner of +1!
@@ -331,13 +332,13 @@ def build_fig3() -> None:
     g_all = p23["a1_wgs_dd_all"]["g2_dd"]            # 838.5
     g_p95_all = st10["all_p95"]["g2_dd"]             # 1010.0
     g_p95_ns = st10["linear_no_stem_p95"]["g2_dd"]   # 458.6
-    g_tca_ns = st10["tca_no_stem_p95"]["g2_dd"] if "tca_no_stem_p95" in st10 else p23["a2_tca_linear_stem0_g2"]
-    r_tca_ns = st10["tca_no_stem_p95"]["r_vs_all"] if "tca_no_stem_p95" in st10 else p23["r_all_vs_tca_nostem"]
+    g_tca_ns = st10["tca_linear_no_stem_p95"]["g2_dd"]
+    r_tca_ns = st10["tca_linear_no_stem_p95"]["r_vs_all"]
     bars_f = [
         ("All WGS", g_all, TEAL, "ref"),
         ("P ≥ 0.95 all", g_p95_all, TEAL, f"r={st10['all_p95']['r_vs_all']:.2f}"),
         ("P ≥ 0.95 no-stem", g_p95_ns, SLATE, f"r={st10['linear_no_stem_p95']['r_vs_all']:.2f}"),
-        ("TCA no-stem", g_tca_ns, PURPLE, f"r={r_tca_ns:.2f}"),
+        ("P ≥ 0.95 TCA no-stem", g_tca_ns, PURPLE, f"r={r_tca_ns:.2f}"),
         ("SBS1 vs SBS5", 0.0, LIGHT_GREY, "0 sig"),
     ]
     yf = np.arange(len(bars_f))

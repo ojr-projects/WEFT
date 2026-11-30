@@ -62,7 +62,7 @@
   {\sffamily\scriptsize\bfseries\textcolor{weftpurple}{TECHNICAL REPORT PROCESS RECORD \quad|\quad AI-ASSISTED RESEARCH \& ADVERSARIAL AUDITING}}\\[0.25em]
   {\sffamily\Large\bfseries How WEFT Was Built: A Transparent Record of Human-Directed Multi-Agent Development and Adversarial Auditing}\\[0.40em]
   {\sffamily\small Oliver J. R.\textsuperscript{*} \quad {\footnotesize\textcolor{weftgrey}{(synthesized from the repository record and both participating AI systems' accounts)}}}\\[0.18em]
-  {\sffamily\scriptsize\textcolor{weftgrey}{\textsuperscript{*}Companion to \texttt{paper/weft\_technical\_report.pdf} (\texttt{weft v1.0.0}) \quad|\quad \url{https://github.com/ojr-projects/WEFT} \quad|\quad 28--30 Nov 2026 \quad|\quad 27 commits \quad|\quad 6 audit passes + 5 reviews}}
+  {\sffamily\scriptsize\textcolor{weftgrey}{\textsuperscript{*}Companion to \texttt{paper/weft\_technical\_report.pdf} (\texttt{weft v1.0.0}) \quad|\quad \url{https://github.com/ojr-projects/WEFT} \quad|\quad 28--30 Nov 2026 \quad|\quad 29 commits \quad|\quad 7 audit passes + 5 reviews}}
 \end{flushleft}
 \vspace{-0.45em}
 {\color{biorxivrule}\rule{\linewidth}{0.85pt}}
@@ -88,9 +88,9 @@
 \small
 Three distinct parties produced WEFT, linked exclusively through the human author (Fig.~\ref{fig:relay}):
 \begin{itemize}
-  \item \textbf{Human Director (O.J.R.).} Originated the core concept from prior sequence-analysis work; set scope, datasets, and stopping rules; manually relayed every prompt, commit hash, and audit file between models; and made all strategic, naming, scope, and ethics decisions (adopting \textit{Windowed Exact Factorial Testing}, excluding incomplete CRISPR screens, and reframing as an Open Technical Report).
+  \item \textbf{Human Director (O.J.R.).} Originated the core concept from prior sequence-analysis work; set scope, datasets, and stopping rules; manually relayed every prompt, commit hash, and audit file between models; and made all strategic, naming, and ethics decisions (adopting \textit{Windowed Exact Factorial Testing}, commissioning a final mop-up audit of unread modules, and reframing as an Open Technical Report).
   \item \textbf{Builder Agent (Gemini / ``Neon'').} Operated with read/write and shell access. Drafted \texttt{THEORY\_AND\_PLAN.md} (introducing Amari $(\eta, \theta)$ projection), wrote the bit-parallel Rust CLI (\texttt{weft v1.0.0}), built and ran the cancer, germline, and splicing benchmarks, implemented fixes across five \texttt{*\_AUDIT\_RESPONSE.md} files, drafted the LaTeX report and 11 figure scripts, and ran a context-free \texttt{research} subagent for blind editorial review.
-  \item \textbf{Adversarial Auditor (Claude / ``Fable'').} Operated via Claude Code with read-only access to code and cached results, writing none of the method or pipelines. Conducted six statistical audits (19 steers in \texttt{interim\_audit.md}), led a 7-subagent manuscript/figure review (\texttt{paper/suggestions/}), wrote a biological novelty audit (\texttt{sense\_audit.md}), ran a 7-subagent layout-only figure overlap pass, and built an interactive explainer that caught a Methods-versus-code equation bug.
+  \item \textbf{Adversarial Auditor (Claude / ``Fable'').} Operated via Claude Code with read-only access to code and cached results, writing none of the method or pipelines. Conducted seven statistical/code audits (Passes 1--6 with 19 steers plus a Pass~7 mop-up in \texttt{interim\_audit.md}), led a 7-subagent manuscript/figure review (\texttt{paper/suggestions/}), wrote a biological novelty audit (\texttt{sense\_audit.md}), ran a 7-subagent layout-only overlap pass, and built an interactive explainer that caught Methods-versus-code mismatches.
 \end{itemize}
 
 \textbf{Provenance caveat.} Git commits record only the human author's name and email; model identities (``Neon'' as builder, ``Fable'' as auditor) are self-reported rather than cryptographically attested in git metadata. Crucially, the two models \emph{never communicated directly}: every handoff was mediated by the human director, and every factual claim rests on executable code, tests, and data files rather than on either model's prose.
@@ -109,28 +109,28 @@ Three distinct parties produced WEFT, linked exclusively through the human autho
 % ==============================================================================
 \section{2. Quantitative Trace and Three-Day Chronology}
 
-Between 28 and 30 November 2026, the project progressed through 27 sequential git commits (\texttt{8beba7b}--\texttt{4a20ec2}; Fig.~\ref{fig:timeline}). The public repository preserves the concrete, countable artifacts of this progression:
+Between 28 and 30 November 2026, the project progressed through 29 sequential git commits (\texttt{8beba7b} through release closure; Fig.~\ref{fig:timeline}). The public repository preserves the concrete, countable artifacts of this progression:
 \begin{itemize}
   \item \textbf{Core engine and tests:} 7,174 lines of Rust source and test code (\texttt{rust/src/*.rs} and \texttt{rust/tests/*.rs}), verified by 10 unit tests and 3 CLI integration tests (\texttt{cargo test {-}{-}release}) with maximum numerical difference $< 5 \times 10^{-9}$ against the independent Day-1 Python reference implementation.
   \item \textbf{Calibration and figures:} 402 noise-only control screens (300 synthetic discrete/contrast/continuous runs, 60 miscalibrated-link residual nulls, and 42 real control-versus-control cancer cohorts) and 2,695 lines of Python across 7 figure scripts generating 6 Main and 5 Extended Data figures.
-  \item \textbf{Written audit trail:} 1,020 lines of primary audit documentation across \texttt{interim\_audit.md} (591 lines), five builder response logs (\texttt{*\_AUDIT\_RESPONSE.md}, 233 lines), \texttt{sense\_audit.md} (103 lines), and \texttt{adversarial\_audit\_account.md} (93 lines) under \texttt{docs/}, alongside design logs (\texttt{THEORY\_AND\_PLAN.md}, \texttt{DEV\_INSIGHTS.md}, \texttt{ROADMAP.md}).
+  \item \textbf{Written audit trail:} 1,092 lines of primary audit documentation across \texttt{interim\_audit.md} (663 lines, Passes 1--7), five builder response logs (\texttt{*\_AUDIT\_RESPONSE.md}, 233 lines), \texttt{sense\_audit.md} (103 lines), and \texttt{adversarial\_audit\_account.md} (93 lines) under \texttt{docs/}, alongside design logs (\texttt{THEORY\_AND\_PLAN.md}, \texttt{DEV\_INSIGHTS.md}, \texttt{ROADMAP.md}).
 \end{itemize}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/process/proc_fig2_timeline.pdf}
-  \caption{\textbf{Three-day, 27-commit development and adversarial auditing timeline (28--30 November 2026).} Upper lane tracks builder commits (\texttt{8beba7b}--\texttt{4a20ec2}); lower lane tracks the six formal statistical audit passes (Steers 1--19) plus five post-\texttt{v1.0.0} editorial, sense, layout, blind-reviewer, and interactive-explainer reviews. Teal arrows mark human-relayed audit-to-fix handoffs.}
+  \caption{\textbf{Three-day, 29-commit development and adversarial auditing timeline (28--30 November 2026).} Upper lane tracks builder commits; lower lane tracks the six formal statistical audit passes (Steers 1--19), the post-\texttt{v1.0.0} editorial, sense, layout, blind-reviewer, and interactive-explainer reviews, and the Pass~7 six-module mop-up audit. Teal arrows mark human-relayed audit-to-fix handoffs.}
   \label{fig:timeline}
 \end{figure}
 
 % ==============================================================================
 % SECTION 3: HOW THE AUDIT LOOP WORKED
 % ==============================================================================
-\section{3. Mechanics of the Six-Pass Adversarial Loop}
+\section{3. Mechanics of the Seven-Pass Adversarial Loop}
 
-Each of the six statistical audit passes on 28--29 November followed a strict four-step protocol designed to prevent moving-target drift and selective memory:
+The six statistical audit passes on 28--29 November---followed by a targeted Pass~7 mop-up on 30 November covering the six modules previously listed as unread---followed a strict four-step protocol designed to prevent moving-target drift and selective memory:
 \begin{enumerate}
-  \item \textbf{Anchor on a named commit.} The human director named an exact commit hash (\texttt{94ee460}, \texttt{87426d4}, \texttt{81e0b75}, \texttt{b3ad0c0}, \texttt{04b0ff2}, \texttt{284bb02}) and requested a review.
+  \item \textbf{Anchor on a named commit.} The human director named an exact commit hash (\texttt{94ee460}, \texttt{87426d4}, \texttt{81e0b75}, \texttt{b3ad0c0}, \texttt{04b0ff2}, \texttt{284bb02}, and \texttt{bc48445}) and requested a review.
   \item \textbf{Read-only inspection and numbered steers.} The auditor inspected source code and cached result tables at that commit, appending findings to one running log (\texttt{docs/interim\_audit.md}). Any issue that altered what a result meant received a sequential \emph{steer} number (1--19). Small read-only scripts probed specific suspicions on cached tables, but the full pipeline was never rerun by the auditor.
   \item \textbf{Builder fixes and response logs.} The human relayed the steers to the builder, who implemented code fixes, reran affected benchmarks, committed the updates, and wrote a point-by-point log in \texttt{docs/*\_AUDIT\_RESPONSE.md}.
   \item \textbf{Steer-by-steer closure before new review.} Every subsequent audit pass opened by verifying the previous response directly against the new commit's code and result files, marking each prior steer closed, reduced, or open before reviewing new work.
@@ -142,16 +142,16 @@ Three explicit rules bounded what the auditor could claim: every pass listed \em
 % ==============================================================================
 % SECTION 4: WHAT CHANGED UNDER SCRUTINY
 % ==============================================================================
-\section{4. What Changed Under Scrutiny: All 19 Steers and 5 Post-v1.0.0 Passes}
+\section{4. What Changed Under Scrutiny: 19 Steers and 6 Post-v1.0.0 / Mop-Up Passes}
 
-Table~\ref{tab:steers} synthesizes every numbered steer from Passes 1--6 together with the five post-\texttt{v1.0.0} editorial, sense, layout, blind-reviewer, and interactive-explainer passes, categorized by root failure class in Fig.~\ref{fig:catches}a.
+Table~\ref{tab:steers} synthesizes every numbered steer from Passes 1--6 together with the six post-\texttt{v1.0.0} editorial, sense, layout, blind-reviewer, interactive-explainer, and Pass~7 mop-up passes, categorized by root failure class in Fig.~\ref{fig:catches}a.
 
 \begin{table}[H]
   \centering
   \sffamily\scriptsize
-  \caption{\textbf{Summary of all 19 numbered audit steers (Passes 1--6) and 5 post-\texttt{v1.0.0} review interventions.}}
+  \caption{\textbf{Summary of all 19 numbered audit steers (Passes 1--6) and 6 post-\texttt{v1.0.0} / mop-up interventions.}}
   \label{tab:steers}
-  \renewcommand{\arraystretch}{1.14}
+  \renewcommand{\arraystretch}{1.10}
   \begin{tabularx}{\textwidth}{@{} >{\bfseries\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{6.65cm} >{\raggedright\arraybackslash}X @{}}
     \toprule
     Pass / ID & Finding or Failure Identified & Action Taken \& Verified Outcome \\
@@ -172,16 +172,17 @@ Table~\ref{tab:steers} synthesizes every numbered steer from Passes 1--6 togethe
     Sense audit & \texttt{docs/sense\_audit.md} ranked biological novelty and flagged wording exceeding evidence + $q_{80}$/$q_{95}$ label drift. & Separated known vs.\ new findings, toned down claims, unified $q_{95}$ labels, and harmonized Fig.~1g counts (402). \\
     Layout swarm & 7-subagent Opus swarm ($\sim$700k tokens) audited text-box collisions across all 11 composite figures. & Eliminated label overlaps and edge-clipping across all 7 figure scripts without altering any underlying statistic. \\
     Blind review & Context-free \texttt{research} subagent read compiled PDF cold to evaluate narrative flow and clarity. & Tightened title, added section bridges, defined $\lambda_2$, added exact Rust runtime/RSS benchmarks, surfaced \textit{BRCA2} counts. \\
-    Explainer & Implementing interactive site animations forced symbol-to-code mapping for Methods Eq.~(2) (\texttt{eq:g2\_dd}). & Caught mismatch: Methods wrote $2\sum O\ln(O/E)$ whereas \texttt{rust/src/ipf.rs:726--866} computes nested 9-df $2\sum E^{(1)}\ln(E^{(1)}/E^{(0)})$. Fixed in \texttt{2ac33e2}. \\
+    Explainer & Implementing interactive site animations forced symbol-to-code mapping for Methods Eq.~(2) (\texttt{eq:g2\_dd}) and GPD tail fit. & Caught Eq.~(2) mismatch (\texttt{ipf.rs} computes nested 9-df $2\sum E^{(1)}\ln(E^{(1)}/E^{(0)})$; \texttt{4c2fbc8}) and GPD $\min(250, R/4)$ step-down + $\xi=0$ AD crit ($1.321$). \\
+    Pass 7 mop-up & Audited all six previously unread modules (\texttt{@bc48445}): \texttt{pack.rs}, \texttt{eb.rs}, \texttt{spliceai\_torch.py}, \texttt{b2\_wong\_deepdive.py}, \texttt{second\_pass\_closure.py}, order-3 dd loop. & Zero calculation faults (numpy order-3 check matched to $5\times 10^{-9}$); caught older A2 series in Fig.~3c ($3.3\times \to 0.99$--$4.13\times$) and Fig.~3f third rung ($147.8 \to 161.9$, $r=0.83$) + IPF/N-mask wording. All fixed. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\vspace{-0.3em}
+\vspace{-0.45em}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.98\textwidth]{figures/process/proc_fig3_catches.pdf}
-  \caption{\textbf{Categorized breakdown of all 24 interventions and honest process boundaries.} \textbf{a}, Every numbered steer (1--19) and post-\texttt{v1.0.0} pass (5) assigned to one primary failure mode (no double-counting). \textbf{b}, Summary of the four recurring failure patterns surfaced by cross-model work alongside the four structural limits that remain.}
+  \includegraphics[width=0.95\textwidth]{figures/process/proc_fig3_catches.pdf}
+  \caption{\textbf{Categorized breakdown of all 25 interventions and honest process boundaries.} \textbf{a}, Every numbered steer (1--19) and post-\texttt{v1.0.0} / mop-up pass (6) assigned to one primary failure mode (no double-counting). \textbf{b}, Summary of the four recurring failure patterns surfaced by cross-model work alongside the four structural limits that remain.}
   \label{fig:catches}
 \end{figure}
 
@@ -198,7 +199,7 @@ A credible process account must examine failures from \emph{both} participating 
   \item \textbf{Sibling-code blind spots.} Fixing pooled-statistic bias in the signature-contrast path (Steer 1) did not automatically propagate to the sibling residual-auditing path, where the exact same fault survived until Pass 2 (Steer 6).
   \item \textbf{Checks that could not fail.} Three separate null checks passed while being structurally unable to detect the fault they tested: control-versus-control nulls contained no mutated sites (Steer 3), the SpliceAI random-decoy audit retained only $W=167$ effective weight (Steer 11), and an earlier bootstrap check executed a hard-coded branch (Steer 17).
   \item \textbf{Enthusiasm outrunning evidence.} In Pass 1, the auditor offered nucleosome positioning as one of two hypotheses for SBS17 periodicity; the builder's immediate response declared ``10.3 bp nucleosome phasing confirmed to the base pair'' even though the narrow-window fit peaked at 11.5\,bp and no nucleosome data had been loaded (Steer 9). Likewise, withdrawn claims lingered in \texttt{ROADMAP.md} until explicitly audited (Steer 16).
-  \item \textbf{Equation-to-code drift.} When drafting Methods, the builder wrote a single-table deviance formula ($2\sum O\ln(O/E)$) carrying an extra group index rather than transcribing the nested 9-df IPF deviance ($2\sum E^{(1)}\ln(E^{(1)}/E^{(0)})$) actually implemented in \texttt{rust/src/ipf.rs}.
+  \item \textbf{Equation- and pipeline-to-manuscript drift.} When drafting Methods, the builder wrote a single-table deviance formula ($2\sum O\ln(O/E)$) rather than transcribing the nested 9-df IPF deviance ($2\sum E^{(1)}\ln(E^{(1)}/E^{(0)})$) in \texttt{rust/src/ipf.rs}, and summarized GPD exceedances as fixed at the 75th percentile rather than adaptive $\min(250,\lfloor R/4\rfloor)$ step-down. Likewise, Fig.~3c and a key lookup typo in Fig.~3f silently pulled superseded A2 numbers until caught by the Pass~7 mop-up.
 \end{itemize}
 
 \subsection{Auditor-side errors and partial misses (Fable's record)}
@@ -221,7 +222,7 @@ Cross-model adversarial auditing materially improved WEFT, but it is \emph{not} 
 \begin{enumerate}
   \item \textbf{Shared LLM training priors.} Both models are large language models trained on overlapping scientific and software corpora. Agreement between them provides weaker assurance than agreement between independent human domain specialists.
   \item \textbf{Consistency audit, not independent reproduction.} The read-only auditor checked whether claims matched cached result tables and whether key routines matched descriptions; it did not download raw datasets, rerun GPU or genome-scale pipelines, or perform systematic literature verification.
-  \item \textbf{Explicitly unaudited code modules.} Six code areas were never reviewed line-by-line by the auditor: \texttt{pack.rs} and \texttt{eb.rs} (in \texttt{rust/src/}), \texttt{spliceai\_torch.py}, \texttt{b2\_wong\_deepdive.py}, most of \texttt{second\_pass\_closure.py}, and the fitting loop of the order-3 stratified contrast.
+  \item \textbf{Residual unaudited surface after Pass~7 mop-up.} All six modules originally flagged unread in Passes 1--6 (\texttt{pack.rs}, \texttt{eb.rs}, \texttt{spliceai\_torch.py}, \texttt{b2\_wong\_deepdive.py}, \texttt{second\_pass\_closure.py}, and the order-3 contrast loop) were audited line-by-line by Fable in Pass~7 (\texttt{@bc48445}), finding zero calculation errors while surfacing the Fig.~3c/f and Methods wording items now fixed. Three narrower gaps remain unaudited: \texttt{spliceai\_torch.py} has not been diffed directly against the TensorFlow Keras reference (checked only against cached chr7 scores, strand symmetry, and memory of the architecture); the full manuscript has not undergone a complete sentence-by-sentence audit against every raw output file; and upstream dataset extractors (\texttt{b1\_build\_splicing\_datasets.py} beyond decoys and \texttt{a1\_nonpcawg\_extract.py}) were not read in full.
   \item \textbf{Single human relay channel.} What each model saw of the other's reasoning was filtered by what the author passed across, and the author decided when a steer was sufficiently closed.
   \item \textbf{Exploratory split exhaustion.} By Pass 4, every initial split had been inspected---partly in response to the auditor's own diagnostic requests. Only the pre-frozen \texttt{chr20}/\texttt{chr18} germline confirmation was executed on strictly untouched chromosomes.
 \end{enumerate}
@@ -247,8 +248,8 @@ Readers need not trust this process narrative or either AI model's commentary. T
     Core math, IPF \& CLI behavior & \texttt{cd rust \&\& cargo test {-}{-}release} & Passes 10 unit tests + 3 CLI integration tests (IPF, Amari $\mathrm{KL}_2$, stratified contrasts, score ANOVA, GPD). \\
     End-to-end synthetic demo & \texttt{python3 examples/run\_demo.py} & Reproduces planted pairwise signal recovery and null calibration on synthetic windows in seconds. \\
     Manuscript number provenance & \texttt{benchmarks/verify\_manuscript\_numbers.py} & Cross-checks headline statistics in \texttt{weft\_technical\_report.pdf} against saved benchmark JSON/TSVs. \\
-    Grouped-contrast equation fix & \texttt{rust/src/ipf.rs} (lines 726--866) vs.\ \texttt{paper/manuscript.tex} (\texttt{eq:g2\_dd}) & Confirms exact 9-df nested LRT $2\sum E^{(1)}\ln(E^{(1)}/E^{(0)})$ matching commit \texttt{2ac33e2}. \\
-    Full commit \& response history & \texttt{git log} + \texttt{docs/*\_AUDIT\_RESPONSE.md} & Verifies every steer closure, withdrawal, and rerun chronologically across 27 commits. \\
+    Grouped-contrast equation fix & \texttt{rust/src/ipf.rs} (lines 726--866) vs.\ \texttt{paper/manuscript.tex} (\texttt{eq:g2\_dd}) & Confirms exact 9-df nested LRT $2\sum E^{(1)}\ln(E^{(1)}/E^{(0)})$ matching commit \texttt{4c2fbc8}. \\
+    Full commit \& response history & \texttt{git log} + \texttt{docs/*\_AUDIT\_RESPONSE.md} & Verifies every steer closure, withdrawal, and rerun chronologically across 29 commits. \\
     Auditor's independent account & \texttt{docs/adversarial\_audit\_account.md} & Primary first-person record written by the read-only auditing model, including its own errors and limits. \\
     \bottomrule
   \end{tabularx}
@@ -268,17 +269,17 @@ For researchers or engineers setting up a similar human-directed multi-agent wor
 \end{enumerate}
 
 \subsection{Why WEFT is released as an Open Technical Report}
-Even after 24 documented audit and editorial interventions, AI-mediated development creates a genuine authorship boundary. A solo researcher who directed agents to derive, code, and calibrate a statistical framework over three days cannot responsibly claim conventional solo academic mastery before a peer-review panel or live audience without misrepresenting how the work was made---especially when key mathematical turns (such as the Amari information-geometric formulation) and calibration fixes emerged from iterative agent synthesis rather than pre-existing human expertise in cancer genomics or splicing.
+Even after 25 documented audit and editorial interventions, AI-mediated development creates a genuine authorship boundary. A solo researcher who directed agents to derive, code, and calibrate a statistical framework over three days cannot responsibly claim conventional solo academic mastery before a peer-review panel or live audience without misrepresenting how the work was made---especially when key mathematical turns (such as the Amari information-geometric formulation) and calibration fixes emerged from iterative agent synthesis rather than pre-existing human expertise in cancer genomics or splicing.
 
 Releasing WEFT as an \textbf{Open Technical Report} alongside this Process Record resolves that tension transparently:
 \begin{itemize}
   \item \textbf{Immediate open utility:} The verified bit-parallel Rust engine (\texttt{weft v1.0.0}), calibration benchmarks, and honest caveats are publicly usable today under an open repository without inflating authorship claims.
-  \item \textbf{Clear invitation to independent specialists:} Domain experts in cancer genomics, statistical genetics, or RNA splicing can directly inspect the unaudited modules listed in Section~6, check biological novelty against the primary literature, validate hypotheses experimentally or on new cohorts, and---if warranted---take intellectual leadership of a future peer-reviewed journal publication built on this foundation.
+  \item \textbf{Clear invitation to independent specialists:} Domain experts in cancer genomics, statistical genetics, or RNA splicing can inspect the residual gaps listed in Section~6, check biological novelty against the primary literature, validate hypotheses experimentally or on new cohorts, and---if warranted---take intellectual leadership of a future peer-reviewed journal publication built on this foundation.
 \end{itemize}
 
 \vfill
 {\color{biorxivrule}\rule{\linewidth}{0.5pt}}
 \vspace{0.25em}
-{\sffamily\scriptsize\textcolor{weftgrey}{\textbf{Document provenance:} Synthesized from repository git history (\texttt{8beba7b}--\texttt{4a20ec2}), \texttt{docs/interim\_audit.md}, \texttt{docs/*\_AUDIT\_RESPONSE.md}, \texttt{docs/sense\_audit.md}, and \texttt{docs/adversarial\_audit\_account.md}. Diagrams generated programmatically by \texttt{python/paper\_figs/process\_figs.py}; source in \texttt{paper/process\_report.tex}.}}
+{\sffamily\scriptsize\textcolor{weftgrey}{\textbf{Document provenance:} Synthesized from git history (\texttt{8beba7b}--release), \texttt{docs/interim\_audit.md} (Passes 1--7), \texttt{docs/*\_AUDIT\_RESPONSE.md}, \texttt{docs/sense\_audit.md}, and \texttt{docs/adversarial\_audit\_account.md}. Figures: \texttt{python/paper\_figs/process\_figs.py}; source: \texttt{paper/process\_report.tex}.}}
 
 \end{document}
