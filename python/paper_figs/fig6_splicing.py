@@ -94,11 +94,11 @@ def build_fig6() -> None:
     ax_a.text(0.5 * (idx_bp0 + idx_bp1), 44.5, "Branchpoint\n(−25..−21)", ha="center", va="bottom", fontsize=5.3, color=ORANGE, fontweight="bold")
     ax_a.text(0.5 * (idx_ag0 + idx_ag1), 36.0, "AG", ha="center", va="center", fontsize=5.0, fontweight="bold", color=DARK_GREY)
 
-    # Side labels for mirrored directions
-    ax_a.text(0.01, 0.90, f"▲ 5-chrom hard decoys\n(30/38 pos, 24/703 pairs; W={ssum['hard5chrom_3ss']['MaxEntScan']['total_weight']:,.0f})",
-              transform=ax_a.transAxes, ha="left", va="top", fontsize=5.2, fontweight="bold", color=WINE)
-    ax_a.text(0.01, 0.08, f"▼ chr9 random decoys\n(15/38 pos, 24/703 pairs; W={ssum['chr9_3ss']['MaxEntScan']['total_weight']:,.0f})",
-              transform=ax_a.transAxes, ha="left", va="bottom", fontsize=5.2, fontweight="bold", color=SLATE)
+    # Side labels for mirrored directions (including dashed q95 FWER 0.05 cutoffs)
+    ax_a.text(0.01, 0.90, f"▲ 5-chrom hard decoys (dashed q₉₅={q95_u:.1f})\n(30/38 pos, 24/703 pairs; W={ssum['hard5chrom_3ss']['MaxEntScan']['total_weight']:,.0f})",
+              transform=ax_a.transAxes, ha="left", va="top", fontsize=5.0, fontweight="bold", color=WINE)
+    ax_a.text(0.01, 0.08, f"▼ chr9 random decoys (dashed q₉₅={q95_d:.1f})\n(15/38 pos, 24/703 pairs; W={ssum['chr9_3ss']['MaxEntScan']['total_weight']:,.0f})",
+              transform=ax_a.transAxes, ha="left", va="bottom", fontsize=5.0, fontweight="bold", color=SLATE)
     ax_a.text(0.99, 0.08, "SpliceAI-10k hard-decoy 3'SS: 1/38 pos, 0/703 pairs (W=213)",
               transform=ax_a.transAxes, ha="right", va="bottom", fontsize=5.0, color=INDIGO,
               bbox=dict(boxstyle="round,pad=0.2", fc="#f7f6fc", ec=INDIGO, lw=0.5))

@@ -7,7 +7,7 @@ Panels:
   d  Iterative proportional fitting: observed minus additive-expected residuals & G^2
   e  Stratified contrast (difference-in-differences): SBS2 vs SBS13 removes shared hairpin
   f  Stratified permutation max-T null distribution (1,000 shuffles) vs observed SBS2 pairs
-  g  Noise-only calibration strip across 342 control-vs-control screens (PCAWG, external, synthetic)
+  g  Noise-only calibration strip across 402 control & residual-null screens (PCAWG, external, synthetic)
   h  Calibrated pairwise arc map for SBS2 (PCAWG validation) versus matched SBS5 baseline
 """
 from __future__ import annotations
@@ -191,7 +191,7 @@ def build_fig1() -> None:
                 ec = DARK_PURPLE if (block_i == 0 and (i, j) in wc_cells) else "white"
                 lw = 1.0 if (block_i == 0 and (i, j) in wc_cells) else 0.4
                 ax_c.add_patch(mpatches.Rectangle((x0 + j, 3 - i), 1.0, 1.0, fc=fc, ec=ec, lw=lw))
-                txt_c = "white" if frac > 0.62 else INK
+                txt_c = "white" if (frac > 0.48 if block_i == 0 else frac > 0.65) else INK
                 # Counts in thousands, one decimal, applied consistently to every cell (exact totals in headers)
                 lbl_num = f"{val/1000:.1f}k"
                 ax_c.text(x0 + j + 0.5, 3 - i + 0.5, lbl_num, ha="center", va="center", fontsize=4.6, color=txt_c)
@@ -217,7 +217,7 @@ def build_fig1() -> None:
         for j in range(4):
             v = lor_int[i, j]
             excess = fg4[i, j] - exp_fg4[i, j]
-            c_txt = "white" if abs(v) > 0.32 else INK
+            c_txt = "white" if abs(v) > 0.20 else INK
             ax_d.text(j, i - 0.13, f"{v:+.2f}", ha="center", va="center", fontsize=5.2, fontweight="bold", color=c_txt)
             ax_d.text(j, i + 0.22, f"({excess:+.0f})", ha="center", va="center", fontsize=4.4, color=c_txt)
             if (i, j) in wc_cells:
@@ -282,7 +282,7 @@ def build_fig1() -> None:
             ax_f.plot([g2v, g2v], [0, 26], color=PURPLE, lw=1.0, zorder=5)
             ax_f.plot(g2v, 26, "o", ms=2.8, color=DARK_PURPLE, zorder=6)
     far_hits = [(int(r["off1"]), int(r["off2"]), float(r["g2"])) for r in sig_sbs2 if float(r["g2"]) > 92]
-    txt_far = "Observed SBS2 pairs > 95:\n" + "\n".join(f"  ({o1:+d}, {o2:+d}): G² = {g:,.0f}" for o1, o2, g in far_hits[:4])
+    txt_far = f"{len(far_hits)} observed pairs > 95 →\n" + "\n".join(f"  ({o1:+d}, {o2:+d}): G² = {g:,.0f}" for o1, o2, g in far_hits[:4])
     ax_f.text(
         0.97, 0.94, txt_far,
         transform=ax_f.transAxes, ha="right", va="top", fontsize=5.0, color=DARK_PURPLE,
@@ -291,19 +291,20 @@ def build_fig1() -> None:
     ax_f.legend(loc="upper center", bbox_to_anchor=(0.41, 0.97), frameon=False, fontsize=5.1)
 
     # ------------------------------------------------------------------
-    # Panel g: Noise-only FWER strip across 406 control screens
+    # Panel g: Noise-only FWER strip across 402 control & residual-null screens
     # ------------------------------------------------------------------
     ax_g = fig.add_subplot(gs2[0, 1])
     clean_axes(ax_g, grid_axis="x")
-    panel_label(ax_g, "g", "False-positive rate across 342 noise-only screens (target 5%)", x=-0.12, y=1.07)
+    panel_label(ax_g, "g", "False-positive rate across 402 noise-only screens (target 5%)", x=-0.12, y=1.07)
 
     null_groups = [
-        ("Synthetic discrete\n(n = 100)", 1, 100),
-        ("Synthetic contrast\n(n = 100)", 5, 100),
-        ("Synthetic continuous\n(n = 100)", 2, 100),
-        ("PCAWG ctrl vs ctrl\n(n = 19 cohorts)", p5["null_gate"]["fwer_o2"], p5["null_gate"]["n_cohorts"]),
-        ("External WGS ctrl\n(n = 17 cohorts)", sum(1 for r in a1["wgs_null"] if r["sig_o2"] > 0), len(a1["wgs_null"])),
-        ("External exome ctrl\n(n = 6 cohorts)", sum(1 for r in a1["wes_null"] if r["sig_o2"] > 0), len(a1["wes_null"])),
+        ("Synthetic discrete (n=100)", 1, 100),
+        ("Synthetic contrast (n=100)", 5, 100),
+        ("Synthetic continuous (n=100)", 2, 100),
+        ("Miscalibrated residual (n=60)", 2, 60),
+        ("PCAWG ctrl vs ctrl (n=19)", p5["null_gate"]["fwer_o2"], p5["null_gate"]["n_cohorts"]),
+        ("External WGS ctrl (n=17)", sum(1 for r in a1["wgs_null"] if r["sig_o2"] > 0), len(a1["wgs_null"])),
+        ("External exome ctrl (n=6)", sum(1 for r in a1["wes_null"] if r["sig_o2"] > 0), len(a1["wes_null"])),
     ]
     y_ng = np.arange(len(null_groups))
     rates = [100.0 * k / n for _, k, n in null_groups]

@@ -112,7 +112,7 @@ def build_fig3() -> None:
     # ------------------------------------------------------------------
     ax_b = fig.add_subplot(gs0[0, 1])
     ax_b.set_xlim(-0.6, 8.9)
-    ax_b.set_ylim(-1.35, 9.2)
+    ax_b.set_ylim(-2.45, 9.2)
     ax_b.axis("off")
     panel_label(ax_b, "b", "Real 4×4 interaction log-OR", x=-0.04, y=1.02)
 
@@ -144,9 +144,18 @@ def build_fig3() -> None:
                 lw = 0.85 if (i, j) in wc else 0.3
                 ax_b.add_patch(mpatches.Rectangle((x0 + j, y0 + 3 - i), 1.0, 1.0, fc=fc, ec=ec, lw=lw))
                 ax_b.text(x0 + j + 0.5, y0 + 3 - i + 0.5, f"{mat[i,j]:+.2f}", ha="center", va="center",
-                          fontsize=4.1, color="white" if abs(v) > 0.34 else INK)
-    ax_b.text(4.25, -1.25, "Outlined = Watson–Crick pairs (purple +, orange −)",
-              ha="center", va="bottom", fontsize=4.8, color=DARK_GREY)
+                          fontsize=4.1, color="white" if abs(v) > 0.24 else INK)
+    # Compact horizontal colorbar for interaction log-OR ([-0.55, +0.55])
+    cb_xs = np.linspace(1.6, 6.9, 64)
+    for ci_i in range(len(cb_xs) - 1):
+        frac_c = ci_i / (len(cb_xs) - 2)
+        ax_b.add_patch(mpatches.Rectangle((cb_xs[ci_i], -1.32), cb_xs[ci_i + 1] - cb_xs[ci_i] + 0.01, 0.30,
+                                          fc=cmap_puor(frac_c), ec="none"))
+    ax_b.add_patch(mpatches.Rectangle((1.6, -1.32), 5.3, 0.30, fill=False, ec=DARK_GREY, lw=0.4))
+    for xv, tlbl in [(1.6, "−0.55"), (4.25, "0"), (6.9, "+0.55")]:
+        ax_b.text(xv, -1.42, tlbl, ha="center", va="top", fontsize=4.4, color=DARK_GREY)
+    ax_b.text(4.25, -2.38, "log-OR scale (outlined = Watson–Crick)",
+              ha="center", va="bottom", fontsize=4.6, color=DARK_GREY)
 
     # ------------------------------------------------------------------
     # Panel c: Stem-length monotonic dose-response
@@ -359,7 +368,12 @@ def build_fig3() -> None:
     for i in range(4):
         for j in range(4):
             v = v_mat[i, j]
-            ax_f2.text(j, i, f"{v:+.2f}", ha="center", va="center", fontsize=4.3, color="white" if abs(v) > 0.28 else INK)
+            ax_f2.text(j, i, f"{v:+.2f}", ha="center", va="center", fontsize=4.3, color="white" if abs(v) > 0.22 else INK)
+    cax_f2 = ax_f2.inset_axes([1.06, 0.05, 0.08, 0.90])
+    cb_f2 = fig.colorbar(im2, cax=cax_f2)
+    cb_f2.set_ticks([-0.4, 0.0, 0.4])
+    cb_f2.set_ticklabels(["−0.4", "0", "+0.4"])
+    cb_f2.ax.tick_params(labelsize=4.4, pad=1.5)
 
     save_fig(fig, "fig3_apobec")
 

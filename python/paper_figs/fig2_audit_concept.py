@@ -191,8 +191,10 @@ def build_fig2() -> None:
     # Two lines so the caption stays inside the axes (one line ran over the y spine)
     ax_a.text(4.5, -0.585, "Weight w = p̂(1−p̂)\n(peaks at p̂=0.5)", ha="center", va="bottom", fontsize=4.9,
               color=SLATE, fontweight="bold", linespacing=1.05)
-    # Label sits in the empty upper-left region, clear of the residual stems
-    ax_a.text(-0.58, 0.62, "u = y−p̂", ha="left", va="center", fontsize=5.0, color=PURPLE, fontweight="bold")
+    # Compact key + residual label in the empty upper-left region, clear of stems
+    ax_a.text(-0.58, 0.96, "● y ∈ {0,1}\n— pred p̂", ha="left", va="top", fontsize=4.6,
+              color=INK, linespacing=1.15)
+    ax_a.text(-0.58, 0.56, "u = y−p̂", ha="left", va="center", fontsize=5.0, color=PURPLE, fontweight="bold")
 
     # Panel b: Prediction-quantile banding removes link miscalibration
     ax_b = fig.add_subplot(gs_top[0, 1])

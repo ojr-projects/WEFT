@@ -6,14 +6,14 @@ All main-text display items are the six composite figures ([fig1_method.pdf](fig
 
 ## Supplementary Table 1 | Noise-only calibration summary across 402 control screens
 
-| Screen family | Screens (*n*) | Order-1 FWER | Order-2 FWER | Median / mean $\lambda_2$ |
+| Screen family | Screens (*n*) | Order-1 FWER | Order-2 FWER | Median $\lambda_2$ |
 |---|---:|---:|---:|---:|
 | Synthetic discrete (null) | 100 | 2/100 (2.0%) | 1/100 (1.0%) | 1.00 |
 | Synthetic stratified contrast (null) | 100 | 2/100 (2.0%) | 5/100 (5.0%) | 1.00 |
 | Synthetic continuous residual (null) | 100 | 2/100 (2.0%) | 2/100 (2.0%) | 1.00 |
-| PCAWG WGS control vs control | 19 | 2/19 (10.5%) | 1/19 (5.3%) | 0.993 (mean) |
-| External non-PCAWG WGS control vs control | 17 | 0/17 (0.0%) | 0/17 (0.0%) | 1.005 (median) |
-| External non-PCAWG WES control vs control | 6 | 0/6 (0.0%) | 1/6 (16.7%) | 1.023 (median) |
+| PCAWG WGS control vs control | 19 | 2/19 (10.5%) | 1/19 (5.3%) | 0.996 |
+| External non-PCAWG WGS control vs control | 17 | 0/17 (0.0%) | 0/17 (0.0%) | 1.005 |
+| External non-PCAWG WES control vs control | 6 | 0/6 (0.0%) | 1/6 (16.7%) | 1.023 |
 | Miscalibrated-link residual nulls (germline & splicing) | 60 | 1/60 (1.7%) | 2/60 (3.3%) | 1.00 |
 
 ---

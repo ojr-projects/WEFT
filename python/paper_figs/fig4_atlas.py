@@ -118,6 +118,16 @@ def build_fig4() -> None:
         max_g = max((float(r["g2_dd"]) for r in sig), default=0.0)
         sub_txt = f"{n_txt} pairs (max {max_g:,.0f})" if len(sig) > 0 else n_txt
         ax.text(0.97, 0.95, sub_txt, transform=ax.transAxes, ha="right", va="top", fontsize=4.5, color=DARK_GREY)
+        if is_floor:
+            # Show shared log-G^2 arc-height scale bar inside the empty negative-control tile
+            for g_ref, x_off in [(50, -9.5), (200, -3.5), (800, 3.0)]:
+                f_ref = np.clip((np.log10(g_ref) - LOG_MIN) / (LOG_MAX - LOG_MIN), 0.08, 1.0)
+                h_ref = 0.14 + 0.95 * f_ref
+                lw_ref = 0.45 + 1.35 * f_ref
+                draw_arc(ax, x_off - 2.0, x_off + 2.0, h_ref, y0=0.02, color=GREY, lw=lw_ref, alpha=0.75)
+                ax.text(x_off, h_ref + 0.07, f"{g_ref}", ha="center", va="bottom", fontsize=4.2, color=DARK_GREY)
+            ax.text(13.8, 0.46, "Shared\nlog-G²\nscale", ha="right", va="center", fontsize=4.2,
+                    fontstyle="italic", color=DARK_GREY, linespacing=1.05)
 
     # ==================================================================
     # Row 2: Panel b (matched PCAWG KL_2 replication) + Panel c (POLE dd o1 & o2)
@@ -195,6 +205,16 @@ def build_fig4() -> None:
     ax_c.bar(offs_p, g2_p, width=0.72, color=bar_cols, edgecolor=INK, lw=0.35, zorder=3)
     ax_c.set_yscale("symlog", linthresh=30)
     ax_c.axhline(pole["o1_gpd_threshold"], color=ORANGE, lw=0.8, ls="--", zorder=2)
+    from matplotlib.lines import Line2D
+    ax_c.legend(
+        handles=[
+            mpatches.Patch(fc="#b2182b", ec=INK, lw=0.4, label="FWER ≤ 0.05"),
+            mpatches.Patch(fc=LIGHT_GREY, ec=INK, lw=0.4, label="Non-sig."),
+            Line2D([], [], color=ORANGE, lw=0.8, ls="--", label="Perm. cutoff"),
+        ],
+        loc="upper left", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.5,
+        handlelength=1.1, labelspacing=0.22, borderpad=0.28,
+    )
     ax_c.set_xlim(-15.8, 15.8)
     ax_c.set_ylim(0, 45000)
     ax_c.set_xticks([-15, -10, -5, -2, 0, 2, 5, 10, 15])

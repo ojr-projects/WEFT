@@ -1,9 +1,10 @@
-"""Figure 5 (Option B — published germline models FIRST, then nested k-mer ladder & chr18 diagnostic).
+"""Figure 5: Residual auditing of nested somatic k-mer ladders, published germline
+models (Baymer & Roulette), and the chromosome 18 regional-GC diagnostic.
 
 Panels:
-  a  Published germline Baymer 3x3 confirmation grid (chr22, chr20, chr18 x AUROC, o2 hits, o1 hits across 3->9-mer)
-  b  chr22 C>T_CpG 2D per-position residual strips: Baymer 3/5/7/9-mer vs Roulette v5.2 (with exact W & o1/o2 hits)
-  c  Nested somatic k-mer ladder (3->11-mer + sparse WEFT model) on SBS2, SBS7a, SBS17b: 2D residual heatmap + Delta-LL
+  a  Nested somatic k-mer ladder (3->11-mer + sparse WEFT model) on SBS2, SBS7a, SBS17b: 2D residual heatmap + Delta-LL
+  b  Published germline Baymer 3x3 confirmation grid (chr22, chr20, chr18 x AUROC, o2 hits, o1 hits across 3->9-mer)
+  c  chr22 C>T_CpG 2D per-position residual strips: Baymer 3/5/7/9-mer vs Roulette v5.2 (with exact W & o1/o2 hits)
   d  chr18 vs chr20 A>C megabase GC% and residual z-score ribbon + GC-subset audit summary (Low/Mid/High GC)
   e  chr18 A>C Baymer_9mer 20-position window residual profile (F_1 colored by signed GC-minus-AT residual: 18/20 neg.)
 """
@@ -51,157 +52,30 @@ def build_fig5() -> None:
     gexp = load_json(ASSETS_DIR / "germline_exports/germline_exports_summary.json")
     sky = load_json(RES_DIR / "p6_skyscraper_layers/nested_skyscraper_summary.json")
 
-    fig = plt.figure(figsize=(FULL_WIDTH_IN, 214.0 * MM_TO_IN))
+    fig = plt.figure(figsize=(FULL_WIDTH_IN, 218.0 * MM_TO_IN))
     outer = gridspec.GridSpec(
         3, 1,
-        height_ratios=[1.22, 1.05, 1.12],
-        hspace=0.40,
-        left=0.055, right=0.985, top=0.945, bottom=0.045,
+        height_ratios=[1.02, 1.24, 1.12],
+        hspace=0.44,
+        left=0.055, right=0.985, top=0.955, bottom=0.042,
     )
 
     # ==================================================================
-    # Row 1: Panel a (Baymer 3x3 confirmation grid) + Panel b (chr22 C>T_CpG 2D strips)
+    # Row 1: Panel a (Nested somatic k-mer ladder 3->11-mer + sparse WEFT model)
     # ==================================================================
-    gs1 = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[0], width_ratios=[1.48, 1.0], wspace=0.28)
-    gs_a = gridspec.GridSpecFromSubplotSpec(3, 3, subplot_spec=gs1[0, 0], hspace=0.28, wspace=0.24)
-
-    # Map class names across chr22 (a3_summary) and chr20/chr18 (a3_confirm_chr20_chr18)
-    cls_list = ["C>T_CpG", "C>T_nonCpG", "A>G", "A>C", "A>T", "C>A", "C>G"]
-    cls_colors = {
-        "C>T_CpG": DARK_PURPLE,
-        "C>T_nonCpG": WINE,
-        "A>G": TEAL,
-        "A>C": ORANGE,
-        "A>T": SLATE,
-        "C>A": "#41b6c4",
-        "C>G": GREY,
-    }
-    models_k = ["Baymer_3mer", "Baymer_5mer", "Baymer_7mer", "Baymer_9mer"]
-    k_labels = ["3", "5", "7", "9"]
-
-    def get_chrom_metric(chrom: str, cls: str, mname: str, key: str) -> float:
-        if chrom == "chr22":
-            sub = a3_22["classes"][cls]["audits"][mname]
-        else:
-            sub = a3_even["chroms"][chrom][cls]["audits"][mname]
-        return float(sub[key])
-
-    chroms_order = ["chr22", "chr20", "chr18"]
-    metrics_rows = [
-        ("auroc", "AUROC"),
-        ("sig_o2", "Order-2 hits (/190)"),
-        ("sig_o1", "Order-1 hits (/20)"),
-    ]
-    axes_a = {}
-    for ri, (mkey, mylabel) in enumerate(metrics_rows):
-        for ci, ch in enumerate(chroms_order):
-            ax = fig.add_subplot(gs_a[ri, ci])
-            axes_a[(ri, ci)] = ax
-            clean_axes(ax, grid_axis="y")
-            if ri == 0:
-                ax.set_title(ch, fontsize=6.0, fontweight="bold", color=INK, pad=2)
-            for cls in cls_list:
-                vals = [get_chrom_metric(ch, cls, mk, mkey) for mk in models_k]
-                is_hi = cls in ("C>T_CpG", "A>C")
-                lw = 1.25 if is_hi else 0.75
-                alpha = 0.95 if is_hi else 0.55
-                ax.plot(range(4), vals, "-o", ms=2.2 if is_hi else 1.6, lw=lw, color=cls_colors[cls], alpha=alpha, label=cls if (ri == 0 and ci == 1) else None)
-            ax.set_xticks(range(4))
-            ax.set_xticklabels(k_labels if ri == 2 else [], fontsize=5.0)
-            if ri == 2:
-                ax.set_xlabel("Baymer k-mer", fontsize=5.2)
-            if ci == 0:
-                ax.set_ylabel(mylabel, fontsize=5.2)
-            ax.tick_params(labelsize=4.8)
-            if mkey == "sig_o2":
-                ax.set_ylim(-1, 32)
-                if ch == "chr18":
-                    # Placed in the empty lower-left corner (was on top of the 7->9-mer lines)
-                    ax.text(0.04, 0.05, "A>C 9-mer: 12", transform=ax.transAxes, ha="left", va="bottom", fontsize=4.7, fontweight="bold", color=ORANGE)
-            elif mkey == "sig_o1":
-                ax.set_ylim(-0.8, 19.5)
-                if ch == "chr18":
-                    ax.text(0.04, 0.05, "A>C 9-mer: 16", transform=ax.transAxes, ha="left", va="bottom", fontsize=4.7, fontweight="bold", color=ORANGE)
-            elif mkey == "auroc":
-                ax.set_ylim(0.51, 0.72)
-                if ch == "chr22":
-                    # Note honest 3->5-mer C>T_CpG dip (top-left corner is free of lines)
-                    ax.text(0.04, 0.97, "CpG: 3→5 dip", transform=ax.transAxes, ha="left", va="top", fontsize=4.4, color=DARK_PURPLE)
-            if ri == 0 and ci == 1:
-                # Class legend as one row above the 3x3 grid (inside chr18 it covered the AUROC lines)
-                ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.19), frameon=False, fontsize=4.6, ncol=7,
-                          handlelength=1.4, columnspacing=0.9, handletextpad=0.35, borderaxespad=0.0)
-
-    # Panel b: chr22 C>T_CpG 2D per-position residual strips (Baymer 3..9 vs Roulette)
-    # Reserve a dedicated column for the colorbar so its ticks/label stay inside the figure
-    gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=gs1[0, 1], width_ratios=[1.0, 0.20], wspace=0.0)
-    ax_b = fig.add_subplot(gs_b[0, 0])
-    # Panel a / b titles at a common figure height above the class legend
-    pa = axes_a[(0, 0)].get_position()
-    pb = ax_b.get_position()
-    y_title_fig = pa.y1 + 0.45 * pa.height
-    panel_label(axes_a[(0, 0)], "a", "Published germline Baymer 3→9-mer confirmation across 3 held-out chromosomes",
-                x=-0.28, y=(y_title_fig - pa.y0) / pa.height)
-    panel_label(ax_b, "b", "chr22 C>T at CpG: Baymer vs Roulette (2D F₁)", x=-0.30, y=(y_title_fig - pb.y0) / pb.height)
-
-    gdir = ASSETS_DIR / "germline_exports"
-    b_models = [
-        ("Baymer 3-mer", "Baymer_3mer"),
-        ("Baymer 5-mer", "Baymer_5mer"),
-        ("Baymer 7-mer", "Baymer_7mer"),
-        ("Baymer 9-mer", "Baymer_9mer"),
-        ("Roulette v5.2", "Roulette_v5.2"),
-    ]
-    offs20 = list(range(-10, 0)) + list(range(1, 11))
-    mat_b = np.zeros((len(b_models), 20))
-    sig_b = np.zeros((len(b_models), 20), dtype=bool)
-    meta_cpg = gexp["chr22_meta"]["C>T_CpG"]["models"]
-    for ri, (lbl, mkey) in enumerate(b_models):
-        rows = read_tsv(gdir / f"chr22_CpG_{mkey}.order1.tsv")
-        rmap = {int(r["offset"]): r for r in rows}
-        for ji, o in enumerate(offs20):
-            mat_b[ri, ji] = float(rmap[o]["f1"])
-            sig_b[ri, ji] = float(rmap[o]["p_adj"]) <= 0.05
-
-    im_b = ax_b.imshow(np.log1p(mat_b), cmap="Purples", aspect="auto", vmin=0, vmax=np.log1p(45.0))
-    for ri in range(len(b_models)):
-        for ji in range(20):
-            if sig_b[ri, ji]:
-                ax_b.plot(ji, ri, "o", ms=2.6, color=ORANGE, markeredgecolor="white", markeredgewidth=0.35)
-    # Right-side annotations: exact W and o1/o2 hits
-    y_lbls_b = []
-    for lbl, mkey in b_models:
-        m = meta_cpg[mkey]
-        # Three short lines (was two wide ones that ran into panel a's chr18 column)
-        y_lbls_b.append(f"{lbl}\nW={m['total_weight']:,.0f}\n{m['sig_o1']}/20, {m['sig_o2']}/190")
-    ax_b.set_yticks(range(len(b_models)))
-    ax_b.set_yticklabels(y_lbls_b, fontsize=4.8, linespacing=1.05)
-    ax_b.set_xticks([0, 4, 9, 10, 14, 19])
-    ax_b.set_xticklabels(["−10", "−6", "−1", "+1", "+5", "+10"], fontsize=4.9)
-    # −1 / +1 sit on adjacent columns: push them apart so they don't touch
-    _xt = ax_b.get_xticklabels()
-    _xt[2].set_horizontalalignment("right")
-    _xt[3].set_horizontalalignment("left")
-    ax_b.axvline(9.5, color=INK, lw=0.9)
-    ax_b.set_xlabel("Flanking position around CpG C (bp; orange = FWER ≤ 0.05)", fontsize=5.2)
-    cax_b = ax_b.inset_axes([1.04, 0.09, 0.045, 0.82])
-    cb_b = fig.colorbar(im_b, cax=cax_b)
-    cb_b.set_label("log(1 + F₁)", fontsize=5.1)
-    cb_b.ax.tick_params(labelsize=4.7)
-
-    # ==================================================================
-    # Row 2: Panel c (Nested somatic k-mer ladder 3->11-mer + sparse WEFT model)
-    # ==================================================================
-    gs_c = gridspec.GridSpecFromSubplotSpec(1, 4, subplot_spec=outer[1], width_ratios=[1.08, 1.08, 1.08, 1.15], wspace=0.40)
+    gs_a_row = gridspec.GridSpecFromSubplotSpec(
+        1, 5, subplot_spec=outer[0], width_ratios=[1.00, 1.00, 1.00, 0.56, 1.15], wspace=0.34
+    )
     sky_dir = RES_DIR / "p6_skyscraper_layers"
     layers = ["3mer", "5mer", "7mer", "9mer", "11mer", "WEFT"]
     layer_lbls = ["3-mer", "5-mer", "7-mer", "9-mer", "11-mer", "WEFT"]
     offs28 = [o for o in list(range(-15, 0)) + list(range(1, 16)) if abs(o) >= 2]
 
+    im_sky = None
     for si, sig_name in enumerate(["SBS2", "SBS7a", "SBS17b"]):
-        ax_s = fig.add_subplot(gs_c[0, si])
+        ax_s = fig.add_subplot(gs_a_row[0, si])
         if si == 0:
-            panel_label(ax_s, "c", "Somatic nested k-mer ladder (3→11-mer) vs sparse WEFT model (2D F₁ strips & held-out ΔLL)", x=-0.16, y=1.10)
+            panel_label(ax_s, "a", "Somatic nested k-mer ladder (3→11-mer) vs sparse WEFT model (2D F₁ strips & held-out ΔLL)", x=-0.16, y=1.12)
         mat_s = np.zeros((len(layers), len(offs28)))
         sig_s = np.zeros((len(layers), len(offs28)), dtype=bool)
         for li, lkey in enumerate(layers):
@@ -210,7 +84,7 @@ def build_fig5() -> None:
             for ji, o in enumerate(offs28):
                 mat_s[li, ji] = float(rmap[o]["f1"])
                 sig_s[li, ji] = float(rmap[o]["p_adj"]) <= 0.05
-        ax_s.imshow(np.log1p(mat_s), cmap="Purples", aspect="auto", vmin=0, vmax=np.log1p(120.0))
+        im_sky = ax_s.imshow(np.log1p(mat_s), cmap="Purples", aspect="auto", vmin=0, vmax=np.log1p(120.0))
         for li in range(len(layers)):
             for ji in range(len(offs28)):
                 if sig_s[li, ji]:
@@ -231,8 +105,16 @@ def build_fig5() -> None:
                       color=TEAL if r["sig_o2"] == 0 else DARK_GREY)
         ax_s.text(28.3, -0.75, "o2", va="bottom", ha="left", fontsize=4.5, color=DARK_GREY)
 
-    # 4th mini-panel in Row 2: Held-out Delta-LL curves + refit-null status
-    ax_dll = fig.add_subplot(gs_c[0, 3])
+    # Dedicated thin colorbar column for the three 2D F_1 somatic strips
+    ax_cb_sky = fig.add_subplot(gs_a_row[0, 3])
+    ax_cb_sky.axis("off")
+    cax_sky = ax_cb_sky.inset_axes([0.05, 0.06, 0.16, 0.88])
+    cb_sky = fig.colorbar(im_sky, cax=cax_sky)
+    cb_sky.set_label("log(1 + F₁)", fontsize=4.9, labelpad=1.5)
+    cb_sky.ax.tick_params(labelsize=4.5, pad=1.2)
+
+    # Right panel in Row 1: Held-out Delta-LL curves + refit-null status
+    ax_dll = fig.add_subplot(gs_a_row[0, 4])
     clean_axes(ax_dll, grid_axis="y")
     ax_dll.set_title("Held-out ΔLL vs 3-mer", fontsize=5.9, fontweight="bold", color=INK, pad=2)
     for sig_name, col in [("SBS2", DARK_PURPLE), ("SBS7a", ORANGE), ("SBS17b", TEAL)]:
@@ -244,10 +126,133 @@ def build_fig5() -> None:
     ax_dll.set_xlabel("Model (W = WEFT)", fontsize=5.2)
     ax_dll.set_ylabel("ΔLL (×10⁻³ nats/site)", fontsize=5.2)
     ax_dll.legend(loc="upper left", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.7)
-    # Box sits in the empty band between the SBS2 curve (ΔLL ≤ 12) and SBS7a (≥ 41 beyond 5-mer)
     ax_dll.text(0.98, 0.20, "Refit null p:\nSBS2=0.56, 17b=0.12", transform=ax_dll.transAxes,
                 ha="right", va="bottom", fontsize=4.5, color=TEAL,
                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=TEAL, lw=0.45))
+
+    # ==================================================================
+    # Row 2: Panel b (Baymer 3x3 confirmation grid) + Panel c (chr22 C>T_CpG 2D strips)
+    # ==================================================================
+    gs1 = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1], width_ratios=[1.48, 1.0], wspace=0.28)
+    gs_b_grid = gridspec.GridSpecFromSubplotSpec(3, 3, subplot_spec=gs1[0, 0], hspace=0.28, wspace=0.24)
+
+    # Map class names across chr22 (a3_summary) and chr20/chr18 (a3_confirm_chr20_chr18)
+    # Emphasize C>T_CpG and A>C in bold; fade the 5 other classes to muted grey for clean scanning
+    cls_bg = ["C>T_nonCpG", "A>G", "A>T", "C>A", "C>G"]
+    cls_hi = [("C>T_CpG", DARK_PURPLE), ("A>C", ORANGE)]
+    models_k = ["Baymer_3mer", "Baymer_5mer", "Baymer_7mer", "Baymer_9mer"]
+    k_labels = ["3", "5", "7", "9"]
+
+    def get_chrom_metric(chrom: str, cls: str, mname: str, key: str) -> float:
+        if chrom == "chr22":
+            sub = a3_22["classes"][cls]["audits"][mname]
+        else:
+            sub = a3_even["chroms"][chrom][cls]["audits"][mname]
+        return float(sub[key])
+
+    chroms_order = ["chr22", "chr20", "chr18"]
+    metrics_rows = [
+        ("auroc", "AUROC"),
+        ("sig_o2", "Order-2 hits (/190)"),
+        ("sig_o1", "Order-1 hits (/20)"),
+    ]
+    axes_b = {}
+    for ri, (mkey, mylabel) in enumerate(metrics_rows):
+        for ci, ch in enumerate(chroms_order):
+            ax = fig.add_subplot(gs_b_grid[ri, ci])
+            axes_b[(ri, ci)] = ax
+            clean_axes(ax, grid_axis="y")
+            if ri == 0:
+                ax.set_title(ch, fontsize=6.0, fontweight="bold", color=INK, pad=2)
+            # Plot 5 background classes in muted grey first
+            for bi_idx, cls in enumerate(cls_bg):
+                vals = [get_chrom_metric(ch, cls, mk, mkey) for mk in models_k]
+                ax.plot(range(4), vals, "-o", ms=1.2, lw=0.65, color="#9aa5b1", alpha=0.45,
+                        zorder=2, label="5 other classes" if (ri == 0 and ci == 1 and bi_idx == 0) else None)
+            # Plot focal classes bold on top
+            for cls, col_hi in cls_hi:
+                vals = [get_chrom_metric(ch, cls, mk, mkey) for mk in models_k]
+                ax.plot(range(4), vals, "-o", ms=2.4, lw=1.35, color=col_hi, alpha=0.96,
+                        zorder=4, label=cls if (ri == 0 and ci == 1) else None)
+            ax.set_xticks(range(4))
+            ax.set_xticklabels(k_labels if ri == 2 else [], fontsize=5.0)
+            if ri == 2:
+                ax.set_xlabel("Baymer k-mer", fontsize=5.2)
+            if ci == 0:
+                ax.set_ylabel(mylabel, fontsize=5.2)
+            ax.tick_params(labelsize=4.8)
+            if mkey == "sig_o2":
+                ax.set_ylim(-1, 32)
+                if ch == "chr18":
+                    ax.text(0.04, 0.05, "A>C 9-mer: 12", transform=ax.transAxes, ha="left", va="bottom", fontsize=4.7, fontweight="bold", color=ORANGE)
+            elif mkey == "sig_o1":
+                ax.set_ylim(-0.8, 19.5)
+                if ch == "chr18":
+                    ax.text(0.04, 0.05, "A>C 9-mer: 16", transform=ax.transAxes, ha="left", va="bottom", fontsize=4.7, fontweight="bold", color=ORANGE)
+            elif mkey == "auroc":
+                ax.set_ylim(0.51, 0.72)
+                if ch == "chr22":
+                    ax.text(0.04, 0.97, "CpG: 3→5 dip", transform=ax.transAxes, ha="left", va="top", fontsize=4.4, color=DARK_PURPLE)
+            if ri == 0 and ci == 1:
+                handles_b, labels_b = ax.get_legend_handles_labels()
+                # Order focal classes first: C>T_CpG, A>C, 5 other classes
+                order_leg = [1, 2, 0]
+                ax.legend([handles_b[i] for i in order_leg], [labels_b[i] for i in order_leg],
+                          loc="lower center", bbox_to_anchor=(0.5, 1.18), frameon=False, fontsize=4.8, ncol=3,
+                          handlelength=1.5, columnspacing=1.2, handletextpad=0.4, borderaxespad=0.0)
+
+    # Panel c: chr22 C>T_CpG 2D per-position residual strips (Baymer 3..9 vs Roulette)
+    gs_c = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=gs1[0, 1], width_ratios=[1.0, 0.20], wspace=0.0)
+    ax_c = fig.add_subplot(gs_c[0, 0])
+    # Panel b / c titles at a common figure height above the class legend
+    pb_top = axes_b[(0, 0)].get_position()
+    pc_top = ax_c.get_position()
+    y_title_fig = pb_top.y1 + 0.44 * pb_top.height
+    panel_label(axes_b[(0, 0)], "b", "Published germline Baymer 3→9-mer confirmation across 3 held-out chromosomes",
+                x=-0.28, y=(y_title_fig - pb_top.y0) / pb_top.height)
+    panel_label(ax_c, "c", "chr22 C>T at CpG: Baymer vs Roulette (2D F₁)", x=-0.30, y=(y_title_fig - pc_top.y0) / pc_top.height)
+
+    gdir = ASSETS_DIR / "germline_exports"
+    b_models = [
+        ("Baymer 3-mer", "Baymer_3mer"),
+        ("Baymer 5-mer", "Baymer_5mer"),
+        ("Baymer 7-mer", "Baymer_7mer"),
+        ("Baymer 9-mer", "Baymer_9mer"),
+        ("Roulette v5.2", "Roulette_v5.2"),
+    ]
+    offs20 = list(range(-10, 0)) + list(range(1, 11))
+    mat_b = np.zeros((len(b_models), 20))
+    sig_b = np.zeros((len(b_models), 20), dtype=bool)
+    meta_cpg = gexp["chr22_meta"]["C>T_CpG"]["models"]
+    for ri, (lbl, mkey) in enumerate(b_models):
+        rows = read_tsv(gdir / f"chr22_CpG_{mkey}.order1.tsv")
+        rmap = {int(r["offset"]): r for r in rows}
+        for ji, o in enumerate(offs20):
+            mat_b[ri, ji] = float(rmap[o]["f1"])
+            sig_b[ri, ji] = float(rmap[o]["p_adj"]) <= 0.05
+
+    im_b = ax_c.imshow(np.log1p(mat_b), cmap="Purples", aspect="auto", vmin=0, vmax=np.log1p(45.0))
+    for ri in range(len(b_models)):
+        for ji in range(20):
+            if sig_b[ri, ji]:
+                ax_c.plot(ji, ri, "o", ms=2.6, color=ORANGE, markeredgecolor="white", markeredgewidth=0.35)
+    y_lbls_b = []
+    for lbl, mkey in b_models:
+        m = meta_cpg[mkey]
+        y_lbls_b.append(f"{lbl}\nW={m['total_weight']:,.0f}\n{m['sig_o1']}/20, {m['sig_o2']}/190")
+    ax_c.set_yticks(range(len(b_models)))
+    ax_c.set_yticklabels(y_lbls_b, fontsize=4.8, linespacing=1.05)
+    ax_c.set_xticks([0, 4, 9, 10, 14, 19])
+    ax_c.set_xticklabels(["−10", "−6", "−1", "+1", "+5", "+10"], fontsize=4.9)
+    _xt = ax_c.get_xticklabels()
+    _xt[2].set_horizontalalignment("right")
+    _xt[3].set_horizontalalignment("left")
+    ax_c.axvline(9.5, color=INK, lw=0.9)
+    ax_c.set_xlabel("Flanking position around CpG C (bp; orange = FWER ≤ 0.05)", fontsize=5.2)
+    cax_b = ax_c.inset_axes([1.04, 0.09, 0.045, 0.82])
+    cb_b = fig.colorbar(im_b, cax=cax_b)
+    cb_b.set_label("log(1 + F₁)", fontsize=5.1)
+    cb_b.ax.tick_params(labelsize=4.7)
 
     # ==================================================================
     # Row 3: Panel d (chr18 vs chr20 Mb ribbon + GC split) + Panel e (chr18 A>C 20-pos strip)
