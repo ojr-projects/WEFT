@@ -7,7 +7,7 @@ Panels:
   d  Iterative proportional fitting: observed minus additive-expected residuals & G^2
   e  Stratified contrast (difference-in-differences): SBS2 vs SBS13 removes shared hairpin
   f  Stratified permutation max-T null distribution (1,000 shuffles) vs observed SBS2 pairs
-  g  Noise-only calibration strip across 406 control-vs-control screens (PCAWG, external, synthetic)
+  g  Noise-only calibration strip across 342 control-vs-control screens (PCAWG, external, synthetic)
   h  Calibrated pairwise arc map for SBS2 (PCAWG validation) versus matched SBS5 baseline
 """
 from __future__ import annotations
@@ -78,14 +78,14 @@ def build_fig1() -> None:
         left=0.05, right=0.985, top=0.965, bottom=0.04,
     )
     gs0 = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[0], width_ratios=[1.85, 1.0], wspace=0.14)
-    gs1 = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[1], width_ratios=[1.12, 1.05, 1.15], wspace=0.58)
+    gs1 = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[1], width_ratios=[1.38, 1.0, 1.06], wspace=0.52)
     gs2 = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[2], width_ratios=[1.05, 1.05], wspace=0.42)
 
     # ------------------------------------------------------------------
     # Panel a: What each model class reads across +-15 bp
     # ------------------------------------------------------------------
     ax_a = fig.add_subplot(gs0[0, 0])
-    ax_a.set_xlim(-23.2, 17.5)
+    ax_a.set_xlim(-25.4, 27.2)
     ax_a.set_ylim(-0.45, 3.85)
     ax_a.axis("off")
     panel_label(ax_a, "a", "Footprint across ±15 bp: single sites, dense k-mers, and WEFT pairs", x=-0.02, y=1.02)
@@ -101,7 +101,7 @@ def build_fig1() -> None:
         (0.35, "WEFT pair scan\n(±15 bp)", "weft", "16 cells × 378 pairs"),
     ]
     for y0, label, kind, note in rows_a:
-        ax_a.text(-23.0, y0, label, ha="left", va="center", fontsize=5.9, color=INK, fontweight="bold" if kind == "weft" else "normal")
+        ax_a.text(-25.2, y0, label, ha="left", va="center", fontsize=5.9, color=INK, fontweight="bold" if kind == "weft" else "normal")
         for o in offs_all:
             if o == 0:
                 fc, ec = DARK_GREY, DARK_GREY
@@ -120,10 +120,10 @@ def build_fig1() -> None:
             ax_a.annotate("", xy=(-4.4, y0 - 0.38), xytext=(4.4, y0 - 0.38), arrowprops=dict(arrowstyle="<->", color=PURPLE, lw=0.6))
         else:
             draw_arc(ax_a, -4, 2, 0.50, y0=y0 + 0.26, color=DARK_PURPLE, lw=1.35)
-            ax_a.text(-1.0, y0 + 0.79, "(−4, +2)", ha="center", va="bottom", fontsize=5.2, color=DARK_PURPLE, fontweight="bold",
-                      bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.85))
-        ax_a.text(17.2, y0, note, ha="right", va="center", fontsize=5.3, color=DARK_PURPLE if kind == "weft" else DARK_GREY,
-                  bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.88))
+            # Label sits beside the arc (left of the -4 foot), clear of the arc and the 9-mer arrow above
+            ax_a.text(-4.75, y0 + 0.58, "(−4, +2)", ha="right", va="center", fontsize=5.2, color=DARK_PURPLE, fontweight="bold")
+        # Notes sit to the right of the +15 cell so they never cover window cells
+        ax_a.text(15.75, y0, note, ha="left", va="center", fontsize=5.3, color=DARK_PURPLE if kind == "weft" else DARK_GREY)
 
     # ------------------------------------------------------------------
     # Panel b: Aligned mutational windows
@@ -161,24 +161,24 @@ def build_fig1() -> None:
     # Panel c: Real 4x4 FG and BG counts at (-4, +2)
     # ------------------------------------------------------------------
     ax_c = fig.add_subplot(gs1[0, 0])
-    ax_c.set_xlim(-0.8, 9.4)
-    ax_c.set_ylim(-0.9, 4.7)
+    ax_c.set_xlim(-1.05, 8.75)
+    ax_c.set_ylim(-0.9, 5.25)
     ax_c.axis("off")
     panel_label(ax_c, "c", "Real 4×4 counts at (−4, +2)", x=-0.06, y=1.02)
 
     bases = ["A", "C", "G", "T"]
     wc_cells = {(0, 3), (3, 0), (1, 2), (2, 1)}
     for block_i, (mat, x0, title_b, cmap_max, tint) in enumerate([
-        (fg4, 0.0, f"Mutated (n={int(fg4.sum()):,})", fg4.max(), PURPLE),
-        (bg4, 5.0, f"Controls (n={int(bg4.sum()):,})", bg4.max(), SLATE),
+        (fg4, 0.0, f"Mutated\n(n = {int(fg4.sum()):,})", fg4.max(), PURPLE),
+        (bg4, 4.7, f"Controls\n(n = {int(bg4.sum()):,})", bg4.max(), SLATE),
     ]):
-        ax_c.text(x0 + 2.0, 4.48, title_b, ha="center", va="bottom", fontsize=5.8,
+        ax_c.text(x0 + 2.0, 4.46, title_b, ha="center", va="bottom", fontsize=5.6, linespacing=1.05,
                   fontweight="bold" if block_i == 0 else "normal", color=DARK_PURPLE if block_i == 0 else DARK_GREY)
         for j, b in enumerate(bases):
             ax_c.text(x0 + j + 0.5, 4.10, b, ha="center", va="bottom", fontsize=5.5, fontweight="bold", color=BASE_COLORS[b])
         if block_i == 0:
             ax_c.text(x0 + 2.0, -0.58, "Position +2 base", ha="center", va="top", fontsize=5.6, color=DARK_GREY)
-            ax_c.text(-0.62, 2.0, "Pos −4", ha="center", va="center", rotation=90, fontsize=5.6, color=DARK_GREY)
+            ax_c.text(-0.62, 2.0, "Pos −4", ha="right", va="center", rotation=90, fontsize=5.6, color=DARK_GREY)
         else:
             ax_c.text(x0 + 2.0, -0.58, "Position +2 base", ha="center", va="top", fontsize=5.6, color=DARK_GREY)
         for i, bi in enumerate(bases):
@@ -192,8 +192,9 @@ def build_fig1() -> None:
                 lw = 1.0 if (block_i == 0 and (i, j) in wc_cells) else 0.4
                 ax_c.add_patch(mpatches.Rectangle((x0 + j, 3 - i), 1.0, 1.0, fc=fc, ec=ec, lw=lw))
                 txt_c = "white" if frac > 0.62 else INK
-                lbl_num = f"{val/1000:.1f}k" if val >= 10000 else f"{val:,}"
-                ax_c.text(x0 + j + 0.5, 3 - i + 0.5, lbl_num, ha="center", va="center", fontsize=4.4, color=txt_c)
+                # Counts in thousands, one decimal, applied consistently to every cell (exact totals in headers)
+                lbl_num = f"{val/1000:.1f}k"
+                ax_c.text(x0 + j + 0.5, 3 - i + 0.5, lbl_num, ha="center", va="center", fontsize=4.6, color=txt_c)
     ax_c.text(2.0, -0.18, "Outlined = Watson–Crick pairs", ha="center", va="top", fontsize=5.1, color=DARK_PURPLE)
 
     # ------------------------------------------------------------------
@@ -231,7 +232,7 @@ def build_fig1() -> None:
     # ------------------------------------------------------------------
     ax_e = fig.add_subplot(gs1[0, 2])
     clean_axes(ax_e, grid_axis="x")
-    panel_label(ax_e, "e", "Stratified contrast removes shared motifs", x=-0.16, y=1.12)
+    panel_label(ax_e, "e", "Stratified contrast removes shared motifs", x=-0.40, y=1.12)
 
     # Real PCAWG validation G^2 values for (-4,+2) and (+2,+3) in SBS2, SBS13, and SBS2 vs SBS13 dd!
     sbs2_map = {(int(r["off1"]), int(r["off2"])): float(r["g2"]) for r in sbs2_o2}
@@ -253,10 +254,12 @@ def build_fig1() -> None:
         ax_e.text(vd + 35, yi - h_bar / 2, f"{vd:,.0f}", va="center", ha="left", fontsize=5.2, color=TEAL)
     ax_e.set_yticks(y_pos)
     ax_e.set_yticklabels(cats, fontsize=5.8)
-    ax_e.invert_yaxis()
+    # Headroom above the first row holds the legend clear of bars and value labels
+    ax_e.set_ylim(len(cats) - 0.5, -1.35)
     ax_e.set_xlim(0, max(v_hp) * 1.24)
     ax_e.set_xlabel("G² (single scan) or stratified contrast G²", fontsize=5.8)
-    ax_e.legend(loc="lower right", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=5.2)
+    ax_e.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=5.2,
+                borderaxespad=0.2, handlelength=1.4)
 
     # ------------------------------------------------------------------
     # Panel f: Stratified shuffle max-T null distribution
@@ -272,7 +275,7 @@ def build_fig1() -> None:
     sig_sbs2 = sorted([r for r in sbs2_o2 if float(r["p_adj"]) <= 0.05], key=lambda x: -float(x["g2"]))
     ax_f.set_xlim(18, 95)
     ax_f.set_xlabel("Maximum pairwise G² across all 378 tested pairs", fontsize=5.8)
-    ax_f.set_ylabel("Shuffle count", fontsize=5.8)
+    ax_f.set_ylabel("Shuffle count", fontsize=5.8, labelpad=1.5)
     for r in sig_sbs2:
         g2v = float(r["g2"])
         if g2v <= 92:
@@ -315,7 +318,7 @@ def build_fig1() -> None:
         ci_hi.append(min(100.0, 100.0 * (cen + half)))
 
     ax_g.axvline(5.0, color=ORANGE, lw=1.0, ls="--", zorder=2)
-    ax_g.text(5.8, -0.35, "nominal 5%", fontsize=5.1, color=ORANGE, va="top", ha="left")
+    ax_g.text(5.8, -0.62, "nominal 5%", fontsize=5.1, color=ORANGE, va="center", ha="left")
     ax_g.barh(y_ng, rates, height=0.52, color=SLATE, alpha=0.82, zorder=3)
     ax_g.errorbar(
         rates, y_ng,
@@ -326,7 +329,8 @@ def build_fig1() -> None:
         ax_g.text(hi + 1.2, yi, f"{k}/{n}", va="center", ha="left", fontsize=5.2, color=INK)
     ax_g.set_yticks(y_ng)
     ax_g.set_yticklabels([g[0] for g in null_groups], fontsize=5.3)
-    ax_g.invert_yaxis()
+    # Inverted y with a band above the first row for the "nominal 5%" label
+    ax_g.set_ylim(len(null_groups) - 0.5, -0.95)
     ax_g.set_xlim(0, 68)
     ax_g.set_xlabel("Screens with ≥ 1 false-positive pair at FWER 0.05 (%)", fontsize=5.8)
 
@@ -356,7 +360,8 @@ def build_fig1() -> None:
             ax_h.plot([o, o], [-0.06, 0.06], color=INK, lw=0.5, zorder=3)
         if o in (-15, -10, -5, -4, 2, 5, 10, 15):
             lbl = f"+{o}" if o > 0 else f"−{abs(o)}"
-            ax_h.text(o, -0.25 if o not in (-4, 2) else -0.28, lbl, ha="center", va="top", fontsize=5.3,
+            # Labels sit below the deepest SBS5 arc so no baseline arc crosses them
+            ax_h.text(o, -0.47, lbl, ha="center", va="top", fontsize=5.3,
                       color=DARK_PURPLE if o in (-4, 2) else DARK_GREY,
                       fontweight="bold" if o in (-4, 2) else "normal")
 
@@ -372,8 +377,19 @@ def build_fig1() -> None:
         draw_arc(ax_h, o1, o2, h, y0=0.06, color=c, lw=lw, alpha=0.88 if is_stem else 0.55)
 
     # Annotate key hairpin stem ladder (exact PCAWG validation G^2!)
-    ax_h.text(-1.0, 2.08, f"(−4, +2) G² = {sbs2_map[(-4, 2)]:,.1f}", ha="center", va="bottom", fontsize=5.6, fontweight="bold", color=DARK_PURPLE)
-    ax_h.text(-1.0, 1.56, "(−5, +3)  (−6, +4)  hairpin stem", ha="center", va="bottom", fontsize=5.2, color=PURPLE)
+    # Labels sit right of the arc bundle with thin leader lines, so no arc crosses the text
+    apex_y = 0.06 + 0.35 + 1.65 * (np.log10(max(sbs2_map[(-4, 2)], 10.0)) - 1.3) / (np.log10(max_g2) - 1.3)
+    ax_h.annotate(f"(−4, +2) G² = {sbs2_map[(-4, 2)]:,.1f}", xy=(-1.0, apex_y + 0.03), xytext=(6.3, apex_y + 0.08),
+                  ha="left", va="center", fontsize=5.6, fontweight="bold", color=DARK_PURPLE,
+                  arrowprops=dict(arrowstyle="-", color=DARK_PURPLE, lw=0.5, shrinkA=1.5, shrinkB=0.5))
+    # Leader to the right shoulder of the (-6, +4) stem arc
+    g64 = sbs2_map[(-6, 4)]
+    h64 = 0.35 + 1.65 * (np.log10(max(g64, 10.0)) - 1.3) / (np.log10(max_g2) - 1.3)
+    x_sh = 3.2
+    y_sh = 0.06 + h64 * np.sqrt(1.0 - ((x_sh - (-1.0)) / 5.0) ** 2)
+    ax_h.annotate("(−5, +3)  (−6, +4)  hairpin stem", xy=(x_sh, y_sh), xytext=(6.3, 1.62),
+                  ha="left", va="center", fontsize=5.2, color=PURPLE,
+                  arrowprops=dict(arrowstyle="-", color=PURPLE, lw=0.5, shrinkA=1.5, shrinkB=0.5))
     ax_h.text(-15.3, 1.95, f"SBS2 (APOBEC)\n{len(sig_sbs2_plot)} significant pairs\n(FWER ≤ 0.05)", ha="left", va="top", fontsize=5.7, fontweight="bold", color=DARK_PURPLE)
 
     # Below ruler: SBS5_C baseline (show exact count of significant pairs, inverted)
@@ -382,7 +398,7 @@ def build_fig1() -> None:
         o1, o2, g2v = int(r["off1"]), int(r["off2"]), float(r["g2"])
         h = 0.22 + 0.45 * min(g2v / 200.0, 1.0)
         draw_arc(ax_h, o1, o2, -h, y0=-0.06, color=GREY, lw=0.9, alpha=0.75)
-    ax_h.text(-15.3, -0.52, f"SBS5 baseline (matched C>N)\n{len(sig_sbs5)} significant pairs  (max G² = {max(float(r['g2']) for r in sbs5_o2):.1f})",
+    ax_h.text(-15.3, -0.74, f"SBS5 baseline (matched C>N)\n{len(sig_sbs5)} significant pairs  (max G² = {max(float(r['g2']) for r in sbs5_o2):.1f})",
               ha="left", va="top", fontsize=5.5, color=DARK_GREY)
     ax_h.text(15.3, -0.95, "Grey boxes at −1, +1: matched trinucleotide flanking positions (excluded from scan). Residual model-auditing mode shown in Fig. 2.",
               ha="right", va="bottom", fontsize=5.1, fontstyle="italic", color=DARK_GREY)

@@ -1,4 +1,4 @@
-//! WEFT standalone CLI: anchored 4^k PEXT sequence-epistasis engine.
+//! WEFT (Windowed Exact Factorial Testing) standalone CLI: anchored 4^k PEXT sequence-interaction & model-auditing engine.
 
 mod count;
 mod eb;
@@ -26,7 +26,7 @@ use crate::perm::{run_continuous, run_discrete, run_factorial, DiscreteConfig};
 #[command(
     name = "weft",
     version,
-    about = "WEFT: Anchored 4^k PEXT sequence-epistasis engine (IPF, factorial dd, weighted ANOVA, stratified Westfall-Young max-T)"
+    about = "WEFT (Windowed Exact Factorial Testing): anchored 4^k sequence-interaction and residual-auditing engine (IPF, stratified contrasts, weighted ANOVA, Westfall-Young max-T)"
 )]
 struct Cli {
     #[command(subcommand)]

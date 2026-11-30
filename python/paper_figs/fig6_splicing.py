@@ -52,7 +52,7 @@ def build_fig6() -> None:
         3, 1,
         height_ratios=[1.12, 1.08, 1.18],
         hspace=0.42,
-        left=0.055, right=0.985, top=0.965, bottom=0.045,
+        left=0.115, right=0.985, top=0.965, bottom=0.045,
     )
 
     # ==================================================================
@@ -92,12 +92,12 @@ def build_fig6() -> None:
                   arrowprops=dict(arrowstyle="<->", color=WINE, lw=0.85))
     ax_a.text(0.5 * (idx_me0 + idx_me1), 44.5, "MaxEntScan 3'SS footprint (−20..+3)", ha="center", va="bottom", fontsize=5.3, color=WINE, fontweight="bold")
     ax_a.text(0.5 * (idx_bp0 + idx_bp1), 44.5, "Branchpoint\n(−25..−21)", ha="center", va="bottom", fontsize=5.3, color=ORANGE, fontweight="bold")
-    ax_a.text(0.5 * (idx_ag0 + idx_ag1), -17.5, "AG", ha="center", va="center", fontsize=5.0, fontweight="bold", color=DARK_GREY)
+    ax_a.text(0.5 * (idx_ag0 + idx_ag1), 36.0, "AG", ha="center", va="center", fontsize=5.0, fontweight="bold", color=DARK_GREY)
 
     # Side labels for mirrored directions
-    ax_a.text(0.01, 0.90, f"▲ 5-chrom hard decoys (30/38 pos, 24/703 pairs; W={ssum['hard5chrom_3ss']['MaxEntScan']['total_weight']:,.0f})",
+    ax_a.text(0.01, 0.90, f"▲ 5-chrom hard decoys\n(30/38 pos, 24/703 pairs; W={ssum['hard5chrom_3ss']['MaxEntScan']['total_weight']:,.0f})",
               transform=ax_a.transAxes, ha="left", va="top", fontsize=5.2, fontweight="bold", color=WINE)
-    ax_a.text(0.01, 0.08, f"▼ chr9 random decoys (15/38 pos, 24/703 pairs; W={ssum['chr9_3ss']['MaxEntScan']['total_weight']:,.0f})",
+    ax_a.text(0.01, 0.08, f"▼ chr9 random decoys\n(15/38 pos, 24/703 pairs; W={ssum['chr9_3ss']['MaxEntScan']['total_weight']:,.0f})",
               transform=ax_a.transAxes, ha="left", va="bottom", fontsize=5.2, fontweight="bold", color=SLATE)
     ax_a.text(0.99, 0.08, "SpliceAI-10k hard-decoy 3'SS: 1/38 pos, 0/703 pairs (W=213)",
               transform=ax_a.transAxes, ha="right", va="bottom", fontsize=5.0, color=INDIGO,
@@ -106,6 +106,12 @@ def build_fig6() -> None:
     tick_offs3 = [-35, -30, -25, -21, -20, -15, -10, -5, -1, 1, 5]
     ax_a.set_xticks([offs3.index(o) for o in tick_offs3])
     ax_a.set_xticklabels([f"+{o}" if o > 0 else f"−{abs(o)}" for o in tick_offs3], fontsize=5.1)
+    # Nudge the adjacent -21 / -20 tick labels apart so they do not touch
+    from matplotlib.transforms import ScaledTranslation
+    for _tl, _o in zip(ax_a.get_xticklabels(), tick_offs3):
+        if _o in (-21, -20):
+            _dx = (-2.0 if _o == -21 else 2.0) / 72.0
+            _tl.set_transform(_tl.get_transform() + ScaledTranslation(_dx, 0, fig.dpi_scale_trans))
     ax_a.set_xlim(-0.8, len(offs3) - 0.2)
     ax_a.set_ylim(-24, 51)
     ax_a.set_yticks([-20, -10, 0, 10, 20, 30, 40])
@@ -152,7 +158,7 @@ def build_fig6() -> None:
     ax_c.set_xlim(-1.85, 10.4)
     ax_c.set_ylim(-0.6, 5.2)
     ax_c.axis("off")
-    panel_label(ax_c, "c", "Planted-effect power on SpliceAI-10k hard decoys (20 replicates each)", x=-0.04, y=1.07)
+    panel_label(ax_c, "c", "Planted-effect power on SpliceAI-10k hard decoys (20 replicates each)", x=-0.09, y=1.07)
 
     betas = [("beta_0.0", "OR = 1.0×\n(null)"), ("beta_0.5", "OR = 1.65×\n(β = 0.5)"), ("beta_0.8", "OR = 2.23×\n(β = 0.8)"), ("beta_1.2", "OR = 3.32×\n(β = 1.2)")]
     col_x = [1.8, 4.2, 6.6, 9.0]
@@ -184,8 +190,8 @@ def build_fig6() -> None:
                       fontweight="bold" if hits >= 12 else "normal",
                       color=INDIGO if (bkey != "beta_0.0" and hits >= 12) else DARK_GREY)
 
-    ax_c.text(5.2, -0.50, "Observed SpliceAI hard-decoy scan (0/666 5'SS, 0/703 3'SS) rules out unmodeled pairs ≥ 3.3× (95% / 60% power)",
-              ha="center", va="bottom", fontsize=4.8, fontstyle="italic", color=DARK_GREY)
+    ax_c.text(5.4, -0.58, "Observed SpliceAI hard-decoy scan (0/666 5'SS, 0/703 3'SS)\nrules out unmodeled pairs ≥ 3.3× (95% / 60% power)",
+              ha="center", va="bottom", linespacing=1.15, fontsize=4.8, fontstyle="italic", color=DARK_GREY)
 
     # ==================================================================
     # Row 3: Panel d (Wong 2018 BRCA2 GT vs GC variance & R^2) + Panel e (Separate-axis GT residual F_1)
@@ -238,7 +244,7 @@ def build_fig6() -> None:
         ax_e = fig.add_subplot(gs_e[sub_i, 0])
         clean_axes(ax_e, grid_axis="y")
         if sub_i == 0:
-            panel_label(ax_e, "e", "GT-only order-1 residuals (separate F₁ scales)", x=-0.14, y=1.16)
+            panel_label(ax_e, "e", "GT-only order-1 residuals (separate F₁ scales)", x=-0.14, y=1.23)
         fv = [float(r["f1"]) for r in rows_w]
         sv = [float(r["p_adj"]) <= 0.05 for r in rows_w]
         q95_w = ssum["wong_brca2_gt_audits"][meta_key]["q95_o1"]
@@ -252,7 +258,7 @@ def build_fig6() -> None:
         ax_e.set_xticklabels([f"+{o}" if o > 0 else f"−{abs(o)}" for o in offs_w], fontsize=5.1)
         ax_e.set_ylim(0, max(max(fv), q95_w) * 1.28)
         ax_e.set_ylabel("F₁", fontsize=5.5)
-        ax_e.set_title(f"{m_lbl}  (q₈₀={q80_w:.2f}, q₉₅={q95_w:.2f}; {sum(sv)}/7 pos)", fontsize=5.3, color=col_w, pad=2)
+        ax_e.set_title(f"{m_lbl}  (q₉₅={q95_w:.2f}; {sum(sv)}/7 pos)", fontsize=5.3, color=col_w, pad=2)
         if sub_i == 1:
             ax_e.set_xlabel("5'SS position (invariant +1 G, +2 T excluded)", fontsize=5.5)
 

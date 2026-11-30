@@ -127,6 +127,20 @@ def _simulate_walkthrough() -> dict:
     }
 
 
+def _top_title(ax, letter: str, subtitle: str, x: float) -> None:
+    """Panel title raised a fixed 13 pt above the axes, with the 'Simulated' tag on its own
+    line between title and axes (right-aligned) so tag and subtitle never collide."""
+    fig = ax.figure
+    ax.apply_aspect()
+    h_pt = ax.get_position().height * fig.get_figheight() * 72.0
+    panel_label(ax, letter, subtitle, x=x, y=1.0 + 13.0 / h_pt)
+    ax.annotate(
+        "Simulated", xy=(1.0, 1.0), xycoords="axes fraction", xytext=(0, 2.0), textcoords="offset points",
+        ha="right", va="bottom", fontsize=5.2, color=DARK_GREY,
+        bbox=dict(boxstyle="round,pad=0.16", fc=BG_GREY, ec=LIGHT_GREY, lw=0.5),
+    )
+
+
 def build_fig2() -> None:
     setup_rc()
     sim = _simulate_walkthrough()
@@ -136,24 +150,25 @@ def build_fig2() -> None:
     chr18_diag = load_json(RES_DIR / "a3_germline/a3_chr18_diagnostic.json")
 
     fig = plt.figure(figsize=(FULL_WIDTH_IN, 168.0 * MM_TO_IN))
-    gs = gridspec.GridSpec(
-        2, 12,
-        height_ratios=[1.05, 1.05],
-        hspace=0.44,
-        wspace=0.85,
-        left=0.055, right=0.985, top=0.955, bottom=0.06,
+    # Two row-specific grids so each row gets enough horizontal gap for its
+    # y-tick labels + y-axis labels (prevents labels running into the neighbour panel).
+    gs_top = gridspec.GridSpec(
+        1, 4, wspace=0.40, width_ratios=[1.22, 1.0, 1.0, 0.95],
+        left=0.068, right=0.94, top=0.945, bottom=0.575,
+    )
+    gs_bot = gridspec.GridSpec(
+        1, 3, wspace=0.40,
+        left=0.125, right=0.985, top=0.445, bottom=0.075,
     )
 
     # ==================================================================
     # TOP ROW: Simulated 600-site walkthrough (a, b, c, d)
     # ==================================================================
 
-    # Panel a: Predictions, residuals, and weights across 10 ordered sites (cols 0..3)
-    ax_a = fig.add_subplot(gs[0, 0:3])
+    # Panel a: Predictions, residuals, and weights across 10 ordered sites
+    ax_a = fig.add_subplot(gs_top[0, 0])
     clean_axes(ax_a)
-    panel_label(ax_a, "a", "Residuals & weights", x=-0.18, y=1.06)
-    ax_a.text(0.98, 1.06, "Simulated", transform=ax_a.transAxes, ha="right", va="bottom", fontsize=5.2,
-              color=DARK_GREY, bbox=dict(boxstyle="round,pad=0.16", fc=BG_GREY, ec=LIGHT_GREY, lw=0.5))
+    _top_title(ax_a, "a", "Residuals & weights", x=-0.18)
 
     ex_p = np.array([0.04, 0.08, 0.16, 0.28, 0.42, 0.54, 0.68, 0.81, 0.91, 0.97])
     ex_y = np.array([0, 0, 1, 0, 1, 0, 1, 1, 1, 1], dtype=float)
@@ -168,21 +183,21 @@ def build_fig2() -> None:
         bh = 0.30 * (ex_w[i] / 0.25)
         ax_a.bar(i, -bh, bottom=-0.07, width=0.58, color=SLATE, alpha=0.60, edgecolor=SLATE, lw=0.4)
     ax_a.axhline(0, color=LIGHT_GREY, lw=0.5)
-    ax_a.set_ylim(-0.54, 1.12)
+    ax_a.set_ylim(-0.60, 1.12)
     ax_a.set_xlim(-0.7, 9.7)
     ax_a.set_yticks([0.0, 0.5, 1.0])
     ax_a.set_xticks([])
     ax_a.set_ylabel("Outcome y & pred p̂", fontsize=5.8)
-    ax_a.text(4.5, -0.51, "Weight w = p̂(1−p̂)  (peaks at p̂=0.5)", ha="center", va="bottom", fontsize=4.9, color=SLATE, fontweight="bold")
-    ax_a.text(2.45, 0.62, "u = y−p̂", fontsize=5.0, color=PURPLE, fontweight="bold",
-              bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.85))
+    # Two lines so the caption stays inside the axes (one line ran over the y spine)
+    ax_a.text(4.5, -0.585, "Weight w = p̂(1−p̂)\n(peaks at p̂=0.5)", ha="center", va="bottom", fontsize=4.9,
+              color=SLATE, fontweight="bold", linespacing=1.05)
+    # Label sits in the empty upper-left region, clear of the residual stems
+    ax_a.text(-0.58, 0.62, "u = y−p̂", ha="left", va="center", fontsize=5.0, color=PURPLE, fontweight="bold")
 
-    # Panel b: Prediction-quantile banding removes link miscalibration (cols 3..6)
-    ax_b = fig.add_subplot(gs[0, 3:6])
+    # Panel b: Prediction-quantile banding removes link miscalibration
+    ax_b = fig.add_subplot(gs_top[0, 1])
     clean_axes(ax_b, grid_axis="y")
-    panel_label(ax_b, "b", "Band centering", x=-0.18, y=1.06)
-    ax_b.text(0.98, 1.06, "Simulated", transform=ax_b.transAxes, ha="right", va="bottom", fontsize=5.2,
-              color=DARK_GREY, bbox=dict(boxstyle="round,pad=0.16", fc=BG_GREY, ec=LIGHT_GREY, lw=0.5))
+    _top_title(ax_b, "b", "Band centering", x=-0.18)
 
     p_bins = []
     raw_means = []
@@ -201,12 +216,10 @@ def build_fig2() -> None:
     ax_b.set_ylim(-0.9, 0.9)
     ax_b.legend(loc="lower left", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=5.0)
 
-    # Panel c: Single-position residual scan F_1 vs shuffle threshold (cols 6..9)
-    ax_c = fig.add_subplot(gs[0, 6:9])
+    # Panel c: Single-position residual scan F_1 vs shuffle threshold
+    ax_c = fig.add_subplot(gs_top[0, 2])
     clean_axes(ax_c, grid_axis="y")
-    panel_label(ax_c, "c", "Position scan (F₁)", x=-0.18, y=1.06)
-    ax_c.text(0.98, 1.06, "Simulated", transform=ax_c.transAxes, ha="right", va="bottom", fontsize=5.2,
-              color=DARK_GREY, bbox=dict(boxstyle="round,pad=0.16", fc=BG_GREY, ec=LIGHT_GREY, lw=0.5))
+    _top_title(ax_c, "c", "Position scan (F₁)", x=-0.18)
 
     pos_idx = np.arange(1, 9)
     cols_c = [PURPLE if v > sim["q95"] else LIGHT_GREY for v in sim["f1"]]
@@ -219,13 +232,10 @@ def build_fig2() -> None:
     ax_c.set_ylabel("Weighted score F₁", fontsize=5.8)
     ax_c.set_ylim(0, max(sim["f1"].max() * 1.28, sim["q95"] * 1.35))
 
-    # Panel d: 4x4 pairwise residual peel at missed pair (5, 7) (cols 9..11)
-    ax_d = fig.add_subplot(gs[0, 9:12])
+    # Panel d: 4x4 pairwise residual peel at missed pair (5, 7)
+    ax_d = fig.add_subplot(gs_top[0, 3])
     vlim = max(abs(sim["mat_peel"]).max(), 0.45)
     im = ax_d.imshow(sim["mat_peel"], cmap="PuOr", vmin=-vlim, vmax=vlim, aspect="equal")
-    panel_label(ax_d, "d", "Pairwise peel (F₂)", x=-0.22, y=1.06)
-    ax_d.text(1.00, 1.06, "Simulated", transform=ax_d.transAxes, ha="right", va="bottom", fontsize=5.2,
-              color=DARK_GREY, bbox=dict(boxstyle="round,pad=0.16", fc=BG_GREY, ec=LIGHT_GREY, lw=0.5))
     bases = ["A", "C", "G", "T"]
     ax_d.set_xticks(range(4))
     ax_d.set_yticks(range(4))
@@ -245,20 +255,22 @@ def build_fig2() -> None:
     cb = fig.colorbar(im, ax=ax_d, fraction=0.055, pad=0.04, shrink=0.84)
     cb.set_label("Pair excess", fontsize=5.2)
     cb.ax.tick_params(labelsize=4.8)
+    # Title placed after the colorbar so the equal-aspect heatmap box is final
+    _top_title(ax_d, "d", "Pairwise peel (F₂)", x=-0.22)
 
     # ==================================================================
     # BOTTOM ROW: Real-data diagnostic rules (e, f, g)
     # ==================================================================
 
-    # Panel e: Information weight W trap on chr9 5'SS (cols 0..4)
-    ax_e = fig.add_subplot(gs[1, 0:4])
+    # Panel e: Information weight W trap on chr9 5'SS
+    ax_e = fig.add_subplot(gs_bot[0, 0])
     clean_axes(ax_e, grid_axis="x")
     panel_label(ax_e, "e", "Information W governs power (chr9 5'SS)", x=-0.12, y=1.06)
 
     w_me = splicing_sum["chr9_5ss"]["MaxEntScan"]["total_weight"]
     w_sa = splicing_sum["chr9_5ss"]["SpliceAI_10k"]["total_weight"]
-    q80_me = splicing_sum["chr9_5ss"]["MaxEntScan"]["q80_o1"]
-    q80_sa = splicing_sum["chr9_5ss"]["SpliceAI_10k"]["q80_o1"]
+    q95_me = splicing_sum["chr9_5ss"]["MaxEntScan"]["q95_o1"]
+    q95_sa = splicing_sum["chr9_5ss"]["SpliceAI_10k"]["q95_o1"]
     diag_chr9 = b2_hd.get("old_chr9_random_power_diagnostic", {})
     # Plot total weight W and planted-effect detection on chr9 vs hard decoys
     labels_e = ["MaxEntScan\n(chr9 random)", "SpliceAI-10k\n(chr9 random)"]
@@ -266,8 +278,8 @@ def build_fig2() -> None:
     cols_e = [WINE, INDIGO]
     y_e = np.arange(2)
     ax_e.barh(y_e, vals_w, height=0.44, color=cols_e, alpha=0.85, zorder=3)
-    for yi, (wv, qv) in enumerate(zip(vals_w, [q80_me, q80_sa])):
-        ax_e.text(wv + 35, yi, f"W = {wv:,.0f}\n(q₈₀ = {qv:.1f})", va="center", ha="left", fontsize=5.3, color=INK)
+    for yi, (wv, qv) in enumerate(zip(vals_w, [q95_me, q95_sa])):
+        ax_e.text(wv + 35, yi, f"W = {wv:,.0f}\n(q₉₅ = {qv:.1f})", va="center", ha="left", fontsize=5.3, color=INK)
     ax_e.set_yticks(y_e)
     ax_e.set_yticklabels(labels_e, fontsize=5.6)
     ax_e.invert_yaxis()
@@ -276,17 +288,18 @@ def build_fig2() -> None:
     ax_e.set_xlabel("Total information weight W = Σ p̂(1−p̂)", fontsize=5.8)
     pow_note = (
         "Low-W power warning (chr9 5'SS):\n"
-        f"• SpliceAI W = {w_sa:.0f} (top 10 sites = {100*splicing_sum['chr9_5ss']['SpliceAI_10k']['top10_sites_u2_frac']:.1f}% of Σu²)\n"
+        f"• SpliceAI W = {w_sa:.0f} (top 10 sites\n"
+        f"  = {100*splicing_sum['chr9_5ss']['SpliceAI_10k']['top10_sites_u2_frac']:.1f}% of Σu²)\n"
         "• Zero hits cannot rule out small effects;\n"
         "  hard-decoy test in Fig. 6 resolves this"
     )
     ax_e.text(
         0.98, 0.04, pow_note, transform=ax_e.transAxes, ha="right", va="bottom", fontsize=4.9,
-        color=DARK_GREY, bbox=dict(boxstyle="round,pad=0.25", fc="#f8f7fc", ec=INDIGO, lw=0.55),
+        multialignment="left", color=DARK_GREY, bbox=dict(boxstyle="round,pad=0.25", fc="#f8f7fc", ec=INDIGO, lw=0.55),
     )
 
-    # Panel f: Finite-sample fitting noise 1 + n_test / n_train & refit null (cols 4..8)
-    ax_f = fig.add_subplot(gs[1, 4:8])
+    # Panel f: Finite-sample fitting noise 1 + n_test / n_train & refit null
+    ax_f = fig.add_subplot(gs_bot[0, 1])
     clean_axes(ax_f, grid_axis="y")
     panel_label(ax_f, "f", "Held-out fitting noise (40 splits)", x=-0.12, y=1.06)
 
@@ -301,9 +314,9 @@ def build_fig2() -> None:
     rng_j = np.random.default_rng(7)
     ax_f.axhline(1.0, color=INK, lw=0.7, ls="--", zorder=2)
     ax_f.axhline(2.0, color=ORANGE, lw=0.65, ls=":", zorder=2)
-    ax_f.text(1.95, 2.08, "1 + n_test/n_train = 2.0", ha="center", va="bottom", fontsize=4.9, color=ORANGE,
+    ax_f.text(2.0, 2.2, "1 + n_test/n_train = 2.0", ha="center", va="bottom", fontsize=4.9, color=ORANGE,
               bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.85))
-    ax_f.text(3.45, 0.88, "nominal = 1.0", ha="right", va="top", fontsize=4.8, color=DARK_GREY,
+    ax_f.text(-0.38, 0.97, "nominal\n= 1.0", ha="left", va="top", fontsize=4.8, color=DARK_GREY,
               bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.85))
     for xi, (lbl, vals, col, _) in enumerate(groups_f):
         arr = np.array(vals)
@@ -316,8 +329,8 @@ def build_fig2() -> None:
     ax_f.set_ylabel("Mean score χ² / df (or refit ratio)", fontsize=5.8)
     ax_f.set_ylim(0.45, 3.45)
 
-    # Panel g: Regional-proxy warning (chr18 A>C Mb GC vs residual z) (cols 8..11)
-    ax_g = fig.add_subplot(gs[1, 8:12])
+    # Panel g: Regional-proxy warning (chr18 A>C Mb GC vs residual z)
+    ax_g = fig.add_subplot(gs_bot[0, 2])
     clean_axes(ax_g, grid_axis="both")
     panel_label(ax_g, "g", "Regional proxy (chr18 A>C)", x=-0.14, y=1.06)
 

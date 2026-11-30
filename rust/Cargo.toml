@@ -2,7 +2,7 @@
 name = "weft"
 version = "1.0.0"
 edition = "2021"
-description = "WEFT: Anchored 4^k PEXT sequence-epistasis engine (IPF, factorial dd, weighted ANOVA/Hoeffding, stratified Westfall-Young max-T)"
+description = "WEFT (Windowed Exact Factorial Testing): anchored 4^k PEXT sequence-interaction and residual-auditing engine"
 license = "MIT"
 
 [dependencies]

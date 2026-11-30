@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import matplotlib.gridspec as gridspec
 import matplotlib.patches as mpatches
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -60,9 +61,10 @@ def build_ed1_simpson_and_gpd() -> None:
     ax_a.set_ylim(0, 122)
     ax_a.set_xlabel("Pooled contrast G² (Simpson bias)", fontsize=5.6)
     ax_a.set_ylabel("Exact stratified contrast G²", fontsize=5.6)
-    ax_a.text(0.96, 0.05,
+    # Upper-left corner is empty (above the identity line); lower right holds the point cloud.
+    ax_a.text(0.04, 0.96,
               f"Pooled: λ₂={sm_p['lambda_2']:.3f}, max={xp.max():.1f}\nStratified: λ₂={sm_s['lambda_2']:.3f}, max={ys.max():.1f}",
-              transform=ax_a.transAxes, ha="right", va="bottom", fontsize=4.9,
+              transform=ax_a.transAxes, ha="left", va="top", fontsize=4.9,
               bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=ORANGE, lw=0.5))
 
     # Panel b: SBS2 vs SBS5_C (pooled vs stratified G^2)
@@ -171,7 +173,8 @@ def build_ed2_null_calibration() -> None:
     ax_b.axvline(1.0, color=INK, lw=0.7, ls="--", zorder=2)
     ax_b.barh(yb, lams, height=0.58, color=cols, edgecolor=INK, lw=0.35, zorder=3)
     for yi, l in enumerate(lams):
-        ax_b.text(l + 0.02, yi, f"{l:.2f}", va="center", ha="left", fontsize=4.7, color=INK)
+        ax_b.text(l + 0.02, yi, f"{l:.2f}", va="center", ha="left", fontsize=4.7, color=INK,
+                  path_effects=[pe.withStroke(linewidth=1.6, foreground="white")])
     ax_b.set_yticks(yb)
     ax_b.set_yticklabels(names, fontsize=4.6)
     ax_b.set_xlim(0.85, 1.72)
@@ -187,7 +190,7 @@ def build_ed3_external_cohorts() -> None:
     dd_ctrl = load_json(ASSETS_DIR / "dd_orientation_and_controls.json")
 
     fig = plt.figure(figsize=(FULL_WIDTH_IN, 108.0 * MM_TO_IN))
-    gs = gridspec.GridSpec(1, 2, width_ratios=[1.25, 1.0], wspace=0.40, left=0.10, right=0.98, top=0.88, bottom=0.15)
+    gs = gridspec.GridSpec(1, 2, width_ratios=[1.25, 1.0], wspace=0.40, left=0.125, right=0.98, top=0.88, bottom=0.15)
 
     # Panel a: All external WGS cohorts with PCAWG replication rates & median 16-cell r
     ax_a = fig.add_subplot(gs[0, 0])
@@ -258,7 +261,7 @@ def build_ed4_germline_checks() -> None:
     a3_22 = load_json(RES_DIR / "a3_germline/a3_summary.json")
 
     fig = plt.figure(figsize=(FULL_WIDTH_IN, 98.0 * MM_TO_IN))
-    gs = gridspec.GridSpec(1, 2, width_ratios=[1.15, 1.1], wspace=0.38, left=0.075, right=0.985, top=0.88, bottom=0.16)
+    gs = gridspec.GridSpec(1, 2, width_ratios=[1.15, 1.1], wspace=0.38, left=0.09, right=0.985, top=0.88, bottom=0.16)
 
     # Panel a: Roulette v5.2 distinct mutation-rate bin counts across all 8 chr22 mutation classes
     ax_a = fig.add_subplot(gs[0, 0])
@@ -321,7 +324,7 @@ def build_ed5_splicing_diagnostics() -> None:
     p7 = load_json(RES_DIR / "p7_splicing_audit/p7_splicing_audit_summary.json")
 
     fig = plt.figure(figsize=(FULL_WIDTH_IN, 98.0 * MM_TO_IN))
-    gs = gridspec.GridSpec(1, 2, width_ratios=[1.1, 1.15], wspace=0.36, left=0.075, right=0.985, top=0.88, bottom=0.16)
+    gs = gridspec.GridSpec(1, 2, width_ratios=[1.1, 1.15], wspace=0.36, left=0.11, right=0.985, top=0.88, bottom=0.16)
 
     # Panel a: Top-10-site squared residual concentration (chr9 random vs 5-chrom hard decoys)
     ax_a = fig.add_subplot(gs[0, 0])
@@ -360,13 +363,15 @@ def build_ed5_splicing_diagnostics() -> None:
     ax_b.bar(xb + wb / 2, ge_vals, width=wb, color=TEAL, alpha=0.88, edgecolor=INK, lw=0.45, label="Monotonic link (GE)")
     ax_b.axhline(vs["maxentscan_ge"], color=WINE, lw=0.9, ls="--", label=f"MaxEntScan + link ({vs['maxentscan_ge']:.3f})")
     for xi, (lv, gv) in enumerate(zip(lin_vals, ge_vals)):
-        ax_b.text(xi - wb / 2, lv + 0.015, f"{lv:.3f}", ha="center", va="bottom", fontsize=4.9, color=ORANGE, fontweight="bold")
-        ax_b.text(xi + wb / 2, gv + 0.015, f"{gv:.3f}", ha="center", va="bottom", fontsize=4.9, color=TEAL, fontweight="bold")
+        ax_b.text(xi - wb / 2, lv + 0.022, f"{lv:.3f}", ha="center", va="bottom", fontsize=4.9, color=ORANGE, fontweight="bold",
+                  path_effects=[pe.withStroke(linewidth=1.6, foreground="white")])
+        ax_b.text(xi + wb / 2, gv + 0.022, f"{gv:.3f}", ha="center", va="bottom", fontsize=4.9, color=TEAL, fontweight="bold",
+                  path_effects=[pe.withStroke(linewidth=1.6, foreground="white")])
     ax_b.set_xticks(xb)
     ax_b.set_xticklabels(["Order-1\n(additive)", "+ Order-2\n(pairwise)", "+ Order-3\n(triples)"], fontsize=5.4)
     ax_b.set_ylim(0, 0.96)
     ax_b.set_ylabel("Held-out test R² (n = 6,078)", fontsize=5.7)
-    ax_b.legend(loc="lower right", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.7)
+    ax_b.legend(loc="upper left", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.7)
 
     save_fig(fig, "ed5_splicing_diagnostics", subdir=ED_DIR)
 

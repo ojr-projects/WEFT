@@ -58,7 +58,7 @@ def build_fig3() -> None:
         hspace=0.46,
         left=0.055, right=0.985, top=0.965, bottom=0.045,
     )
-    gs0 = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[0], width_ratios=[1.05, 1.25, 1.15], wspace=0.34)
+    gs0 = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[0], width_ratios=[1.0, 1.38, 1.12], wspace=0.34)
     gs2 = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[2], width_ratios=[1.35, 1.15, 0.82], wspace=0.48)
 
     # ------------------------------------------------------------------
@@ -102,14 +102,16 @@ def build_fig3() -> None:
         draw_base_tile(ax_a, 1.05, y, br, w=0.64, h=0.58, fontsize=5.3)
         ax_a.text(-1.55, y, ll, ha="right", va="center", fontsize=5.2, color=DARK_GREY)
         ax_a.text(1.52, y, lr, ha="left", va="center", fontsize=5.2, color=DARK_GREY)
-    ax_a.text(0.0, 5.42, "3-nt loop (−2, −1, 0)", ha="center", va="bottom", fontsize=5.0, fontstyle="italic", color=DARK_GREY)
+    # Caption sits inside the loop, clear of the backbone and the closing-pair rung
+    ax_a.text(0.0, 5.66, "3-nt loop\n(−2, −1, 0)", ha="center", va="center", fontsize=5.0, fontstyle="italic",
+              color=DARK_GREY, linespacing=1.05)
     ax_a.text(0.0, -0.22, "Watson–Crick stem pairs: (−3,+1) to (−8,+6)", ha="center", va="bottom", fontsize=5.1, color=DARK_PURPLE)
 
     # ------------------------------------------------------------------
     # Panel b: Real 4x4 interaction matrices (-3,+1) & (-4,+2) vs SBS5
     # ------------------------------------------------------------------
     ax_b = fig.add_subplot(gs0[0, 1])
-    ax_b.set_xlim(-0.7, 9.4)
+    ax_b.set_xlim(-0.6, 8.9)
     ax_b.set_ylim(-1.35, 9.2)
     ax_b.axis("off")
     panel_label(ax_b, "b", "Real 4×4 interaction log-OR", x=-0.04, y=1.02)
@@ -118,9 +120,9 @@ def build_fig3() -> None:
     wc = {(0, 3), (3, 0), (1, 2), (2, 1)}
     blocks = [
         ("SBS2 (−3, +1)", apobec["tables_4x4_pcawg_val"]["SBS2"]["(-3,+1)"]["lor_int_4x4"], 0.0, 4.7),
-        ("SBS2 (−4, +2)", apobec["tables_4x4_pcawg_val"]["SBS2"]["(-4,+2)"]["lor_int_4x4"], 4.8, 4.7),
+        ("SBS2 (−4, +2)", apobec["tables_4x4_pcawg_val"]["SBS2"]["(-4,+2)"]["lor_int_4x4"], 4.5, 4.7),
         ("SBS5 (−3, +1)", apobec["tables_4x4_pcawg_val"]["SBS5_C"]["(-3,+1)"]["lor_int_4x4"], 0.0, -0.2),
-        ("SBS5 (−4, +2)", apobec["tables_4x4_pcawg_val"]["SBS5_C"]["(-4,+2)"]["lor_int_4x4"], 4.8, -0.2),
+        ("SBS5 (−4, +2)", apobec["tables_4x4_pcawg_val"]["SBS5_C"]["(-4,+2)"]["lor_int_4x4"], 4.5, -0.2),
     ]
     cmap_puor = plt.cm.PuOr
     for title_b, mat_l, x0, y0 in blocks:
@@ -143,7 +145,7 @@ def build_fig3() -> None:
                 ax_b.add_patch(mpatches.Rectangle((x0 + j, y0 + 3 - i), 1.0, 1.0, fc=fc, ec=ec, lw=lw))
                 ax_b.text(x0 + j + 0.5, y0 + 3 - i + 0.5, f"{mat[i,j]:+.2f}", ha="center", va="center",
                           fontsize=4.1, color="white" if abs(v) > 0.34 else INK)
-    ax_b.text(4.4, -1.25, "Outlined = Watson–Crick pairs (purple +, orange −)",
+    ax_b.text(4.25, -1.25, "Outlined = Watson–Crick pairs (purple +, orange −)",
               ha="center", va="bottom", fontsize=4.8, color=DARK_GREY)
 
     # ------------------------------------------------------------------
@@ -168,9 +170,17 @@ def build_fig3() -> None:
         hi = np.array([r["ci95"][1] for r in rows])
         ax_c.errorbar(xs, ors, yerr=[ors - lo, hi - ors], fmt=f"{mk}{ls}", color=col, ms=3.4, lw=1.1, capsize=1.8, label=lbl, zorder=4 if "SBS2" in lbl else 3)
         if "SBS2 (" in lbl:
-            for xk, ok, rk in zip(xs, ors, rows):
-                if xk >= 1:
-                    ax_c.text(xk, ok * 1.07, f"{ok:.1f}×", ha="center", va="bottom", fontsize=4.9, color=DARK_PURPLE, fontweight="bold")
+            for xk, ok, hk in zip(xs, ors, hi):
+                if xk < 1:
+                    continue
+                if xk == xs.max():
+                    # last point: label above the upper CI cap (no room to the right)
+                    ax_c.annotate(f"{ok:.1f}×", xy=(xk, hk), xytext=(0, 3.0), textcoords="offset points",
+                                  ha="center", va="bottom", fontsize=4.9, color=DARK_PURPLE, fontweight="bold")
+                else:
+                    # below-right of the point: clear of the rising SBS2/SBS13 lines and the controls
+                    ax_c.annotate(f"{ok:.1f}×", xy=(xk, ok), xytext=(5.0, -6.0), textcoords="offset points",
+                                  ha="left", va="top", fontsize=4.9, color=DARK_PURPLE, fontweight="bold")
     ax_c.set_yscale("log")
     ax_c.set_xticks(range(6))
     ax_c.set_xticklabels(["0", "1", "2", "3", "4", "≥5"])
@@ -181,13 +191,15 @@ def build_fig3() -> None:
     ax_c.set_ylabel("Mutation odds ratio (vs stem = 0)", fontsize=5.6)
     ax_c.legend(loc="upper left", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.9)
     fg_counts = [r["fg"] for r in tit["nonPCAWG_SBS2"]["loop3_stem"]]
-    ax_c.text(0.98, 0.04, f"SBS2 n: L0={fg_counts[0]//1000}k, L3={fg_counts[3]:,}, L≥5={fg_counts[5]:,}",
-              transform=ax_c.transAxes, ha="right", va="bottom", fontsize=4.6, color=DARK_GREY)
+    # Counts note sits in the empty region beneath the legend (away from control error bars)
+    ax_c.text(0.03, 0.62, f"SBS2 n: L0={fg_counts[0]//1000}k, L3={fg_counts[3]:,}, L≥5={fg_counts[5]:,}",
+              transform=ax_c.transAxes, ha="left", va="top", fontsize=4.6, color=DARK_GREY)
 
     # ------------------------------------------------------------------
     # Panel d: Corrected order-3 (-4,-3,+2): ALL FOUR TCN triplets switch -3 to WC partner of +1!
     # ------------------------------------------------------------------
-    sub_gs = gridspec.GridSpecFromSubplotSpec(1, 5, subplot_spec=outer[1], width_ratios=[1, 1, 1, 1, 1.25], wspace=0.40)
+    # Column 4 is an empty spacer so the neighbour-reinforcement y-label clears the TCT panel
+    sub_gs = gridspec.GridSpecFromSubplotSpec(1, 6, subplot_spec=outer[1], width_ratios=[1, 1, 1, 1, 0.10, 1.25], wspace=0.40)
     ts2 = apobec["triplet_switch_m3"]["PCAWG_val_SBS2"]
     nr2 = apobec["neighbour_reinforcement_m3p1_given_m4p2"]["PCAWG_val_SBS2"]
     triplets = [("TCA", "A", "T"), ("TCC", "C", "G"), ("TCG", "G", "C"), ("TCT", "T", "A")]
@@ -203,12 +215,16 @@ def build_fig3() -> None:
         ors_nw = [d_nw[b]["or"] for b in bases]
         ors_wc = [d_wc[b]["or"] for b in bases]
         ax_t.axhline(1.0, color=INK, lw=0.55, ls=":")
-        ax_t.bar(x_b - w_bar / 2, ors_nw, width=w_bar, color=LIGHT_GREY, edgecolor=GREY, lw=0.4, label="Stem (−4,+2) unpaired" if ti == 0 else None)
+        ax_t.bar(x_b - w_bar / 2, ors_nw, width=w_bar, color=LIGHT_GREY, edgecolor=GREY, lw=0.4, label="Stem (−4,+2)\nunpaired" if ti == 0 else None)
         bar_cols = [BASE_COLORS[b] if b == wc_b else SLATE for b in bases]
         ax_t.bar(x_b + w_bar / 2, ors_wc, width=w_bar, color=bar_cols, edgecolor=INK, lw=0.45, alpha=0.92)
         # Highlight WC winner
         wi = bases.index(wc_b)
-        ax_t.text(wi + w_bar / 2, ors_wc[wi] + 0.14, f"{ors_wc[wi]:.2f}×", ha="center", va="bottom",
+        # Lift the label above any bar it spans horizontally (label is wider than one bar)
+        x_lab = wi + w_bar / 2
+        y_clear = max([ors_wc[wi]] + [o for xc, o in zip(x_b - w_bar / 2, ors_nw) if abs(xc - x_lab) < 0.75]
+                      + [o for xc, o in zip(x_b + w_bar / 2, ors_wc) if abs(xc - x_lab) < 0.75])
+        ax_t.text(x_lab, y_clear + 0.14 * max(1.0, max(ors_wc) / 2.6), f"{ors_wc[wi]:.2f}×", ha="center", va="bottom",
                   fontsize=5.2, fontweight="bold", color=BASE_COLORS[wc_b])
         ax_t.set_xticks(x_b)
         ax_t.set_xticklabels(bases, fontweight="bold")
@@ -218,11 +234,12 @@ def build_fig3() -> None:
         ax_t.set_ylim(0, max(max(ors_wc) * 1.24, 2.6))
         if ti == 0:
             ax_t.set_ylabel("Base OR at pos −3 (SBS2)", fontsize=5.8)
-            ax_t.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.8)
+            ax_t.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.8,
+                        handlelength=1.1, handletextpad=0.4, borderpad=0.35, borderaxespad=0.2)
         ax_t.set_xlabel("Base at −3", fontsize=5.3)
 
     # 5th mini-panel in row 2: Neighbour reinforcement (-3,+1) WC given (-4,+2) WC vs non-WC
-    ax_nr = fig.add_subplot(sub_gs[0, 4])
+    ax_nr = fig.add_subplot(sub_gs[0, 5])
     clean_axes(ax_nr, grid_axis="y")
     ax_nr.set_title("Neighbour reinforcement", fontsize=5.8, fontweight="bold", color=DARK_PURPLE, pad=3)
     vals_nr = [nr2["given_m4p2_nonWC"]["or"], nr2["given_m4p2_WC"]["or"]]
@@ -234,7 +251,8 @@ def build_fig3() -> None:
                          [ci_nr[0][1] - vals_nr[0], ci_nr[1][1] - vals_nr[1]]],
                    fmt="none", ecolor=INK, elinewidth=0.8, capsize=2.2)
     for xi, v in enumerate(vals_nr):
-        ax_nr.text(xi, v + 0.08, f"{v:.2f}×", ha="center", va="bottom", fontsize=5.4, fontweight="bold",
+        # sit above the upper CI cap, not on the error bar
+        ax_nr.text(xi, ci_nr[xi][1] + 0.06, f"{v:.2f}×", ha="center", va="bottom", fontsize=5.4, fontweight="bold",
                    color=DARK_PURPLE if xi == 1 else DARK_GREY)
     ax_nr.set_xticks([0, 1])
     ax_nr.set_xticklabels(["(−4,+2)\nunpaired", "(−4,+2)\nWC paired"], fontsize=5.2)
@@ -246,29 +264,36 @@ def build_fig3() -> None:
     # ------------------------------------------------------------------
     ax_e = fig.add_subplot(gs2[0, 0])
     ax_e.set_xlim(-10.6, 10.6)
-    ax_e.set_ylim(-0.55, 2.28)
+    ax_e.set_ylim(-0.62, 2.72)
     ax_e.axis("off")
     panel_label(ax_e, "e", "SBS2 vs SBS13 stratified contrast (ext. WGS)", x=-0.04, y=1.04)
 
     ax_e.plot([-10.2, 10.2], [0, 0], color=INK, lw=0.8)
     for o in range(-10, 11):
         if o == 0:
-            ax_e.add_patch(mpatches.Rectangle((-0.34, -0.14), 0.68, 0.28, fc=DARK_GREY, ec="none", zorder=4))
-            ax_e.text(0, 0, "C", ha="center", va="center", fontsize=5.2, fontweight="bold", color="white", zorder=5)
+            ax_e.add_patch(mpatches.Rectangle((-0.40, -0.17), 0.80, 0.34, fc=DARK_GREY, ec="none", zorder=4))
+            ax_e.text(0, 0, "C", ha="center", va="center", fontsize=5.0, fontweight="bold", color="white", zorder=5)
         elif o in (-1, 1):
-            ax_e.add_patch(mpatches.Rectangle((o - 0.28, -0.11), 0.56, 0.22, fc=LIGHT_GREY, ec=GREY, lw=0.4, zorder=3))
+            ax_e.add_patch(mpatches.Rectangle((o - 0.22, -0.11), 0.44, 0.22, fc=LIGHT_GREY, ec=GREY, lw=0.4, zorder=3))
         else:
             ax_e.plot([o, o], [-0.06, 0.06], color=INK, lw=0.5)
         if o in (-10, -8, -6, -4, -2, 2, 3, 4, 6, 8, 10):
             lbl = f"+{o}" if o > 0 else f"−{abs(o)}"
-            ax_e.text(o, -0.22, lbl, ha="center", va="top", fontsize=5.0,
+            # Stagger +3 onto a second row (with a short leader) so +2/+3/+4 do not run together
+            y_lab = -0.40 if o == 3 else -0.22
+            if o == 3:
+                ax_e.plot([o, o], [-0.08, -0.37], color=TEAL, lw=0.4)
+            ax_e.text(o, y_lab, lbl, ha="center", va="top", fontsize=5.0,
                       color=TEAL if 2 <= o <= 8 else DARK_GREY,
                       fontweight="bold" if o in (2, 3) else "normal")
 
     # Show cancelled hairpin (-4,+2) as faint dashed grey arc
     draw_arc(ax_e, -4, 2, 0.65, y0=0.06, color=GREY, lw=0.9, ls="--", alpha=0.65)
     g2_m4p2_dd = [float(r["g2_dd"]) for r in dd_213_np if int(r["off1"]) == -4 and int(r["off2"]) == 2][0]
-    ax_e.text(-2.8, 0.78, f"(−4,+2) hairpin\nshared (G²={g2_m4p2_dd:.0f})", ha="center", va="bottom", fontsize=4.9, color=DARK_GREY)
+    # Label placed left of all arcs, with a grey dashed leader to the cancelled hairpin arc
+    t_hp = np.arccos((-1.0 - (-3.7)) / 3.0)
+    ax_e.plot([-6.3, -3.7], [0.72, 0.06 + 0.65 * np.sin(t_hp)], color=GREY, lw=0.5, ls=(0, (2, 1.5)), zorder=2)
+    ax_e.text(-6.4, 0.72, f"(−4,+2) hairpin\nshared (G²={g2_m4p2_dd:.0f})", ha="right", va="center", fontsize=4.9, color=DARK_GREY)
 
     sig_dd = [r for r in dd_213_np if float(r["p_adj"]) <= 0.05]
     max_dd = max(float(r["g2_dd"]) for r in sig_dd)
@@ -280,8 +305,10 @@ def build_fig3() -> None:
         lw = 0.75 + 1.9 * (g / max_dd) ** 0.5
         col = TEAL if (o1 >= 2 and o2 >= 2) else PURPLE
         draw_arc(ax_e, o1, o2, h, y0=0.06, color=col, lw=lw, alpha=0.88)
-    ax_e.text(2.5, 1.98, f"(+2, +3)\nG² = {max_dd:.1f}", ha="center", va="bottom", fontsize=5.5, fontweight="bold", color=TEAL)
-    ax_e.text(6.0, 1.28, "Downstream +2..+8\ndivergence\n(8/9 PCAWG pairs\nreplicate in ext. WGS)", ha="center", va="bottom", fontsize=5.0, color=TEAL)
+    # (+2,+3) label to the left of its arc apex; divergence note in a clear band above all arcs
+    ax_e.text(1.75, 1.92, f"(+2, +3)\nG² = {max_dd:.1f}", ha="right", va="center", fontsize=5.5, fontweight="bold", color=TEAL)
+    ax_e.text(3.0, 2.70, "Downstream +2..+8 divergence\n(8/9 PCAWG pairs replicate in ext. WGS)", ha="center", va="top",
+              fontsize=5.0, color=TEAL)
 
     # ------------------------------------------------------------------
     # Panel f: (+2,+3) restriction control ladder + 16-cell heatmap

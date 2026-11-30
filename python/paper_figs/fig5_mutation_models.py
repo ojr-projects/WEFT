@@ -12,6 +12,7 @@ from __future__ import annotations
 import matplotlib.gridspec as gridspec
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import numpy as np
 
 from style import (
@@ -55,7 +56,7 @@ def build_fig5() -> None:
         3, 1,
         height_ratios=[1.22, 1.05, 1.12],
         hspace=0.40,
-        left=0.055, right=0.985, top=0.965, bottom=0.045,
+        left=0.055, right=0.985, top=0.945, bottom=0.045,
     )
 
     # ==================================================================
@@ -91,12 +92,12 @@ def build_fig5() -> None:
         ("sig_o2", "Order-2 hits (/190)"),
         ("sig_o1", "Order-1 hits (/20)"),
     ]
+    axes_a = {}
     for ri, (mkey, mylabel) in enumerate(metrics_rows):
         for ci, ch in enumerate(chroms_order):
             ax = fig.add_subplot(gs_a[ri, ci])
+            axes_a[(ri, ci)] = ax
             clean_axes(ax, grid_axis="y")
-            if ri == 0 and ci == 0:
-                panel_label(ax, "a", "Published germline Baymer 3→9-mer confirmation across 3 held-out chromosomes", x=-0.28, y=1.22)
             if ri == 0:
                 ax.set_title(ch, fontsize=6.0, fontweight="bold", color=INK, pad=2)
             for cls in cls_list:
@@ -104,7 +105,7 @@ def build_fig5() -> None:
                 is_hi = cls in ("C>T_CpG", "A>C")
                 lw = 1.25 if is_hi else 0.75
                 alpha = 0.95 if is_hi else 0.55
-                ax.plot(range(4), vals, "-o", ms=2.2 if is_hi else 1.6, lw=lw, color=cls_colors[cls], alpha=alpha, label=cls if (ri == 0 and ci == 2) else None)
+                ax.plot(range(4), vals, "-o", ms=2.2 if is_hi else 1.6, lw=lw, color=cls_colors[cls], alpha=alpha, label=cls if (ri == 0 and ci == 1) else None)
             ax.set_xticks(range(4))
             ax.set_xticklabels(k_labels if ri == 2 else [], fontsize=5.0)
             if ri == 2:
@@ -115,22 +116,33 @@ def build_fig5() -> None:
             if mkey == "sig_o2":
                 ax.set_ylim(-1, 32)
                 if ch == "chr18":
-                    ax.text(3.0, 14.2, "A>C (12)", ha="right", va="bottom", fontsize=4.7, fontweight="bold", color=ORANGE)
+                    # Placed in the empty lower-left corner (was on top of the 7->9-mer lines)
+                    ax.text(0.04, 0.05, "A>C 9-mer: 12", transform=ax.transAxes, ha="left", va="bottom", fontsize=4.7, fontweight="bold", color=ORANGE)
             elif mkey == "sig_o1":
                 ax.set_ylim(-0.8, 19.5)
                 if ch == "chr18":
-                    ax.text(3.0, 16.5, "A>C (16)", ha="right", va="bottom", fontsize=4.7, fontweight="bold", color=ORANGE)
+                    ax.text(0.04, 0.05, "A>C 9-mer: 16", transform=ax.transAxes, ha="left", va="bottom", fontsize=4.7, fontweight="bold", color=ORANGE)
             elif mkey == "auroc":
                 ax.set_ylim(0.51, 0.72)
                 if ch == "chr22":
-                    # Note honest 3->5-mer C>T_CpG dip
-                    ax.text(0.05, 0.05, "CpG: 3→5 dip", transform=ax.transAxes, fontsize=4.4, color=DARK_PURPLE)
-            if ri == 0 and ci == 2:
-                ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.1, ncol=2, handlelength=1.1, columnspacing=0.6)
+                    # Note honest 3->5-mer C>T_CpG dip (top-left corner is free of lines)
+                    ax.text(0.04, 0.97, "CpG: 3→5 dip", transform=ax.transAxes, ha="left", va="top", fontsize=4.4, color=DARK_PURPLE)
+            if ri == 0 and ci == 1:
+                # Class legend as one row above the 3x3 grid (inside chr18 it covered the AUROC lines)
+                ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.19), frameon=False, fontsize=4.6, ncol=7,
+                          handlelength=1.4, columnspacing=0.9, handletextpad=0.35, borderaxespad=0.0)
 
     # Panel b: chr22 C>T_CpG 2D per-position residual strips (Baymer 3..9 vs Roulette)
-    ax_b = fig.add_subplot(gs1[0, 1])
-    panel_label(ax_b, "b", "chr22 C>T at CpG: Baymer vs Roulette (2D F₁)", x=-0.16, y=1.06)
+    # Reserve a dedicated column for the colorbar so its ticks/label stay inside the figure
+    gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=gs1[0, 1], width_ratios=[1.0, 0.20], wspace=0.0)
+    ax_b = fig.add_subplot(gs_b[0, 0])
+    # Panel a / b titles at a common figure height above the class legend
+    pa = axes_a[(0, 0)].get_position()
+    pb = ax_b.get_position()
+    y_title_fig = pa.y1 + 0.45 * pa.height
+    panel_label(axes_a[(0, 0)], "a", "Published germline Baymer 3→9-mer confirmation across 3 held-out chromosomes",
+                x=-0.28, y=(y_title_fig - pa.y0) / pa.height)
+    panel_label(ax_b, "b", "chr22 C>T at CpG: Baymer vs Roulette (2D F₁)", x=-0.30, y=(y_title_fig - pb.y0) / pb.height)
 
     gdir = ASSETS_DIR / "germline_exports"
     b_models = [
@@ -160,14 +172,20 @@ def build_fig5() -> None:
     y_lbls_b = []
     for lbl, mkey in b_models:
         m = meta_cpg[mkey]
-        y_lbls_b.append(f"{lbl}\nW={m['total_weight']:,.0f} | {m['sig_o1']}/20, {m['sig_o2']}/190")
+        # Three short lines (was two wide ones that ran into panel a's chr18 column)
+        y_lbls_b.append(f"{lbl}\nW={m['total_weight']:,.0f}\n{m['sig_o1']}/20, {m['sig_o2']}/190")
     ax_b.set_yticks(range(len(b_models)))
-    ax_b.set_yticklabels(y_lbls_b, fontsize=4.8)
+    ax_b.set_yticklabels(y_lbls_b, fontsize=4.8, linespacing=1.05)
     ax_b.set_xticks([0, 4, 9, 10, 14, 19])
     ax_b.set_xticklabels(["−10", "−6", "−1", "+1", "+5", "+10"], fontsize=4.9)
+    # −1 / +1 sit on adjacent columns: push them apart so they don't touch
+    _xt = ax_b.get_xticklabels()
+    _xt[2].set_horizontalalignment("right")
+    _xt[3].set_horizontalalignment("left")
     ax_b.axvline(9.5, color=INK, lw=0.9)
     ax_b.set_xlabel("Flanking position around CpG C (bp; orange = FWER ≤ 0.05)", fontsize=5.2)
-    cb_b = fig.colorbar(im_b, ax=ax_b, fraction=0.042, pad=0.03, shrink=0.82)
+    cax_b = ax_b.inset_axes([1.04, 0.09, 0.045, 0.82])
+    cb_b = fig.colorbar(im_b, cax=cax_b)
     cb_b.set_label("log(1 + F₁)", fontsize=5.1)
     cb_b.ax.tick_params(labelsize=4.7)
 
@@ -226,7 +244,8 @@ def build_fig5() -> None:
     ax_dll.set_xlabel("Model (W = WEFT)", fontsize=5.2)
     ax_dll.set_ylabel("ΔLL (×10⁻³ nats/site)", fontsize=5.2)
     ax_dll.legend(loc="upper left", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.7)
-    ax_dll.text(0.98, 0.04, "Refit null p:\nSBS2=0.56, 17b=0.12", transform=ax_dll.transAxes,
+    # Box sits in the empty band between the SBS2 curve (ΔLL ≤ 12) and SBS7a (≥ 41 beyond 5-mer)
+    ax_dll.text(0.98, 0.20, "Refit null p:\nSBS2=0.56, 17b=0.12", transform=ax_dll.transAxes,
                 ha="right", va="bottom", fontsize=4.5, color=TEAL,
                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=TEAL, lw=0.45))
 
@@ -238,7 +257,7 @@ def build_fig5() -> None:
     # Panel d left: chr18 vs chr20 distal-arm Mb residual z & GC% ribbon
     ax_d1 = fig.add_subplot(gs3[0, 0])
     clean_axes(ax_d1, grid_axis="y")
-    panel_label(ax_d1, "d", "chr18 A>C outlier localizes to GC-poor megabase domains (vs chr20)", x=-0.10, y=1.07)
+    panel_label(ax_d1, "d", "chr18 A>C outlier localizes to GC-poor megabase domains (vs chr20)", x=-0.10, y=1.13)
 
     mbs18 = chr18_diag["chr18_A>C"]["all_mbs"]
     mbs20 = chr18_diag["chr20_A>C"]["all_mbs"]
@@ -255,14 +274,18 @@ def build_fig5() -> None:
     ax_d1.axhline(0.0, color=INK, lw=0.6, ls="--", zorder=2)
     ax_d1.plot(x18, z18, "-o", ms=2.4, lw=1.05, color=ORANGE, label="chr18 A>C (distal 43–80 Mb)", zorder=4)
     ax_d1.plot(x20, z20, "-s", ms=2.0, lw=0.85, color=SLATE, alpha=0.8, label="chr20 A>C (distal 32–64 Mb)", zorder=3)
-    ax_d1.annotate("65–68 Mb\n(GC 30–32%,\nz = +7.5 to +13.8)", xy=(66, 13.8), xytext=(51, 10.5),
-                   fontsize=4.8, fontweight="bold", color=ORANGE,
-                   arrowprops=dict(arrowstyle="->", color=ORANGE, lw=0.75))
+    # Callout in the empty upper-left corner; elbow arrow runs above all data (z = 15) then drops to the peak
+    ax_d1.annotate("65–68 Mb\n(GC 30–32%,\nz = +7.5 to\n+13.8)", xy=(66, 14.1), xytext=(31.0, 15.4),
+                   fontsize=4.8, fontweight="bold", color=ORANGE, ha="left", va="top", linespacing=1.05,
+                   arrowprops=dict(arrowstyle="->", color=ORANGE, lw=0.75, relpos=(1.0, 0.88),
+                                   connectionstyle="angle,angleA=0,angleB=90,rad=0", shrinkA=1.5, shrinkB=1.0))
     ax_d1.set_xlabel("Genomic coordinate (Mb)", fontsize=5.6)
     ax_d1.set_ylabel("Megabase residual z-score", fontsize=5.6)
     ax_d1.set_ylim(-8.5, 16.0)
-    ax_d1.legend(loc="lower left", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.7)
-    ax_d1.text(0.98, 0.04, "Shaded = chr18 GC < 36%", transform=ax_d1.transAxes, ha="right", va="bottom", fontsize=4.6, color=ORANGE)
+    # Legend and shading key moved above the axes (inside they covered chr20/chr18 points and the shaded domains)
+    ax_d1.legend(loc="lower left", bbox_to_anchor=(0.0, 1.005), frameon=False, fontsize=4.7, borderaxespad=0.0,
+                 handlelength=1.6, labelspacing=0.25)
+    ax_d1.text(1.0, 1.01, "Shaded = chr18 GC < 36%", transform=ax_d1.transAxes, ha="right", va="bottom", fontsize=4.6, color=ORANGE)
 
     # Panel d right: GC-subset audits on chr18 A>C (Low/Mid/High GC with W)
     ax_d2 = fig.add_subplot(gs3[0, 1])
@@ -291,7 +314,7 @@ def build_fig5() -> None:
     # Panel e: chr18 A>C Baymer_9mer 20-position window residual profile (F_1 colored by signed GC-AT residual)
     ax_e = fig.add_subplot(gs3[0, 2])
     clean_axes(ax_e, grid_axis="y")
-    panel_label(ax_e, "e", "chr18 A>C window strip (18/20 GC−AT < 0)", x=-0.16, y=1.07)
+    panel_label(ax_e, "e", "chr18 A>C window strip (18/20 GC−AT < 0)", x=-0.26, y=1.13)
 
     o1_18 = read_tsv(gdir / "chr18_AC_Baymer9.order1.tsv")
     signed_map = {r["offset"]: r["gc_minus_at_resid"] for r in gexp["chr18_AC_baymer9_summary"]["pos_signed_gc_minus_at"]}
@@ -301,11 +324,14 @@ def build_fig5() -> None:
     ax_e.bar(range(20), f1_18, width=0.72, color=cols18, edgecolor=INK, lw=0.35, zorder=3)
     q95_18 = gexp["chr18_AC_baymer9_summary"]["q95_o1"]
     ax_e.axhline(q95_18, color=INK, lw=0.8, ls="--", zorder=4)
-    ax_e.text(19.5, q95_18 + 1.0, f"q₉₅={q95_18:.1f}", ha="right", va="bottom", fontsize=4.7, color=INK)
     ax_e.text(9, f1_18[9] + 1.2, "−1", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=ORANGE)
-    ax_e.text(10, f1_18[10] + 1.2, "+1", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=TEAL)
+    # Left-aligned on the +1 bar so it clears the taller -1 bar next to it
+    ax_e.text(9.64, f1_18[10] + 1.2, "+1", ha="left", va="bottom", fontsize=5.0, fontweight="bold", color=TEAL)
     ax_e.set_xticks([0, 4, 9, 10, 14, 19])
     ax_e.set_xticklabels(["−10", "−6", "−1", "+1", "+5", "+10"], fontsize=5.0)
+    _xte = ax_e.get_xticklabels()
+    _xte[2].set_horizontalalignment("right")
+    _xte[3].set_horizontalalignment("left")
     ax_e.set_xlabel("Flanking position around A>C (bp)", fontsize=5.5)
     ax_e.set_ylabel("Weighted residual F₁", fontsize=5.5)
     ax_e.set_ylim(0, 64)
@@ -314,6 +340,8 @@ def build_fig5() -> None:
         handles=[
             mpatches.Patch(fc=ORANGE, ec=INK, lw=0.4, label="GC < AT resid (18/20)"),
             mpatches.Patch(fc=TEAL, ec=INK, lw=0.4, label="GC > AT resid (2/20)"),
+            # q95 key moved into the legend (its in-plot label sat on the +7..+10 bars)
+            Line2D([], [], color=INK, lw=0.8, ls="--", label=f"q₉₅={q95_18:.1f}"),
         ],
         loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.5,
     )

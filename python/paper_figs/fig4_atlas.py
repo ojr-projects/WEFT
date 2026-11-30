@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import matplotlib.gridspec as gridspec
 import matplotlib.patches as mpatches
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -51,13 +52,13 @@ def build_fig4() -> None:
         3, 1,
         height_ratios=[1.55, 1.05, 1.08],
         hspace=0.38,
-        left=0.055, right=0.985, top=0.965, bottom=0.045,
+        left=0.07, right=0.985, top=0.965, bottom=0.045,
     )
 
     # ==================================================================
     # Panel a: 3x4 common-scale arc atlas (11 processes + 1 floor tile)
     # ==================================================================
-    gs_a = gridspec.GridSpecFromSubplotSpec(3, 4, subplot_spec=outer[0], hspace=0.36, wspace=0.14)
+    gs_a = gridspec.GridSpecFromSubplotSpec(3, 4, subplot_spec=outer[0], hspace=0.36, wspace=0.17)
     wgs_dd = RES_DIR / "a1_nonpcawg/wgs_dd"
     wes_dd = RES_DIR / "a1_nonpcawg/wes_dd"
 
@@ -81,8 +82,8 @@ def build_fig4() -> None:
     for idx, (title_s, path_s, col_s, is_floor) in enumerate(atlas_specs):
         r_i, c_i = divmod(idx, 4)
         ax = fig.add_subplot(gs_a[r_i, c_i])
-        ax.set_xlim(-15.6, 15.6)
-        ax.set_ylim(-0.28, 1.38)
+        ax.set_xlim(-16.9, 16.9)
+        ax.set_ylim(-0.33, 1.38)
         ax.set_facecolor(BG_GREY if is_floor else "white")
         for sp in ("top", "right", "left", "bottom"):
             ax.spines[sp].set_color(LIGHT_GREY)
@@ -100,7 +101,7 @@ def build_fig4() -> None:
         if r_i == 2:
             for tk in (-15, -5, 0, 5, 15):
                 lbl = "0" if tk == 0 else (f"+{tk}" if tk > 0 else f"−{abs(tk)}")
-                ax.text(tk, -0.10, lbl, ha="center", va="top", fontsize=4.6, color=DARK_GREY)
+                ax.text(tk, -0.12, lbl, ha="center", va="top", fontsize=4.6, color=DARK_GREY)
 
         rows = [r for r in read_tsv(path_s) if r["excluded"] != "1"]
         sig = sorted([r for r in rows if float(r["p_adj"]) <= 0.05], key=lambda x: float(x["g2_dd"]))
@@ -158,7 +159,8 @@ def build_fig4() -> None:
     xs_kl = np.array(xs_kl)
     ys_kl = np.array(ys_kl)
     is_rep = np.array(is_rep)
-    lo_ax, hi_ax = 3e-4, 5e-2
+    # Lower limit extended so no point sits on/under the x-axis spine
+    lo_ax, hi_ax = min(3e-4, 0.8 * float(min(xs_kl.min(), ys_kl.min()))), 5e-2
     ax_b.plot([lo_ax, hi_ax], [lo_ax, hi_ax], color=INK, lw=0.75, ls="--", zorder=2, label="1:1 line")
     ax_b.scatter(xs_kl[is_rep], ys_kl[is_rep], s=11, c=np.array(cols_kl)[is_rep], alpha=0.80, edgecolor="white", lw=0.25, zorder=4)
     ax_b.scatter(xs_kl[~is_rep], ys_kl[~is_rep], s=14, facecolors="none", edgecolors=DARK_GREY, lw=0.65, zorder=5, label=f"Unreplicated ({int((~is_rep).sum())})")
@@ -194,7 +196,7 @@ def build_fig4() -> None:
     ax_c.set_yscale("symlog", linthresh=30)
     ax_c.axhline(pole["o1_gpd_threshold"], color=ORANGE, lw=0.8, ls="--", zorder=2)
     ax_c.set_xlim(-15.8, 15.8)
-    ax_c.set_ylim(0, 28000)
+    ax_c.set_ylim(0, 45000)
     ax_c.set_xticks([-15, -10, -5, -2, 0, 2, 5, 10, 15])
     ax_c.set_xticklabels(["−15", "−10", "−5", "−2", "0", "+2", "+5", "+10", "+15"], fontsize=5.2)
     ax_c.set_xlabel("Offset from mutated C (bp)", fontsize=5.8)
@@ -202,7 +204,8 @@ def build_fig4() -> None:
     for off_lbl, dx, dy in [(-2, -1.6, 1.25), (2, -0.3, 1.28), (3, 2.2, 1.15)]:
         actual_v = [r["g2_dd"] for r in o1_p if r["offset"] == off_lbl][0]
         ax_c.text(off_lbl + dx, actual_v * dy, f"{off_lbl:+d}: {actual_v:,.0f}", ha="center", va="bottom",
-                  fontsize=4.7, fontweight="bold", color="#b2182b")
+                  fontsize=4.7, fontweight="bold", color="#b2182b",
+                  path_effects=[pe.withStroke(linewidth=1.6, foreground="white")])
 
     # Inset box listing the 5/5 downstream pairs + 378-pair breakdown (91 / 196 / 91)
     top_p2 = pole["sig_order2"]
@@ -213,7 +216,8 @@ def build_fig4() -> None:
         transform=ax_c.transAxes, ha="right", va="top", fontsize=4.9, color=INK,
         bbox=dict(boxstyle="round,pad=0.25", fc="#fff8f8", ec="#b2182b", lw=0.55),
     )
-    ax_c.text(-14.8, 1950, "Upstream −8..−5:\nG² = 108–187", ha="left", va="top", fontsize=4.9, color="#b2182b")
+    ax_c.text(-14.8, 1950, "Upstream −8..−5:\nG² = 108–187", ha="left", va="top", fontsize=4.9, color="#b2182b",
+              path_effects=[pe.withStroke(linewidth=1.6, foreground="white")])
 
     # ==================================================================
     # Row 3: Panel d (SBS17b +-75 bp wave + R^2 periodogram)
@@ -224,7 +228,7 @@ def build_fig4() -> None:
 
     ax_d1 = fig.add_subplot(gs_bot[0, 0])
     clean_axes(ax_d1, grid_axis="y")
-    panel_label(ax_d1, "d", "SBS17b ±75 bp A/T rotational phasing (10.29 bp) & period spectrum", x=-0.08, y=1.06)
+    panel_label(ax_d1, "d", "SBS17b ±75 bp A/T periodicity (10.30 bp) & period spectrum", x=-0.08, y=1.06)
 
     w17b = waves["SBS17b"]
     xw = np.array(w17b["offsets"])
@@ -248,12 +252,13 @@ def build_fig4() -> None:
     ax_d1.set_xlim(-76, 76)
     ax_d1.set_xlabel("Offset from mutated T (bp)", fontsize=5.8)
     ax_d1.set_ylabel("A/T vs G/C log-OR", fontsize=5.8)
-    ax_d1.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.9, ncol=1)
+    ax_d1.legend(loc="upper left", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.9, ncol=1)
 
     ax_d2 = fig.add_subplot(gs_bot[0, 1])
     clean_axes(ax_d2, grid_axis="both")
     ax_d2.axvline(10.3, color=ORANGE, lw=0.85, ls=":", zorder=2)
-    ax_d2.text(10.45, 0.72, "10.3 bp\n(DNA helix)", fontsize=4.9, color=ORANGE, va="top", ha="left")
+    ax_d2.text(10.12, 0.755, "10.3 bp\n(DNA helix)", fontsize=4.9, color=ORANGE, va="top", ha="right",
+               path_effects=[pe.withStroke(linewidth=2.0, foreground="white")])
     spec_styles = [
         ("SBS17b", TEAL, "-", 1.25),
         ("SBS17a", "#2ca25f", "--", 1.0),
@@ -265,15 +270,15 @@ def build_fig4() -> None:
             lbl = f"{k} (P*={waves[k]['best']['period_bp']:.2f})" if k != "SBS3_T" else "SBS3_T ctrl"
             ax_d2.plot(waves[k]["periods"], waves[k]["r2_curve"], color=col, ls=ls, lw=lw, label=lbl)
     ax_d2.set_xlim(6.0, 16.0)
-    ax_d2.set_ylim(0.0, 0.78)
+    ax_d2.set_ylim(0.0, 0.80)
     ax_d2.set_xlabel("Candidate period P (bp)", fontsize=5.8)
     ax_d2.set_ylabel("Sinusoid R² (|offset| 4–75 bp)", fontsize=5.8)
-    ax_d2.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.8)
+    ax_d2.legend(loc="center right", bbox_to_anchor=(1.0, 0.44), frameon=True, facecolor="white", edgecolor=LIGHT_GREY, fontsize=4.8)
     ax_d2.text(
-        0.03, 0.95,
+        0.97, 0.95,
         f"±75 bp r(17b, 28) = {wcorrs.get('SBS17b_vs_SBS28_all_excl1', 0.888):.3f}\n"
         f"(16–75 bp r = {wcorrs.get('SBS17b_vs_SBS28_16to75', 0.790):.3f})",
-        transform=ax_d2.transAxes, ha="left", va="top", fontsize=4.8, color=INK,
+        transform=ax_d2.transAxes, ha="right", va="top", fontsize=4.8, color=INK,
         bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=LIGHT_GREY, lw=0.45),
     )
 

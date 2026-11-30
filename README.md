@@ -1,6 +1,6 @@
 # WEFT (`v1.0.0`)
 
-**W**indowed **E**pistasis with **F**actorial **T**ensors — an exact, stratified, permutation-calibrated Rust + Python engine for **non-local sequence epistasis discovery** and **calibrated residual auditing of genomic sequence models** across orders $k \in \{1, 2, 3\}$ and anchored windows up to $L = 64\text{ bp}$.
+**W**indowed **E**xact **F**actorial **T**esting (named for the cross-threads woven across a loom) — an exact, stratified, permutation-calibrated Rust + Python engine for **testing interacting sequence positions** and **calibrated residual auditing of genomic sequence models** across orders $k \in \{1, 2, 3\}$ and anchored windows up to $L = 64\text{ bp}$.
 
 ## What WEFT Does
 
