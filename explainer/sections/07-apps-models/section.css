@@ -1,10 +1,50 @@
-#sec-07-apps-models .s7-lede { font-size: 1.02rem; }
-#sec-07-apps-models .s7-defs { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; font-size: 0.93rem; }
+#sec-07-apps-models .s7-headline { font-size: 1.22rem; font-weight: 650; line-height: 1.35; margin: 0 0 6px; }
+#sec-07-apps-models .s7-sub { color: var(--muted); margin: 0 0 10px; }
+#sec-07-apps-models .s7-defs { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; font-size: 0.9rem; }
+#sec-07-apps-models .s7-defs p { margin: 6px 0; }
 #sec-07-apps-models .s7-xref, #sec-07-apps-models .s7-small { color: var(--muted); font-size: 0.9rem; }
 #sec-07-apps-models a { color: var(--accent); }
-#sec-07-apps-models .s7-part { font-size: 1.25rem; margin: 40px 0 8px; padding-top: 14px; border-top: 2px solid var(--line); }
-#sec-07-apps-models .exhibit { margin: 26px 0 34px; }
-#sec-07-apps-models .exhibit > h3 { margin-top: 18px; }
+
+/* findings block (shared .findings/.finding from base.css; extras here) */
+#sec-07-apps-models .s7-findings { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+#sec-07-apps-models .s7-eyebrow { font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: -4px; }
+#sec-07-apps-models .finding p:not([class]) { font-size: 0.95rem; }
+#sec-07-apps-models .s7-numrow { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+#sec-07-apps-models .s7-numrow .s7-numcap { flex: 1 1 13em; }
+#sec-07-apps-models .s7-numrow .finding-num { flex: none; white-space: nowrap; }
+#sec-07-apps-models .finding .s7-numcap { color: var(--muted); font-size: 0.86rem; line-height: 1.35; }
+#sec-07-apps-models .s7-fsplit { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-start; }
+#sec-07-apps-models .s7-fcol { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+#sec-07-apps-models .s7-fcol-plot { flex: 1.3 1 340px; }
+#sec-07-apps-models .s7-fcol-card { flex: 0 1 280px; }
+#sec-07-apps-models .finding .finding-plot > svg { max-width: 480px; margin: 0 auto; }
+#sec-07-apps-models .finding .s7-fcol-plot .finding-plot > svg { max-width: 600px; }
+#sec-07-apps-models .finding .finding-plot .s7-card svg { width: 100%; height: auto; }
+#sec-07-apps-models .finding .s7-plot-card .s7-card { max-width: 300px; }
+#sec-07-apps-models .finding .s7-fcap { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
+#sec-07-apps-models .finding .s7-readout { font-family: var(--mono); font-size: 0.8rem; color: var(--ink); min-height: 2.6em; line-height: 1.3; }
+#sec-07-apps-models .s7-pair { display: flex; flex-wrap: wrap; gap: 10px; }
+#sec-07-apps-models .s7-pair > .s7-card { flex: 1 1 190px; max-width: none; }
+#sec-07-apps-models .s7-minis { margin-top: 6px; font-size: 0.82rem; }
+#sec-07-apps-models .s7-mini-h { color: var(--muted); margin-bottom: 2px; }
+#sec-07-apps-models .s7-mini { display: grid; grid-template-columns: 6.6em 110px 1fr; gap: 8px; align-items: center; margin: 2px 0; }
+#sec-07-apps-models .finding .finding-plot .s7-mini svg { width: 110px; max-width: 100%; height: auto; display: block; }
+#sec-07-apps-models .s7-mini-v { font-family: var(--mono); font-size: 0.78rem; }
+#sec-07-apps-models svg .s7-fline, #sec-07-apps-models svg .s7-fdot, #sec-07-apps-models .finding svg g[tabindex] { cursor: pointer; outline: none; }
+#sec-07-apps-models svg .s7-fline:hover .s7-fl-vis, #sec-07-apps-models svg .s7-fline:focus .s7-fl-vis { stroke-width: 3.5; stroke-opacity: 1; }
+#sec-07-apps-models svg .s7-fdot:hover, #sec-07-apps-models svg .s7-fdot:focus { stroke: var(--ink); stroke-width: 1.5; }
+#sec-07-apps-models .finding svg g[tabindex]:focus > rect:first-child { stroke: var(--ink); stroke-width: 1.2; }
+@media (max-width: 560px) {
+  #sec-07-apps-models .s7-findings { grid-template-columns: 1fr; }
+  #sec-07-apps-models .s7-mini { grid-template-columns: 5.6em 1fr; }
+  #sec-07-apps-models .s7-mini-v { grid-column: 1 / -1; }
+}
+
+/* steps */
+#sec-07-apps-models .s7-grp { margin: 18px 0 4px; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+#sec-07-apps-models .s7-stepref { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+#sec-07-apps-models details.step.coda .step-num { font-family: var(--font); }
+
 #sec-07-apps-models .ex-body { margin: 10px 0; }
 #sec-07-apps-models .s7-fig { width: 100%; height: auto; display: block; max-width: 100%; }
 #sec-07-apps-models .s7-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -92,9 +132,9 @@
   #sec-07-apps-models .s7-ledger td.s7-lg { width: auto; }
 }
 
-#sec-07-apps-models .s7-closing { border-top: 2px solid var(--line); margin-top: 36px; }
 #sec-07-apps-models .s7-tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 0.8rem; max-width: 260px; z-index: 5; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
 #sec-07-apps-models .s7-rel { position: relative; }
 #sec-07-apps-models canvas.s7-wall { width: 100%; max-width: 420px; height: auto; display: block; border: 1px solid var(--line); border-radius: 4px; }
 #sec-07-apps-models svg .s7-hot { cursor: pointer; }
 #sec-07-apps-models svg .s7-hot:focus { outline: none; stroke: var(--accent-2); stroke-width: 2; }
+#sec-07-apps-models .s7-pair .s7-card .s7-num { white-space: nowrap; }

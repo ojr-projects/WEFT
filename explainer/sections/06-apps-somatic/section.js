@@ -1,6 +1,6 @@
 // Section 06-apps-somatic: Applications: mutational processes in tumours.
 // Real numbers come from data/*.json (extracted from the WEFT repository; each file names its source)
-// or from the source-cited constants below (design/06-apps-somatic.md). Toy exhibits use kit.rng seeds.
+// or from the source-cited constants below (design/06-apps-somatic.md). Toy demonstrations use kit.rng seeds.
 
 const ID = '06-apps-somatic';
 let K = null;
@@ -546,7 +546,7 @@ function e3C(panel) {
   const EXP = [0.75, 0.1875, 0.046875, 0.01171875, 0.0029296875, 0.0009765625];
   const fig = box(800, 420), btn = K.button('Deal 200 more', () => deal());
   panel.append(row(btn, E('span', { class: 'ex-small' }, 'up to 1,000 sequences')), scroller(fig));
-  cap(panel, 'In random sequence most windows have no possible stem and long stems are rare. That is why the long-stem bins in the next exhibit hold few windows. Dashed lines: the share expected when each pair matches with probability 1/4.');
+  cap(panel, 'In random sequence most windows have no possible stem and long stems are rare. That is why the long-stem bins in step 4 hold few windows. Dashed lines: the share expected when each pair matches with probability 1/4.');
   function deal() {
     sample = [];
     for (let i = 0; i < 200; i++) {
@@ -893,7 +893,7 @@ function e6B(panel) {
   let t = 0, anim = null;
   const fig = box(1000, 520);
   panel.append(row(K.button('Overlay and cancel', () => { if (anim) anim.cancel(); anim = K.animate(900, (v) => { t = v; draw(); }); }), K.button('Reset', () => { if (anim) anim.cancel(); t = 0; draw(); })), scroller(fig, 'wide-wrap'),
-    small('Arcs are statistical associations, not physical contacts. The fade is an illustration of cancelling (it fades pairs that are strong in both cohorts and absent from the contrast list); the real test is the grid subtraction in the other tab. Hover an arc for its G².'));
+    small('Arcs are statistical associations, not physical contacts. The fade is an illustration of cancelling (it fades pairs that are strong in both cohorts and absent from the contrast list); the real test is the grid subtraction in Demonstration 1. Hover an arc for its G².'));
   cap(panel, 'Both processes show the hairpin pairs spanning the mutated base. In the direct comparison those cancel, and what is left lies almost entirely downstream, from +2 to +7.');
   const inDD = (a, b) => E6_DD.some((d) => d[0] === a && d[1] === b);
   const inBoth = (a, b) => E6_SBS2.some((d) => d[0] === a && d[1] === b) && E6_SBS13.some((d) => d[0] === a && d[1] === b);
@@ -937,8 +937,8 @@ function e6C(panel) {
 const E7 = [
   { lab: 'all windows; assignment probability ≥ 0.70', sieve: null, n2: 98283, n13: 98453, q80: 29.24, nsig: 16, g23: 838.5, g67: 111.8 },
   { lab: 'probability ≥ 0.95, only the 49 tumours with heavy APOBEC mutation', sieve: 'possible contamination', n2: 85064, n13: 123377, q80: 29.32, nsig: 19, g23: 1010.0, g67: 117.7 },
-  { lab: 'step 1, and no possible stem', sieve: 'hairpins', n2: 39124, n13: 60129, q80: 29.02, nsig: 9, g23: 458.6, g67: 62.4 },
-  { lab: 'step 2, and centre triplet TCA only', sieve: 'triplet mix', n2: 24163, n13: 22555, q80: 29.17, nsig: 7, g23: 161.9, g67: 49.4 },
+  { lab: 'stage 1, and no possible stem', sieve: 'hairpins', n2: 39124, n13: 60129, q80: 29.02, nsig: 9, g23: 458.6, g67: 62.4 },
+  { lab: 'stage 2, and centre triplet TCA only', sieve: 'triplet mix', n2: 24163, n13: 22555, q80: 29.17, nsig: 7, g23: 161.9, g67: 49.4 },
 ];
 const per1k = (s, g = s.g23) => (1000 * g) / (s.n2 + s.n13);
 function e7A(panel) {
@@ -947,7 +947,7 @@ function e7A(panel) {
   const fig = box(1000, 600), holder = E('div'), wrap = scroller(fig, 'wide-wrap');
   panel.append(holder, small('"Per 1,000 mutations" is derived here as 1000 × G² ÷ (SBS2 + SBS13 mutations): a rough size measure that does not grow with sample size.'));
   K.stepper(holder, E7.map((s, i) => ({ title: i === 0 ? 'Start' : 'Sieve: ' + s.sieve, text: i === 0 ? 'The full contrast.' : i === 1 ? 'Re-extracted with a stricter rule: keep only mutations assigned with probability ≥ 0.95 in heavily mutated tumours.' : i === 2 ? 'Keep only windows with no possible stem.' : 'Keep only windows whose centre is TCA.', enter: (st) => { if (!st.contains(wrap)) st.append(wrap); draw(i); } })));
-  cap(panel, 'Each sieve removes the windows through which one dull explanation could act. The (+2,+3) statistic falls as windows are removed, because it depends on sample size, but it stays far above the threshold (tick), and the size per 1,000 mutations stays in the same range. The difference is not explained by contamination, hairpins or triplet mix.');
+  cap(panel, 'Each sieve strips out a competing confounder. Raw G² drops as windows are removed, yet (+2,+3) stays far above the threshold (tick) and steady per 1,000 mutations—ruling out contamination, hairpins, and triplet mix.');
   function dots(g, x, y, n, col) { for (let j = 0; j < n; j++) g.append(S('circle', { cx: x + (j % 20) * 9, cy: y + Math.floor(j / 20) * 9, r: 3, fill: col })); }
   function draw(step) {
     if (anim) anim.cancel();
@@ -988,7 +988,7 @@ function e7B(panel) {
   let mode = 0;
   const fig = box(1000, 420);
   panel.append(seg(['G²', 'per 1,000 mutations (derived)'], (i) => { mode = i; draw(); }, 0, 'measure').el, scroller(fig, 'wide-wrap'));
-  cap(panel, 'All four states side by side. The (+2,+3) difference stays far above the threshold at every step; per 1,000 mutations it stays in the same range. Lower row: the (+6,+7) pair.');
+  cap(panel, 'All four states side by side. The (+2,+3) difference stays far above the threshold at every stage; per 1,000 mutations it stays in the same range. Lower row: the (+6,+7) pair.');
   function draw() {
     clear(fig);
     const y = mode === 0 ? logs(10, 2000, 280, 40) : lin(0, 6, 280, 40);
@@ -1001,7 +1001,7 @@ function e7B(panel) {
       if (mode === 0) { fig.append(S('line', { x1: x - 10, x2: x + 80, y1: y(s.q80), y2: y(s.q80), stroke: 'var(--ink)', 'stroke-dasharray': '4 3' })); fig.append(T(x + 84, y(s.q80) + 4, 'threshold', { 'font-size': 9 })); }
       fig.append(T(x + 100, 70, `SBS2 ${fi(s.n2)}`, { 'font-size': 10, fill: 'var(--accent)' }));
       fig.append(T(x + 100, 84, `SBS13 ${fi(s.n13)}`, { 'font-size': 10, fill: 'var(--accent-2)' }));
-      fig.append(T(x - 10, 300, `step ${i}${s.sieve ? ': ' + s.sieve : ''}`, { 'font-size': 11, 'font-weight': 600 }));
+      fig.append(T(x - 10, 300, `stage ${i}${s.sieve ? ': ' + s.sieve : ''}`, { 'font-size': 11, 'font-weight': 600 }));
       for (let j = 0; j < s.nsig; j++) fig.append(S('circle', { cx: x + (j % 10) * 9, cy: 316 + Math.floor(j / 10) * 9, r: 3, fill: 'var(--good)' }));
       fig.append(T(x + 96, 320, `${s.nsig} pairs above threshold`, { 'font-size': 9.5, class: 'muted-t' }));
       const v67 = mode === 0 ? s.g67 : per1k(s, s.g67), w67 = mode === 0 ? (Math.log10(v67) - 1) * 60 : v67 * 60;
@@ -1015,7 +1015,7 @@ function e7C(panel, D) {
   tagRow(panel, { text: 'SBS2 against SBS13, (+2,+3), step 0 and step 1' });
   const fig = box(720, 300);
   panel.append(E('div', { class: 'ex-narrow3' }, fig));
-  compare16(fig, { title: 'step 0 (probability ≥ 0.70)', cells: D.grids.DD_p2p3.cells, sub: ['G² ' + fx(D.grids.DD_p2p3.g2, 1)] }, { title: 'step 1 (≥ 0.95, heavy APOBEC)', cells: D.grids.DDp95_p2p3.cells, sub: ['G² ' + fx(D.grids.DDp95_p2p3.g2, 1)] }, { scale: 0.38, axes: ['+2', '+3'], xLab: 'step 0 cell', yLab: 'step 1 cell' });
+  compare16(fig, { title: 'stage 0 (probability ≥ 0.70)', cells: D.grids.DD_p2p3.cells, sub: ['G² ' + fx(D.grids.DD_p2p3.g2, 1)] }, { title: 'stage 1 (≥ 0.95, heavy APOBEC)', cells: D.grids.DDp95_p2p3.cells, sub: ['G² ' + fx(D.grids.DDp95_p2p3.g2, 1)] }, { scale: 0.38, axes: ['+2', '+3'], xLab: 'stage 0 cell', yLab: 'stage 1 cell' });
   cap(panel, 'Tightening the assignment rule leaves the 16-cell pattern almost unchanged. Contamination would be expected to weaken it. Hover a cell to find its point. This view covers only the first of the three controls.');
 }
 
@@ -1302,7 +1302,7 @@ function e10B(panel, L) {
   let ci = 0, asDots = true;
   const fig = box(1000, 460), info = E('p', { class: 'ex-readout', 'aria-live': 'polite' });
   panel.append(seg(LAD_COH, (i) => { ci = i; draw(); }, 0, 'cohort').el, check('show hits as dots (off: as numbers)', (v) => { asDots = v; draw(); }, true).el, scroller(fig, 'wide-wrap'), info);
-  cap(panel, 'Moving right, tables get bigger by a factor of 16 per step. Predictive gain levels off after the 7-mer or 9-mer and can dip, because million-entry tables are starved of data. The diamond is the small model: fewer numbers than the 7-mer, more gain than the 11-mer. Under each point: single-position hits (orange) and pair hits (grey) as dots, and the total weight.');
+  cap(panel, 'Moving right, tables get bigger by a factor of 16 per rung. Predictive gain levels off after the 7-mer or 9-mer and can dip, because million-entry tables are starved of data. The diamond is the small model: fewer numbers than the 7-mer, more gain than the 11-mer. Under each point: single-position hits (orange) and pair hits (grey) as dots, and the total weight.');
   function draw() {
     const c = LAD_COH[ci], rows = L.cohorts[c];
     ladTag(tag, L, c);
@@ -1382,14 +1382,235 @@ async function mount(m, spec) {
     K.optionTabs(m, spec.options.map(([label, fn]) => ({ label, render: (panel) => fn(panel, data, shared) })));
   } catch (e) {
     console.error(ID, e);
-    m.append(E('p', { class: 'sec-error' }, 'This exhibit could not load its data (' + e.message + ').'));
+    m.append(E('p', { class: 'sec-error' }, 'This step could not load its data (' + e.message + ').'));
   }
 }
+
+// Steps: every <details class="step"> starts closed; its demonstrations are built the first time it opens
+// (no IntersectionObserver, so "Open all", deep links and breadcrumbs all render them).
+const HASH = /^#06-apps-somatic\/([\w-]+)$/;
+function wireSteps(root) {
+  const steps = [...root.querySelectorAll('details.step[data-step]')];
+  const built = new WeakSet();
+  const build = (det) => {
+    if (built.has(det)) return;
+    built.add(det);
+    det.querySelectorAll('[data-mount]').forEach((m) => { const spec = EXHIBITS[m.getAttribute('data-mount')]; if (spec) mount(m, spec); });
+  };
+  steps.forEach((d) => { d.addEventListener('toggle', () => { if (d.open) build(d); }); if (d.open) build(d); });
+  root.querySelectorAll('[data-steps]').forEach((b) => b.addEventListener('click', () => {
+    const open = b.getAttribute('data-steps') === 'open';
+    steps.forEach((d) => { d.open = open; });
+  }));
+  const go = (key) => {
+    const d = root.querySelector(`details.step[data-step="${key}"]`);
+    if (!d) return false;
+    const panel = root.closest('details');
+    if (panel && !panel.open) panel.open = true;
+    d.open = true;
+    build(d);
+    setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'instant' }), 0);
+    return true;
+  };
+  root.querySelectorAll('a[data-goto]').forEach((a) => a.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const key = a.getAttribute('data-goto');
+    if (go(key)) { try { history.replaceState(null, '', `#${ID}/${key}`); } catch { /* file:// or sandbox */ } }
+  }));
+  const fromHash = () => { const mm = HASH.exec(location.hash); if (mm) go(mm[1]); };
+  addEventListener('hashchange', fromHash);
+  fromHash();
+}
+
+// ---------- findings cards (data/findings.json; sources inside the file and in NOTES.md) ----------
+// Arc style follows shared/hero-fig.js: ruler, dark anchor box, grey matched boxes at ±1, half-ellipse arcs.
+function fRuler(g, X, y, lo, hi, letter, o = {}) {
+  g.append(S('line', { x1: X(lo - 0.3), y1: y, x2: X(hi + 0.3), y2: y, stroke: 'var(--ink)', 'stroke-width': 1.1 }));
+  const u = X(1) - X(0);
+  for (let p = lo; p <= hi; p++) {
+    if (p === 0) {
+      const b = Math.max(12, Math.min(18, u * 1.1));
+      g.append(S('rect', { x: X(0) - b / 2, y: y - b / 2, width: b, height: b, rx: 2.5, fill: 'var(--ink)' }),
+        T(X(0), y + b * 0.3, letter, { 'text-anchor': 'middle', 'font-size': (b * 0.7).toFixed(1), 'font-weight': 700, fill: 'var(--bg)' }));
+    } else if (p === 1 || p === -1) {
+      const b = Math.max(6, Math.min(14, u * 0.62));
+      g.append(S('rect', { x: X(p) - b / 2, y: y - b * 0.4, width: b, height: b * 0.8, rx: 1.5, fill: 'var(--surface-2)', stroke: 'var(--muted)', 'stroke-width': 0.8 }));
+    } else if (o.every || p % 5 === 0) {
+      g.append(S('line', { x1: X(p), y1: y - 3.5, x2: X(p), y2: y + 3.5, stroke: 'var(--ink)', 'stroke-width': 0.9 }));
+    }
+  }
+  (o.labels || []).forEach((p) => g.append(T(X(p), y + (o.ly || 17), P(p), { 'text-anchor': 'middle', 'font-size': o.fs || 11, fill: o.lfill || 'var(--muted)', 'font-weight': o.lw || null })));
+}
+function fArc(g, xa, xb, y, h, up, attrs, title, onHover) {
+  const p = S('path', { d: `M${xa.toFixed(1)} ${y} A ${((xb - xa) / 2).toFixed(1)} ${h.toFixed(1)} 0 0 ${up ? 1 : 0} ${xb.toFixed(1)} ${y}`,
+    fill: 'none', 'stroke-linecap': 'round', class: 'hero-arc', ...attrs }, S('title', {}, title));
+  if (onHover) ['pointerenter', 'focus', 'click'].forEach((ev) => p.addEventListener(ev, onHover));
+  g.append(p);
+  return p;
+}
+function fSvg(w, h, cls, label) { return S('svg', { viewBox: `0 0 ${w} ${h}`, class: 'f6-svg ' + cls, role: 'img', 'aria-label': label }); }
+function fReadout(text) { return E('p', { class: 'f6-readout', 'aria-live': 'polite' }, text); }
+const g2s = (g) => (g >= 1000 ? f1c(g) : fx(g, 1));
+
+// The atlas (Fig. 4a): one row per contrast, common log-G² scale as in python/paper_figs/fig4_atlas.py.
+const ATLAS_LOG = [1.45, 3.45];
+const atlasFrac = (g) => Math.min(1, Math.max(0.08, (Math.log10(Math.max(g, 28)) - ATLAS_LOG[0]) / (ATLAS_LOG[1] - ATLAS_LOG[0])));
+function plotAtlas(host, F) {
+  const W = 1000, ROW = 78, TOP = 6, HMAX = 54, PER = 6, legY = TOP + PER * ROW + 22, H = legY + 58;
+  const root = fSvg(W, H, 'f6-atlas', 'Arc maps of linked position pairs for eleven mutational processes, each compared with a baseline process, and an empty row for two clock-like processes compared directly');
+  const readout = fReadout('Hover or tap an arc to see the pair and its score.');
+  const hOf = (g) => ((0.14 + 0.95 * atlasFrac(g)) / 1.09) * HMAX;
+  F.atlas.forEach((c, i) => {
+    const col = Math.floor(i / PER), r = i % PER, x0 = col * 508, y0 = TOP + r * ROW, ctl = c.key === 'SBS1';
+    const L = x0 + 172, Rx = x0 + 474, X = (o) => L + ((o + 15) * (Rx - L)) / 30, Y = y0 + ROW - 14;
+    const g = S('g', {});
+    if (ctl) g.append(S('rect', { x: x0, y: y0 + 4, width: 492, height: ROW - 2, rx: 6, fill: 'var(--surface-2)' }));
+    g.append(T(x0 + 8, y0 + 30, ctl ? 'SBS1 vs SBS5' : c.key, { 'font-size': 15, 'font-weight': 700, fill: ctl ? 'var(--ink)' : 'var(--accent)' }));
+    g.append(T(x0 + 8, y0 + 47, ctl ? 'two clock-like processes' : c.what, { 'font-size': 12, fill: 'var(--ink)' }));
+    g.append(T(x0 + 8, y0 + 63, ctl ? '0 pairs: nothing differs' : `${c.n_sig} pair${c.n_sig === 1 ? '' : 's'} · against ${c.baseline}`, { 'font-size': 12, fill: 'var(--muted)' }));
+    const say = (a, b, v) => () => { readout.textContent = `${c.key}${c.assay === 'WES' ? ' (exomes)' : ''} against ${c.baseline}: positions ${P(a)} and ${P(b)}, contrast G² = ${g2s(v)} (${fi(c.n_a)} mutations)`; };
+    for (const [a, b, v] of c.pairs) {
+      const f = atlasFrac(v);
+      fArc(g, X(a), X(b), Y - 5, hOf(v), true, { stroke: 'var(--accent)', 'stroke-width': (0.7 + 2.1 * f).toFixed(2), opacity: (0.35 + 0.6 * f).toFixed(2) },
+        `${c.key} ${pl(a, b)}: G² ${g2s(v)}`, say(a, b, v));
+    }
+    fRuler(g, X, Y, -15, 15, c.mut, { labels: r === PER - 1 ? [-15, -10, -5, 5, 10, 15] : [], ly: 18 });
+    root.append(g);
+  });
+  // legend: shared arc-height scale and how to read the ruler
+  root.append(T(8, legY + 22, 'Dark box: the mutated base (C or T). Grey boxes at −1 and +1 are matched to the controls, so not scanned.', { 'font-size': 12, fill: 'var(--muted)' }));
+  root.append(T(8, legY + 40, 'Positions −15 to +15. Rows: tumours outside PCAWG; POLE from exomes, the rest from whole genomes.', { 'font-size': 12, fill: 'var(--muted)' }));
+  const LX = (o) => 760 + o * 10.6;
+  root.append(T(W - 4, legY + 2, 'arc height: contrast G², one scale for all rows', { 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted)' }));
+  [[50, 0], [200, 7], [800, 14]].forEach(([v, c]) => {
+    fArc(root, LX(c - 2), LX(c + 2), legY + 50, hOf(v), true, { stroke: 'var(--muted)', 'stroke-width': (0.7 + 2.1 * atlasFrac(v)).toFixed(2) }, `G² ${v}`);
+    root.append(T(LX(c + 2) + 5, legY + 50, String(v), { 'font-size': 12, fill: 'var(--muted)' }));
+  });
+  host.append(E('div', { class: 'f6-scroll' }, root), readout);
+}
+
+// SBS2 against SBS13 (Fig. 3e,f): contrast arcs above, the cancelled hairpin pair below, the persistence ladder underneath.
+function plotContrast(host, F) {
+  const C = F.contrast, W = 480, H = 350, Y = 136, X = (o) => 240 + o * 24;
+  const root = fSvg(W, H, 'f6-small', 'Pairs that differ between SBS2 and SBS13 lie downstream of the mutation; the shared hairpin pair cancels; the strongest difference survives the removal of hairpins');
+  const readout = fReadout('Hover or tap an arc.');
+  const max = Math.max(...C.pairs.map((p) => p[2]));
+  const hOf = (g) => 16 + (104 * (Math.log10(Math.max(g, 25)) - 1.4)) / (Math.log10(max) - 1.4);
+  for (const [a, b, g] of C.pairs) {
+    if (Math.abs(a) > 9 || Math.abs(b) > 9) continue;
+    const down = a >= 2, f = Math.pow(g / max, 0.45);
+    fArc(root, X(a), X(b), Y - 6, hOf(g), true, { stroke: down ? 'var(--accent)' : 'var(--muted)', 'stroke-width': (1 + 3 * f).toFixed(2), opacity: down ? 0.9 : 0.7 },
+      `${pl(a, b)}: contrast G² ${g2s(g)}`, () => { readout.textContent = `SBS2 against SBS13: positions ${P(a)} and ${P(b)}, contrast G² = ${g2s(g)}${down ? ' (downstream)' : ''}`; });
+  }
+  fArc(root, X(-4), X(2), Y + 6, 26, false, { stroke: 'var(--muted)', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, `(−4,+2): contrast G² ${fx(C.m4p2_g2, 1)}`,
+    () => { readout.textContent = `(−4,+2), the hairpin pair: strong in both signatures, so it cancels (contrast G² = ${fx(C.m4p2_g2, 1)})`; });
+  fRuler(root, X, Y, -9, 9, 'C', { every: true, labels: [-8, -4, 2, 4, 8], ly: 50, fs: 12 });
+  root.append(T(X(3) + 8, Y - 6 - hOf(max) + 12, `(+2,+3)  G² ${g2s(max)}`, { 'font-size': 13, 'font-weight': 700, fill: 'var(--accent)' }));
+  root.append(T(X(-9), 18, 'SBS2 against SBS13, compared directly', { 'font-size': 12.5, 'font-weight': 700, fill: 'var(--ink)' }));
+  root.append(T(X(-9), 34, `${C.pairs.length} pairs differ`, { 'font-size': 12, fill: 'var(--muted)' }));
+  root.append(T(X(-1), Y + 68, `shared hairpin pair (−4,+2) cancels: G² ${fx(C.m4p2_g2, 0)}`, { 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)' }));
+  const by = 226, bx = 186, bw = (v) => (v / 1100) * 220;
+  root.append(T(0, by - 4, '(+2,+3) signal across confounder sieves', { 'font-size': 12.5, 'font-weight': 700, fill: 'var(--ink)' }));
+  const labs = ['all mutations', 'strict APOBEC tumours', '… and no possible hairpin', '… and TCA sites only'];
+  C.ladder.forEach((s, i) => {
+    const y = by + 10 + i * 22;
+    root.append(T(bx - 8, y + 12, labs[i], { 'text-anchor': 'end', 'font-size': 12, fill: 'var(--ink)' }));
+    root.append(S('rect', { x: bx, y, width: bw(s.g2), height: 15, rx: 2, fill: 'var(--accent)', 'fill-opacity': i ? 0.75 : 1 }));
+    root.append(T(bx + bw(s.g2) + 6, y + 12, g2s(s.g2), { 'font-size': 12, fill: 'var(--ink)' }));
+  });
+  root.append(T(bx - 8, by + 10 + 4 * 22 + 12, 'SBS1 vs SBS5 (control)', { 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted)' }));
+  root.append(T(bx, by + 10 + 4 * 22 + 12, `${C.sbs1_vs_sbs5_nsig} pairs`, { 'font-size': 12, fill: 'var(--muted)' }));
+  host.append(root, readout);
+}
+
+// SBS17 wave (Fig. 4d): three small multiples on one y scale, with the stored best-fit sinusoid (|offset| 4-75).
+function plotWave(host, F) {
+  const Wv = F.wave.cohorts, W = 480, STEP = 84, TOP = 14, H = TOP + 3 * STEP + 30, LIM = 0.3, HALF = 28;
+  const root = fSvg(W, H, 'f6-small', 'A/T preference around SBS17b and SBS28 mutations rises and falls about every 10.3 bases out to 75 bases; the SBS3 control is flat');
+  const X = (o) => 14 + ((o + 75) * 452) / 150;
+  const rows = [['SBS17b', 'SBS17b', 'var(--accent)'], ['SBS28', 'SBS28', 'var(--accent)'], ['SBS3_T', 'SBS3 (control)', 'var(--muted)']];
+  rows.forEach(([k, lab, col], i) => {
+    const c = Wv[k], b = c.best, y0 = TOP + i * STEP + 34, Yv = (v) => y0 - (Math.max(-LIM, Math.min(LIM, v)) / LIM) * HALF;
+    const fitTxt = k === 'SBS3_T' ? `no clear repeat (best fit R² ${fx(b.r2, 2)})` : `repeat ${fx(b.period_bp, 2)} bp, fit R² ${fx(b.r2, 2)}`;
+    root.append(T(14, y0 - HALF - 6, lab, { 'font-size': 13, 'font-weight': 700, fill: col === 'var(--muted)' ? 'var(--ink)' : col }),
+      T(14 + (k === 'SBS3_T' ? 112 : 62), y0 - HALF - 6, fitTxt, { 'font-size': 12, fill: 'var(--muted)' }));
+    root.append(S('line', { x1: X(-75), x2: X(75), y1: y0, y2: y0, stroke: 'var(--line)' }));
+    [c.pts.filter((p) => p[0] < 0), c.pts.filter((p) => p[0] > 0)].forEach((side) => root.append(S('polyline', { points: side.map(([x, v]) => `${X(x).toFixed(1)},${Yv(v).toFixed(1)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': 1.4, 'stroke-linejoin': 'round' })));
+    if (k !== 'SBS3_T') {
+      const w = (2 * Math.PI) / b.period_bp, f = (x) => b.beta[0] + b.beta[1] * Math.cos(w * x) + b.beta[2] * Math.sin(w * x);
+      [[-75, -4], [4, 75]].forEach(([lo, hi]) => { let d = ''; for (let x = lo; x <= hi; x += 0.5) d += (x === lo ? 'M' : 'L') + X(x).toFixed(1) + ',' + Yv(f(x)).toFixed(1); root.append(S('path', { d, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.1, 'stroke-dasharray': '3 3', opacity: 0.8 })); });
+    }
+    root.append(S('rect', { x: X(-3.5), y: y0 - 6, width: X(3.5) - X(-3.5), height: 12, rx: 2, fill: 'var(--ink)' }));
+  });
+  const yb = TOP + 3 * STEP + 2;
+  [-75, -50, -25, 0, 25, 50, 75].forEach((p) => root.append(T(X(p), yb, p === 0 ? 'mutated T' : P(p), { 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)' })));
+  root.append(T(W / 2, yb + 18, 'solid: A/T excess, mutated against controls · dashed: fitted wave · clipped at ±0.3', { 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' }));
+  host.append(root);
+}
+
+// Stem series (Fig. 3c): odds ratio against stem length, log scale, 95% intervals.
+function plotStems(host, F) {
+  const S5 = F.stems, W = 480, H = 270, x = (k) => 66 + k * 58, y = logs(0.8, 5, 222, 22);
+  const root = fSvg(W, H, 'f6-small', 'Mutation odds rise with possible stem length for SBS2 and SBS13 and stay flat for SBS5');
+  const readout = fReadout('Hover or tap a point.');
+  [1, 2, 4].forEach((v) => { root.append(S('line', { x1: 50, x2: 362, y1: y(v), y2: y(v), stroke: v === 1 ? 'var(--muted)' : 'var(--line)', 'stroke-dasharray': v === 1 ? '5 4' : null })); root.append(T(44, y(v) + 4, v + '×', { 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted)' })); });
+  ['none', '1', '2', '3', '4', '5+'].forEach((l, k) => root.append(T(x(k), 242, l, { 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--ink)' })));
+  root.append(T(x(2.5), 262, 'possible stem pairs, counted outwards from (−3,+1)', { 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)' }));
+  root.append(T(50, 12, 'mutation odds against no stem', { 'font-size': 12, fill: 'var(--muted)' }));
+  const series = [['nonPCAWG_SBS5C', 'SBS5 (control)', 'var(--muted)', 6, '5 4'], ['nonPCAWG_SBS13', 'SBS13', 'var(--accent-2)', 0, null], ['nonPCAWG_SBS2', 'SBS2', 'var(--accent)', -6, null]];
+  series.forEach(([k, lab, col, dx, dash]) => {
+    const rows = S5[k], pts = rows.map((r) => [x(r.L) + dx, y(r.or)]);
+    root.append(S('polyline', { points: pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-dasharray': dash }));
+    rows.forEach((r, i) => {
+      if (r.L > 0) root.append(S('line', { x1: pts[i][0], x2: pts[i][0], y1: y(r.ci95[0]), y2: y(r.ci95[1]), stroke: col, 'stroke-width': 1.5 }));
+      const say = () => { readout.textContent = `${lab}, ${r.L === 5 ? '5 or more' : r.L} stem pair${r.L === 1 ? '' : 's'}: ${fx(r.or, 2)}×${r.L ? ` (95% interval ${fx(r.ci95[0], 2)}–${fx(r.ci95[1], 2)})` : ' (reference)'}, ${fi(r.fg)} mutated windows`; };
+      const c = S('circle', { cx: pts[i][0], cy: pts[i][1], r: 4.2, fill: col, class: 'clickable' }, S('title', {}, `${lab}: ${fx(r.or, 2)}×`));
+      ['pointerenter', 'click'].forEach((ev) => c.addEventListener(ev, say));
+      root.append(c);
+    });
+    const last = rows[rows.length - 1];
+    root.append(T(370, y(last.or) + (k === 'nonPCAWG_SBS2' ? -2 : k === 'nonPCAWG_SBS13' ? 12 : 4), `${lab} ${fx(last.or, 2)}×`, { 'font-size': 12.5, 'font-weight': k === 'nonPCAWG_SBS5C' ? 400 : 700, fill: col }));
+  });
+  host.append(root, readout);
+}
+
+// Shared baseline (Fig. 1h, lower half): SBS5 against background, then SBS1 against SBS5 directly.
+function plotBaseline(host, F) {
+  const B = F.baseline_sbs5, W = 480, H = 222, X = (o) => 240 + o * 13.6, Y1 = 104, Y2 = 186;
+  const root = fSvg(W, H, 'f6-small', 'Six weak linked pairs around clock-like SBS5 mutations, and none when SBS1 is compared directly with SBS5');
+  const readout = fReadout('Hover or tap an arc.');
+  const max = Math.max(...B.map((p) => p[2]));
+  root.append(T(X(-15.3), 16, `SBS5 against matched background: ${B.length} pairs`, { 'font-size': 12.5, 'font-weight': 700, fill: 'var(--ink)' }));
+  for (const [a, b, g] of B) {
+    fArc(root, X(a), X(b), Y1 - 6, 14 + 52 * (g / max), true, { stroke: 'var(--muted)', 'stroke-width': 2.2, opacity: 0.9 }, `${pl(a, b)}: G² ${fx(g, 1)}`,
+      () => { readout.textContent = `SBS5 against background: positions ${P(a)} and ${P(b)}, G² = ${fx(g, 1)}`; });
+  }
+  fRuler(root, X, Y1, -15, 15, 'C', {});
+  root.append(T(X(-15.3), Y2 - 32, 'SBS1 against SBS5, compared directly: 0 pairs', { 'font-size': 12.5, 'font-weight': 700, fill: 'var(--ink)' }));
+  fRuler(root, X, Y2, -15, 15, 'C', { labels: [-15, -10, -5, 5, 10, 15], ly: 20, fs: 12 });
+  host.append(root, readout);
+}
+const FPLOTS = { atlas: plotAtlas, contrast: plotContrast, wave: plotWave, stems: plotStems, baseline: plotBaseline };
+async function drawFindings(root) {
+  const hosts = [...root.querySelectorAll('[data-fplot]')];
+  if (!hosts.length) return;
+  let F;
+  try { F = await loadData('findings.json'); } catch (e) {
+    console.error(ID, e);
+    hosts.forEach((h) => h.append(E('p', { class: 'sec-error' }, 'The data for this plot could not be loaded (' + e.message + ').')));
+    return;
+  }
+  hosts.forEach((h) => {
+    try { FPLOTS[h.getAttribute('data-fplot')](h, F); } catch (e) {
+      console.error(ID, e);
+      h.append(E('p', { class: 'sec-error' }, 'This plot could not be drawn (' + e.message + ').'));
+    }
+  });
+}
+
 export function init(root, kit) {
   K = kit;
   if (!root || !kit) return;
-  root.querySelectorAll('[data-mount]').forEach((m) => {
-    const spec = EXHIBITS[m.getAttribute('data-mount')];
-    if (spec) K.onVisible(m, () => { mount(m, spec); });
-  });
+  wireSteps(root);
+  return drawFindings(root);
 }

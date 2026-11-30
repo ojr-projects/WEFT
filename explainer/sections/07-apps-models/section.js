@@ -24,8 +24,8 @@ export async function init(root, kit) {
   let uid = 0;
   let D;
   try {
-    const [g22, gcf, mb, sp] = await Promise.all(['germline_chr22', 'germline_confirm', 'chr18_mb', 'splicing'].map((f) => kit.loadJson(ID, `data/${f}.json`)));
-    D = { g22, gcf, mb, sp };
+    const [g22, gcf, mb, sp, fd] = await Promise.all(['germline_chr22', 'germline_confirm', 'chr18_mb', 'splicing', 'findings'].map((f) => kit.loadJson(ID, `data/${f}.json`)));
+    D = { g22, gcf, mb, sp, fd };
   } catch (e) {
     root.prepend(el('p', { class: 'sec-error' }, 'The data for this section could not be loaded: ' + e.message));
     return;
@@ -113,7 +113,7 @@ export async function init(root, kit) {
     } else if (o.n != null) {
       kids.push(row(3, 'Information', `${fmt.int(o.n)} sites`, el('div', { class: 's7-cl' }, 'weight not stored for this run')));
     }
-    if (o.fit != null) kids.push(row(4, 'Ranking score', fmt(o.fit, 2), null));
+    if (o.fit != null) kids.push(row(4, 'Ranking score', fmt(o.fit, o.fit > 0.99 ? 3 : 2), null));
     if (o.foot) kids.push(el('div', { class: 's7-cl' }, o.foot));
     return el('div', { class: 's7-card' }, kids);
   }
@@ -1308,7 +1308,7 @@ export async function init(root, kit) {
     draw();
   }
   function exAssay(host) {
-    const A = D.sp.assay, Au = D.sp.assay_auditor;
+    const A = D.sp.assay, Au = D.sp.assay_auditor, Wg = D.fd.wong;
     const gtM = A.gt_maxent_ge.r2, gtS = A.gt_spliceai_prob_ge.r2, gcS = A.gc_spliceai_prob_ge.r2;
     tabs(host, [
       ['squares of spread', (p) => {
@@ -1327,16 +1327,16 @@ export async function init(root, kit) {
             g.append(T(x, base + 14, label, { 'font-size': 9, fill: V('muted') }));
             s.append(g);
           };
-          sq(20, F, gtM, V('muted'), 'MaxEntScan', false); sq(160, F, gtS, V('accent'), 'SpliceAI', false); sq(300, F, Au.gt_pair_r2, V('muted'), 'trained on the assay (pairs)*', true);
-          sq(450, side, gcS, V('accent'), 'SpliceAI', false); sq(450 + side + 16, side, 0, V('muted'), 'trained on the assay*', true, Au.gc_pair_r2);
-          s.append(T(20, 290, '* quick fit by the independent auditor (docs/interim_audit.md steer 14), not a repository result', { 'font-size': 9, fill: V('muted') }));
+          sq(20, F, gtM, V('muted'), 'MaxEntScan', false); sq(160, F, gtS, V('accent'), 'SpliceAI', false); sq(300, F, Wg.GT.R2_GE_Pairwise, V('muted'), 'trained on the assay (pairs)*', true);
+          sq(450, side, gcS, V('accent'), 'SpliceAI', false); sq(450 + side + 16, side, Wg.GC.R2_GE_Pairwise, V('muted'), 'trained on the assay*', true);
+          s.append(T(20, 290, `* the repository's pair model fitted to the assay; an independent quick fit by the auditor reached ${Au.gt_pair_r2} (GT) and ${Au.gc_pair_r2[0]}–${Au.gc_pair_r2[1]} (GC)`, { 'font-size': 9, fill: V('muted') }));
           holder.replaceChildren(s);
           prompt.textContent = sized ? `Sized by spread: the GC square has ${fmt.pct(Au.var_gc / Au.var_gt, 0)} of the GT square’s area (outcome variance ${Au.var_gc} against ${Au.var_gt}).` : 'Now size the squares by how much spread there is.';
         }
         const target = () => (sized ? 120 * Math.sqrt(Au.var_gc / Au.var_gt) : 120);
         const tg = choice('Squares', [[false, 'Equal-size squares'], [true, 'Sized by spread']], sized, (v) => { sized = v; if (anim) anim.cancel(); const from = side, to = target(); anim = kit.animate(500, (t) => { side = from + (to - from) * t; draw(); }); });
         p.append(tg.el, prompt, holder,
-          cap('Real data. Each square is the spread in measured splicing across versions; the filled part is what a predictor accounts for. On GT versions SpliceAI, never trained on the assay, fills as much as a model trained on it. On GC versions nobody fills much, and the square itself is small. Below: the single positions where SpliceAI’s residuals are over the bar.'));
+          cap('Real data. Each square is the spread in measured splicing across versions; the filled part is what a predictor accounts for. On GT versions SpliceAI, never trained on the assay, fills nearly as much as a model trained on it. On GC versions nobody fills much, and the square itself is small. Below: the single positions where SpliceAI’s residuals are over the bar.'));
         draw();
         assayStrip(p);
       }],
@@ -1347,38 +1347,41 @@ export async function init(root, kit) {
         [0, 0.25, 0.5, 0.75, 1].forEach((v) => s.append(T(X(v), 194, fmt(v, 2), { 'text-anchor': 'middle', 'font-size': 9, fill: V('muted') })));
         const bar = (g, y, v, label, fill, dashed) => g.append(T(160, y + 12, label, { 'text-anchor': 'end', 'font-size': 10 }), R(X(0), y, X(v) - X(0), 16, { fill: dashed ? 'none' : fill, stroke: dashed ? V('ink') : 'none', 'stroke-dasharray': dashed ? '5 3' : null }), T(X(v) + 6, y + 12, fmt(v, 3), { 'font-size': 10 }));
         s.append(T(10, 16, 'GT versions', { 'font-size': 11, weight: 650 }));
-        bar(layers[0], 24, gtM, 'MaxEntScan', V('muted')); bar(layers[0], 46, gtS, 'SpliceAI', V('accent')); bar(layers[0], 68, Au.gt_pair_r2, 'trained on assay*', null, true);
+        bar(layers[0], 24, gtM, 'MaxEntScan', V('muted')); bar(layers[0], 46, gtS, 'SpliceAI', V('accent')); bar(layers[0], 68, Wg.GT.R2_GE_Pairwise, 'trained on assay*', null, true);
         layers[1].append(T(10, 112, 'GC versions', { 'font-size': 11, weight: 650 }));
         bar(layers[1], 120, gcS, 'SpliceAI', V('accent'));
         const hf = hatch(s, V('muted'));
-        layers[2].append(T(160, 154, 'trained on assay*', { 'text-anchor': 'end', 'font-size': 10 }), R(X(Au.gc_pair_r2[0]), 142, X(Au.gc_pair_r2[1]) - X(Au.gc_pair_r2[0]), 16, { fill: hf, stroke: V('ink'), 'stroke-dasharray': '5 3' }), T(X(Au.gc_pair_r2[1]) + 6, 154, 'what a model trained on the assay reaches', { 'font-size': 10 }));
+        bar(layers[2], 142, Wg.GC.R2_GE_Pairwise, 'trained on assay*', null, true);
+        layers[2].append(T(160, 176, 'auditor’s quick fit', { 'text-anchor': 'end', 'font-size': 10 }), R(X(Au.gc_pair_r2[0]), 164, X(Au.gc_pair_r2[1]) - X(Au.gc_pair_r2[0]), 16, { fill: hf, stroke: V('ink'), 'stroke-dasharray': '5 3' }), T(X(Au.gc_pair_r2[1]) + 6, 176, `${Au.gc_pair_r2[0]}–${Au.gc_pair_r2[1]}`, { 'font-size': 10 }));
         const k = Math.round(Au.gc_frac_over_10pct * 1000);
-        layers[2].append(T(170, 214, `${k} in 1,000 GC versions are spliced in more than a tenth of the time`, { 'font-size': 10 }));
-        range(0, 999).forEach((i) => layers[2].append(R(170 + (i % 100) * 3, 222 + Math.floor(i / 100) * 3, 2, 2, { fill: i < k ? V('accent') : V('line') })));
-        s.append(...layers, T(10, 266, '* quick fit by the independent auditor (docs/interim_audit.md steer 14)', { 'font-size': 9, fill: V('muted') }));
+        layers[2].append(T(170, 206, `${k} in 1,000 GC versions are spliced in more than a tenth of the time`, { 'font-size': 10 }));
+        range(0, 999).forEach((i) => layers[2].append(R(170 + (i % 100) * 3, 214 + Math.floor(i / 100) * 3, 2, 2, { fill: i < k ? V('accent') : V('line') })));
+        s.append(...layers, T(10, 266, '* the repository’s pair model fitted to the assay (splicing_exports_summary.json); hatched: the auditor’s quick fit (docs/interim_audit.md steer 14)', { 'font-size': 9, fill: V('muted') }));
         kit.stepper(p, [
-          { title: 'GT versions', text: 'SpliceAI, never trained on the assay, is level with a model trained on it.', enter(stage) { if (!s.parentNode) stage.append(s); layers[1].style.display = 'none'; layers[2].style.display = 'none'; } },
-          { title: 'GC versions', text: 'Taken alone, the low GC bar looks like a poor result.', enter(stage) { if (!s.parentNode) stage.append(s); layers[1].style.display = ''; layers[2].style.display = 'none'; } },
-          { title: 'The floor', text: 'A model trained on the assay does little better, and almost no GC versions are spliced: it is the floor.', enter(stage) { if (!s.parentNode) stage.append(s); layers[1].style.display = ''; layers[2].style.display = ''; } },
+          { title: 'GT versions', text: 'SpliceAI, never trained on the assay, is close to level with a model trained on it.', enter(stage) { if (!s.parentNode) stage.append(s); layers[1].style.display = 'none'; layers[2].style.display = 'none'; } },
+          { title: 'GC versions', text: 'SpliceAI accounts for little of the spread on GC versions.', enter(stage) { if (!s.parentNode) stage.append(s); layers[1].style.display = ''; layers[2].style.display = 'none'; } },
+          { title: 'How much is there to explain?', text: 'A model trained on the assay reaches 22%, an independent quick fit 5–13%, and almost no GC versions are spliced at all. There is little to explain, and how much more is possible is uncertain.', enter(stage) { if (!s.parentNode) stage.append(s); layers[1].style.display = ''; layers[2].style.display = ''; } },
         ]);
-        p.append(cap('Real data. Share of spread accounted for. Step through: the low GC bar stops looking like a poor result once you see how little a model trained on the assay itself can do there.'));
+        p.append(cap('Real data. Share of spread accounted for. Step through: the low GC bar has to be read against how little spread there is, and against what a model trained on the assay itself manages.'));
         assayStrip(p);
       }],
     ]);
     host.append(numbers(['Subset', 'versions', 'R²', 'positions over the bar', 'pairs over the bar'],
       [['GT, MaxEntScan', 'gt_maxent_ge'], ['GT, SpliceAI', 'gt_spliceai_prob_ge'], ['GC, SpliceAI', 'gc_spliceai_prob_ge'], ['All, MaxEntScan', 'all_maxent_ge'], ['All, SpliceAI', 'all_spliceai_prob_ge']]
-        .map(([l, k]) => [l, fmt.int(A[k].n), fmt(A[k].r2, 3), `${A[k].sig_o1} / ${A[k].n_o1}`, `${A[k].sig_o2} / ${A[k].n_o2}`]).concat([['All, assay-trained pairwise (repository)', '6,078', fmt(D.sp.assay_repo_pair_r2_all, 3), '—', '—']]),
-      'b2_wong_deepdive.json; p7_splicing_audit_summary.json variance_spectrum.ge_o2; assay-trained GT/GC fits from docs/interim_audit.md steer 14'));
+        .map(([l, k]) => [l, fmt.int(A[k].n), fmt(A[k].r2, 3), `${A[k].sig_o1} / ${A[k].n_o1}`, `${A[k].sig_o2} / ${A[k].n_o2}`]).concat([['All, assay-trained pairwise (repository)', '6,078', fmt(D.sp.assay_repo_pair_r2_all, 3), '—', '—'],
+          ['GT, assay-trained pairwise (repository)', fmt.int(Wg.GT.n), fmt(Wg.GT.R2_GE_Pairwise, 3), '—', '—'], ['GC, assay-trained pairwise (repository)', fmt.int(Wg.GC.n), fmt(Wg.GC.R2_GE_Pairwise, 3), '—', '—'],
+          ['GC, MaxEntScan', fmt.int(Wg.GC.n), fmt(Wg.GC.R2_MaxEntScan_GE_subsetfit, 3), '—', '—']]),
+      'b2_wong_deepdive.json; p7_splicing_audit_summary.json variance_spectrum.ge_o2; repository GT/GC pairwise and GC MaxEntScan from paper_assets/splicing_exports/splicing_exports_summary.json; auditor quick fits from docs/interim_audit.md steer 14'));
   }
 
   // ---------- exhibit 14: gains ----------
   const GAINS = [
-    ['ladder', 'Baymer ladder', 'Decide when adding letters to a rate model stops paying, and see how far from the base the remaining leftover sits, before using the model to ask whether a gene has fewer variants than expected.', 'The leftovers at the widest model are a few per cent. Variant calling could cause them as well as mutation.'],
-    ['cpg', 'Roulette on CpG', 'Check whether a new source of information (here methylation) removes a known leftover, as a test of whether it is the right one to add.', 'One result is read. Roulette’s other residuals are inside its rounding, and it was not held out.'],
-    ['chr18', 'Chromosome 18', 'Flag regions where a sequence-only model’s expected counts should not be trusted, and set up a direct test: place the residual against replication timing or mappability data, or against a second call set.', 'Whether the cause is biological or technical is open. The region cut-offs were chosen after seeing the data.'],
-    ['maxent', 'MaxEntScan', 'Know that letters at −25 to −21 of a 3′ site carry information this score ignores, when using it to judge a variant near a 3′ site. A testable next step is to add a branchpoint term and re-audit.', 'A hit is a difference between real sites and decoys. It is not a measurement of branchpoint use. The 5′ upstream hits may be exon against intron.'],
-    ['planted', 'SpliceAI on hard cases', 'Attach a size to a clean result: no single-pair miss of about 3.3-fold or more at 5′ sites. Plan how many hard cases would be needed to go lower.', 'Says nothing about smaller effects or about effects spread over many positions.'],
-    ['assay', 'Assay comparison', 'Before using a genome-trained model to rank variants for an assay, see at which positions the two disagree.', 'The disagreement includes whatever is special about one gene fragment in one assay. Pair hits there are not interpretable.'],
+    ['ladder', 'Baymer ladder', 'See exactly when widening a k-mer table stops paying—and where remaining error sits—before using expected rates to test genes for constraint.', 'Remaining 9-mer leftovers are a few percent of the rate and could mix mutation with variant calling.'],
+    ['cpg', 'Roulette on CpG', 'Verify directly that adding methylation clears a known blind spot at matched audit power, confirming you added the right covariate.', 'Non-CpG residuals sit inside Roulette’s ~10% rate rounding, and Roulette was not held out on chr22.'],
+    ['chr18', 'Chromosome 18', 'Flag megabase stretches where sequence-only rates break down, setting up direct tests against replication timing, mappability, or an independent call set.', 'Biology vs. variant calling remains open; GC cut-offs were chosen post hoc.'],
+    ['maxent', 'MaxEntScan', 'Warn users scoring 3′ variants that positions −25 to −21 carry splicing signal MaxEntScan ignores—and test adding a branchpoint term.', 'Hits reflect real-vs.-decoy sequence divergence rather than direct branchpoint assays; 5′ upstream hits mix exon and intron.'],
+    ['planted', 'SpliceAI on hard cases', 'Attach a quantitative guarantee to a clean check: no single-pair blind spot ≥3.3× at 5′ sites—and size future benchmarks to push that floor lower.', 'Does not rule out smaller effects or effects diffused across many positions.'],
+    ['assay', 'Assay comparison', 'Pinpoint the exact positions where a genome-trained predictor diverges from a wet-lab splicing assay before using it to rank variants.', 'Disagreements include context specific to one gene fragment and assay; nonlinear calibration leaks single-site offsets into pairs.'],
   ];
   function thumb(kind) {
     const s = S('svg', { viewBox: '0 0 120 40', width: '100%', height: 40, 'aria-hidden': 'true' });
@@ -1391,7 +1394,7 @@ export async function init(root, kit) {
     return s;
   }
   function exGains(host) {
-    const goTo = (k) => { const t = root.querySelector(`.exhibit[data-ex="${k}"]`); if (t) t.scrollIntoView({ behavior: kit.reducedMotion() ? 'auto' : 'smooth', block: 'start' }); };
+    const goTo = (k) => openStep(k, true);
     tabs(host, [
       ['six cards with a hinge', (p) => {
         const limits = [];
@@ -1401,27 +1404,232 @@ export async function init(root, kit) {
           const set = (v) => { lp.hidden = !v; hinge.setAttribute('aria-expanded', String(v)); hinge.textContent = v ? 'Limit ▾' : 'Limit ▸'; };
           hinge.addEventListener('click', () => set(lp.hidden));
           limits.push(set);
-          return el('div', { class: 's7-gcard' }, el('button', { type: 'button', class: 's7-thumb', title: 'Go to the exhibit', onclick: () => goTo(k) }, thumb(k)), el('h4', {}, name), el('p', {}, can), hinge, lp);
+          return el('div', { class: 's7-gcard' }, el('button', { type: 'button', class: 's7-thumb', title: `Open step ${stepNum(k)}`, 'aria-label': `Open step ${stepNum(k)}`, onclick: () => goTo(k) }, thumb(k)), el('h4', {}, name, el('span', { class: 's7-stepref' }, ` · step ${stepNum(k)}`)), el('p', {}, can), hinge, lp);
         });
-        p.append(el('div', { class: 's7-row' }, el('span', {}, 'Each card has a limit. Open them.'), kit.button('Show all limits', () => limits.forEach((f) => f(true)))), el('div', { class: 's7-gcards' }, cards));
+        p.append(el('div', { class: 's7-row' }, el('span', {}, 'Expand Limit on any card to see its scope.'), kit.button('Show all limits', () => limits.forEach((f) => f(true)))), el('div', { class: 's7-gcards' }, cards));
       }],
       ['two-column ledger', (p) => {
         p.append(el('table', { class: 's7-ledger' }, el('thead', {}, el('tr', {}, el('th', {}, 'Becomes possible or testable'), el('th', {}, 'Stops here'))),
-          el('tbody', {}, GAINS.map(([, name, can, lim]) => el('tr', {}, el('td', { class: 's7-lg' }, el('strong', {}, name + '. '), can), el('td', { class: 's7-ll' }, lim))))));
+          el('tbody', {}, GAINS.map(([k, name, can, lim]) => el('tr', {}, el('td', { class: 's7-lg' }, el('strong', {}, `${name} (step ${stepNum(k)}). `), can), el('td', { class: 's7-ll' }, lim))))));
       }],
     ]);
   }
 
-  // ---------- wire up: each exhibit draws when it first scrolls into view ----------
+  // ---------- findings: small plots for the cards at the top (all numbers from data/*.json) ----------
+  // Each plot takes (host, say): host is the card's .finding-plot, say(text) writes the card's readout line.
+  function hov(node, text, say) {
+    const on = () => say(text);
+    node.setAttribute('tabindex', 0);
+    node.addEventListener('pointerenter', on); node.addEventListener('focus', on); node.addEventListener('click', on);
+    node.append(S('title', { text }));
+    return node;
+  }
+  const FT = (x, y, s, a = {}) => T(x, y, s, { 'font-size': 12, ...a });
+
+  // Card 1: pair leftovers along the Baymer ladder, one line per mutation type, three chromosomes.
+  function fLadder(host, say) {
+    const W = 548, H = 236, top = 34, bot = 186, pw = 138, gap = 22, x0 = 52, ymax = 50;
+    const s = fig(W, H, 'Real data: pairs over the bar for seven mutation types as Baymer widens from 3 to 9 letters, on chromosomes 22, 20 and 18');
+    const Y = (v) => bot - (v / ymax) * (bot - top);
+    const panels = [['chr22', 'chromosome 22', 'test bed'], ['chr20', 'chromosome 20', 'unopened'], ['chr18', 'chromosome 18', 'unopened']];
+    const series = (ch, c) => {
+      const ms = ch === 'chr22' ? D.g22.classes[c].models.slice(1, 5) : D.gcf.chroms[ch][c].models.slice(1, 5);
+      return { o2: ms.map((m) => m.sig_o2), auc: ms.map((m) => m.auroc) };
+    };
+    s.append(T(14, (top + bot) / 2, 'pairs over the bar (of 190)', { 'font-size': 11, fill: V('muted'), 'text-anchor': 'middle', transform: `rotate(-90 14 ${(top + bot) / 2})` }));
+    panels.forEach(([ch, name, tag], pi) => {
+      const px = x0 + pi * (pw + gap), X = (k) => px + 8 + (k * (pw - 16)) / 3;
+      s.append(FT(px, 14, name, { weight: 650 }), T(px, 27, tag, { 'font-size': 11, fill: pi ? V('accent') : V('muted') }));
+      [0, 25, 50].forEach((v) => { s.append(L(px, Y(v), px + pw, Y(v), { 'stroke-dasharray': v ? '2 3' : null, stroke: v ? V('line') : V('muted') })); if (!pi) s.append(T(px - 5, Y(v) + 4, v, { 'font-size': 11, 'text-anchor': 'end', fill: V('muted') })); });
+      [3, 5, 7, 9].forEach((k, i) => s.append(T(X(i), bot + 15, k, { 'font-size': 11, 'text-anchor': 'middle', fill: V('muted') })));
+      SEVEN.forEach((c) => {
+        const d = series(ch, c), pts = d.o2.map((v, i) => `${X(i)},${Y(v)}`).join(' ');
+        const odd = ch === 'chr18' && c === 'A>C';
+        const g = S('g', { class: 's7-fline' });
+        g.append(S('polyline', { points: pts, fill: 'none', stroke: odd ? V('warn') : V('accent'), 'stroke-width': 2, 'stroke-opacity': odd ? 0.95 : 0.6, 'stroke-linejoin': 'round', class: 's7-fl-vis' }),
+          S('circle', { cx: X(3), cy: Y(d.o2[3]), r: 2.6, fill: odd ? V('warn') : V('accent') }),
+          S('polyline', { points: pts, fill: 'none', stroke: 'transparent', 'stroke-width': 10, 'pointer-events': 'stroke' }));
+        hov(g, `${name} · ${LBL[c]}: pairs over the bar ${d.o2.join(' → ')} from 3 to 9 letters; ranking score ${fmt(d.auc[0], 3)} → ${fmt(d.auc[3], 3)}`, say);
+        s.append(g);
+      });
+      if (ch === 'chr18') { const v = series(ch, 'A>C').o2[3]; s.append(T(X(3) + 6, Y(v) + 4, 'A to C', { 'font-size': 10, fill: V('warn') })); }
+    });
+    s.append(T(x0 + (3 * pw + 2 * gap) / 2, H - 8, 'letters the model reads', { 'font-size': 11, 'text-anchor': 'middle', fill: V('muted') }));
+    host.append(s, el('p', { class: 's7-fcap' }, 'Each line is one mutation type. Every line ends lower than it starts.'));
+  }
+
+  // Card 2: chromosome 18 megabases, GC content against the A-to-C excess; then the GC-split audits as mini cards.
+  function fChr18(host, say) {
+    const rows = D.mb.chr18.mbs, W = 380, H = 214, l = 40, r = 12, t = 22, b = 176;
+    const gx = rows.map((q) => q[3] * 100), zy = rows.map((q) => q[6]);
+    const xlo = 30, xhi = 50, ylo = -8, yhi = 15;
+    const X = (v) => l + ((v - xlo) / (xhi - xlo)) * (W - l - r), Y = (v) => b - ((v - ylo) / (yhi - ylo)) * (b - t);
+    const n = rows.length, mx = gx.reduce((a, v) => a + v, 0) / n, my = zy.reduce((a, v) => a + v, 0) / n;
+    let sxy = 0, sxx = 0, syy = 0; gx.forEach((v, i) => { sxy += (v - mx) * (zy[i] - my); sxx += (v - mx) ** 2; syy += (zy[i] - my) ** 2; });
+    const slope = sxy / sxx, rr = sxy / Math.sqrt(sxx * syy);
+    const s = fig(W, H, `Real data: 38 megabases of chromosome 18, GC content against the A-to-C excess; r = ${fmt(rr, 2)}`);
+    s.append(R(X(xlo), t, X(36) - X(xlo), b - t, { fill: V('accent'), 'fill-opacity': 0.07 }), R(X(41), t, X(xhi) - X(41), b - t, { fill: V('accent-2'), 'fill-opacity': 0.07 }),
+      T(X(33), b - 6, 'GC-poor', { 'font-size': 11, 'text-anchor': 'middle', fill: V('accent') }), T(X(45.5), b - 6, 'GC-rich', { 'font-size': 11, 'text-anchor': 'middle', fill: V('accent-2') }));
+    [-5, 0, 5, 10, 15].forEach((v) => { if (v > yhi) return; s.append(L(l, Y(v), W - r, Y(v), { stroke: v ? V('line') : V('muted'), 'stroke-dasharray': v ? '2 3' : null }), T(l - 5, Y(v) + 4, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), { 'font-size': 11, 'text-anchor': 'end', fill: V('muted') })); });
+    [30, 35, 40, 45, 50].forEach((v) => s.append(T(X(v), b + 15, v + '%', { 'font-size': 11, 'text-anchor': 'middle', fill: V('muted') })));
+    s.append(L(X(31), Y(my + slope * (31 - mx)), X(49), Y(my + slope * (49 - mx)), { stroke: V('ink'), 'stroke-dasharray': '5 4', 'stroke-width': 1.2 }));
+    rows.forEach((q, i) => {
+      const g = q[3] < 0.36 ? V('accent') : q[3] >= 0.41 ? V('accent-2') : V('muted');
+      hov(s.appendChild(S('circle', { cx: X(gx[i]), cy: Y(zy[i]), r: 4.2, fill: g, 'fill-opacity': 0.85, stroke: V('surface'), 'stroke-width': 0.8, class: 's7-fdot' })),
+        `Megabase ${q[0]}: GC ${fmt(gx[i], 1)}%, ${fmt.pct(q[4], 1)} variants against ${fmt.pct(q[5], 1)} predicted (z ${q[6] > 0 ? '+' : ''}${fmt(q[6], 1)})`, say);
+    });
+    s.append(FT(W - r, t + 13, `r = ${fmt(rr, 2).replace('-', '−')}`, { 'text-anchor': 'end', weight: 700 }),
+      T(W / 2 + l / 2, H - 6, 'GC content of the megabase', { 'font-size': 11, 'text-anchor': 'middle', fill: V('muted') }),
+      T(11, (t + b) / 2, 'A-to-C excess (z)', { 'font-size': 11, fill: V('muted'), 'text-anchor': 'middle', transform: `rotate(-90 11 ${(t + b) / 2})` }));
+    const sub = D.mb.chr18.subsets;
+    const mini = (lbl, k, col) => { const q = sub[k]; return el('div', { class: 's7-mini' }, el('span', { class: 's7-mini-l' }, `${lbl} (${q.n_mbs})`), pileSvg(q.sig_o1, 20, 20, 8, 2, col),
+      el('span', { class: 's7-mini-v' }, `${q.sig_o1}/20 · ${q.sig_o2}/190 pairs · W ${fmt.int(q.W)}`)); };
+    host.append(s, el('div', { class: 's7-minis', role: 'group', 'aria-label': 'Audits split by megabase GC content' },
+      el('div', { class: 's7-mini-h' }, 'Audit split by megabase GC (positions over the bar):'),
+      mini('GC-poor', 'low', V('accent')), mini('middle', 'mid', V('muted')), mini('GC-rich', 'high', V('accent-2'))));
+  }
+
+  // Card 3: two compact audit cards, Baymer 9-letter against Roulette, CpG C-to-T on chromosome 22.
+  function fCpg(host) {
+    const c = D.g22.classes['C>T_CpG'], b9 = c.models[4], ro = c.models[5], w = D.fd.cpg_weight;
+    host.append(el('div', { class: 's7-pair' },
+      card({ title: 'Baymer, 9 letters', o1: [b9.sig_o1, 20], o2: [b9.sig_o2, 190], weight: w.Baymer_9mer, wmax: w.Baymer_9mer, fit: b9.auroc }),
+      card({ title: 'Roulette', o1: [ro.sig_o1, 20], o2: [ro.sig_o2, 190], weight: w['Roulette_v5.2'], wmax: w.Baymer_9mer, fit: ro.auroc })),
+    el('p', { class: 's7-fcap' }, `C to T at CpG sites, held-out chromosome 22, ${fmt.int(c.n_audit)} sites. Filled squares are leftovers over the bar.`));
+  }
+
+  // Card 4a: SpliceAI's audit card on the hard benchmark, 5' sites (manuscript and splicing_exports_summary.json counts).
+  function fSpliceCard(host) {
+    const h = D.fd.spliceai_hard['5ss'], cst = D.sp.hard['5ss'].audits.Null_Const;
+    host.append(card({ title: 'SpliceAI · 5′ sites · hard decoys', o1: [h.sig_o1, h.n_tested_o1], o2: [h.sig_o2, h.n_tested_o2], weight: h.total_weight, wmax: cst.total_weight,
+      fit: D.sp.hard['5ss'].audits.SpliceAI_10k.auroc, foot: `bar: against ${fmt.int(cst.total_weight)} for a model that knows nothing` }));
+  }
+
+  // Card 4b: planted-effect power, tries (of 20) in which a planted pair was found.
+  function fPower(host, say) {
+    const W = 360, H = 214, l = 34, b = 168, t = 26, P = D.fd.power;
+    const Y = (v) => b - (v / 20) * (b - t);
+    const s = fig(W, H, 'Real results: in how many of 20 tries the audit found a planted pair effect, by size, at 5′ and 3′ sites');
+    [0, 10, 20].forEach((v) => s.append(L(l, Y(v), W - 6, Y(v), { stroke: v ? V('line') : V('muted'), 'stroke-dasharray': v ? '2 3' : null }), T(l - 5, Y(v) + 4, v, { 'font-size': 11, 'text-anchor': 'end', fill: V('muted') })));
+    s.append(T(10, (t + b) / 2, 'tries caught (of 20)', { 'font-size': 11, fill: V('muted'), 'text-anchor': 'middle', transform: `rotate(-90 10 ${(t + b) / 2})` }));
+    const gw = (W - l - 10) / 4, bw = 20;
+    P['5ss'].rows.forEach((row, ci) => {
+      const cx = l + gw * ci + gw / 2, none = ci === 0;
+      [['5ss', V('accent'), '5′'], ['3ss', V('accent-2'), '3′']].forEach(([k, col, nm], j) => {
+        const rw = P[k].rows[ci], v = none ? rw[3] : rw[2], x = cx - bw - 2 + j * (bw + 4);
+        const g = S('g');
+        g.append(R(x, Y(v) - (v ? 0 : 1.5), bw, Math.max(1.5, b - Y(v)), { fill: none ? V('muted') : col, 'fill-opacity': none ? 0.6 : 0.9 }), R(x, t, bw, b - t, { fill: 'transparent' }),
+          T(x + bw / 2, Y(v) - 4, v, { 'font-size': 11, 'text-anchor': 'middle', fill: V('ink') }));
+        hov(g, none ? `${nm} sites, nothing planted: a false pair hit in ${v} of 20 tries` : `${nm} sites, planted pair multiplying the odds ${fmt(rw[1], 2)}-fold: found in ${v} of 20 tries`, say);
+        s.append(g);
+      });
+      s.append(T(cx, b + 16, none ? 'nothing' : `${fmt(row[1], 1)}×`, { 'font-size': 12, 'text-anchor': 'middle', weight: ci === 3 ? 700 : 400 }),
+        T(cx, b + 29, none ? '(false alarms)' : '', { 'font-size': 10, 'text-anchor': 'middle', fill: V('muted') }));
+    });
+    s.append(T(l + 2, 14, 'planted pair, change in odds:', { 'font-size': 11, fill: V('muted') }),
+      R(W - 118, 6, 10, 10, { fill: V('accent') }), T(W - 104, 15, '5′ sites', { 'font-size': 11 }), R(W - 58, 6, 10, 10, { fill: V('accent-2') }), T(W - 44, 15, '3′ sites', { 'font-size': 11 }));
+    host.append(s, el('p', { class: 's7-fcap' }, `Real results: SpliceAI's predictions taken as the truth, one missed pair effect added, outcomes simulated, the audit re-run. Information: W ${fmt.int(P['5ss'].W)} at 5′ sites, ${fmt.int(P['3ss'].W)} at 3′.`));
+  }
+
+  // Card 5: MaxEntScan order-1 leftovers at 3' sites, hard decoys up, random chr9 decoys down, each scaled to its own largest.
+  function fMaxent(host, say) {
+    const hd = D.fd.maxent3.hard, c9 = D.fd.maxent3.chr9, W = 380, H = 214, l = 12, r = 8, mid = 112, up = 70, dn = 58;
+    const slots = [...range(-35, -1), ...range(1, 5)], sw = (W - l - r) / slots.length, Xs = (pos) => l + slots.indexOf(pos) * sw;
+    const s = fig(W, H, 'Real data: MaxEntScan leftovers at each position around 3′ sites, two benchmarks; the largest sit at −25 to −21, outside its 23-letter window');
+    s.append(R(Xs(-20), 20, Xs(3) + sw - Xs(-20), H - 50, { fill: V('accent-2'), 'fill-opacity': 0.09, stroke: V('accent-2'), 'stroke-opacity': 0.5 }),
+      T((Xs(-20) + Xs(3) + sw) / 2, 14, 'MaxEntScan reads these 23', { 'font-size': 11, 'text-anchor': 'middle', fill: V('accent-2') }),
+      T((Xs(-25) + Xs(-21) + sw) / 2, 14, '−25 to −21', { 'font-size': 11, 'text-anchor': 'middle', fill: V('accent'), weight: 700 }));
+    const m1 = Math.max(...hd.o1.map((q) => q[1])), m2 = Math.max(...c9.o1.map((q) => q[1]));
+    const f9 = new Map(c9.o1.map((q) => [q[0], q]));
+    hd.o1.forEach(([pos, f, pa]) => {
+      const q9 = f9.get(pos), x = Xs(pos) + 1, bw = sw - 2, bp = pos >= -25 && pos <= -21, col = bp ? V('accent') : V('muted');
+      const h1 = (f / m1) * up, h2 = q9 ? (q9[1] / m2) * dn : 0, g = S('g');
+      g.append(R(x, mid - h1, bw, h1, { fill: col, 'fill-opacity': pa < 0.05 ? (bp ? 1 : 0.7) : 0.3 }), R(x, mid + 2, bw, h2, { fill: col, 'fill-opacity': q9 && q9[2] < 0.05 ? (bp ? 0.85 : 0.55) : 0.25 }),
+        R(x, mid - up, bw, up + dn + 2, { fill: 'transparent' }));
+      hov(g, `Position ${off(pos)}: score ${fmt(f, 1)} on hard decoys${pa < 0.05 ? ' (over the bar)' : ''}; ${q9 ? fmt(q9[1], 1) : '–'} on random decoys${q9 && q9[2] < 0.05 ? ' (over the bar)' : ''}`, say);
+      s.append(g);
+    });
+    s.append(R(Xs(-2) + 1, mid - 8, sw * 2 - 2, 18, { rx: 2, fill: V('surface-2'), stroke: V('line') }), T(Xs(-1), mid + 5, 'AG', { 'font-size': 10, 'text-anchor': 'middle', weight: 700 }));
+    s.append(L(l, mid + 1, W - r, mid + 1, { stroke: V('muted') }),
+      T(l + 2, mid - up - 4 + 18, 'hard decoys', { 'font-size': 11, fill: V('muted') }), T(l + 2, mid + dn - 2, 'random decoys', { 'font-size': 11, fill: V('muted') }));
+    [-35, -30, -25, -20, -15, -10, -5, 1, 5].forEach((p) => s.append(T(Xs(p) + sw / 2, H - 14, off(p), { 'font-size': 10, 'text-anchor': 'middle', fill: V('muted') })));
+    s.append(T(W / 2, H - 2, 'position relative to the intron–exon junction', { 'font-size': 10, 'text-anchor': 'middle', fill: V('muted') }));
+    host.append(s, el('p', { class: 's7-fcap' }, `Bar height is the leftover score, scaled to the largest on each benchmark; faint bars are under the bar. Hard decoys: W ${fmt.int(hd.W)}; random decoys: W ${fmt.int(c9.W)}.`));
+  }
+
+  // Card 6: BRCA2 assay, share of spread accounted for (R²) on GT and GC donors.
+  function fAssay(host) {
+    const w = D.fd.wong, W = 380, H = 212, x0 = 128, x1 = 330, X = (v) => x0 + Math.max(0, v) * (x1 - x0);
+    const s = fig(W, H, 'Real data: share of the measured spread accounted for, GT and GC donor versions of the BRCA2 exon 17 assay');
+    [0, 0.5, 1].forEach((v) => s.append(L(X(v), 46, X(v), H - 30, { stroke: v ? V('line') : V('muted'), 'stroke-dasharray': v ? '2 3' : null }), T(X(v), H - 17, v ? fmt(v, 1) : '0', { 'font-size': 11, 'text-anchor': 'middle', fill: V('muted') })));
+    const groups = [['GT donors', `${fmt.int(w.GT.n)} versions, spread ${fmt(w.GT.var_y, 2)}`, [['SpliceAI', w.GT.R2_SpliceAI_GE_subsetfit], ['MaxEntScan', w.GT.R2_MaxEntScan_GE_subsetfit], ['trained on assay', w.GT.R2_GE_Pairwise]]],
+      ['GC donors', `${fmt.int(w.GC.n)} versions, spread ${fmt(w.GC.var_y, 2)}`, [['SpliceAI', w.GC.R2_SpliceAI_GE_subsetfit], ['MaxEntScan', w.GC.R2_MaxEntScan_GE_subsetfit], ['trained on assay', w.GC.R2_GE_Pairwise]]]];
+    groups.forEach(([name, sub, bars], gi) => {
+      const y0 = 22 + gi * 80;
+      s.append(FT(4, y0 + 10, name, { weight: 650 }), T(4, y0 + 24, sub, { 'font-size': 9.5, fill: V('muted') }));
+      bars.forEach(([lbl, v], j) => {
+        const yy = y0 + 28 + j * 16;
+        const dashed = j === 2, col = j === 0 ? V('accent') : V('muted');
+        s.append(T(x0 - 6, yy + 11, lbl, { 'font-size': 10.5, 'text-anchor': 'end', fill: j === 0 ? V('accent') : V('ink') }),
+          R(X(0), yy + 2, Math.max(1.5, X(v) - X(0)), 12, dashed ? { fill: 'none', stroke: V('ink'), 'stroke-dasharray': '4 3' } : { fill: col }),
+          T(X(v) + 5, yy + 12, v < 0.005 ? '0.00' : fmt(v, 2), { 'font-size': 11, weight: j === 0 ? 700 : 400 }));
+      });
+    });
+    s.append(T((x0 + x1) / 2, H - 3, 'R²: share of the spread accounted for', { 'font-size': 10, 'text-anchor': 'middle', fill: V('muted') }));
+    host.append(s);
+  }
+
+  const FIND = { ladder: fLadder, chr18: fChr18, cpg: fCpg, 'spliceai-card': fSpliceCard, power: fPower, maxent: fMaxent, assay: fAssay };
+  root.querySelectorAll('.finding-plot[data-plot]').forEach((host) => {
+    const fn = FIND[host.dataset.plot], cardEl = host.closest('.finding');
+    const ro = cardEl && cardEl.querySelector('.s7-readout'), def = ro ? ro.textContent : '';
+    const say = (t) => { if (ro) ro.textContent = t || def; };
+    if (!fn) return;
+    try { fn(host, say); } catch (e) { console.error(ID, 'finding', host.dataset.plot, e); host.append(el('p', { class: 'sec-error' }, 'This plot failed to draw: ' + e.message)); }
+  });
+
+  // ---------- steps: each step's interactive draws the first time the step is opened ----------
   const BUILD = { card: exCard, heldout: exHeldout, 'window-toy': exWindowToy, ladder: exLadder, confirm: exConfirm, cpg: exCpg, rounding: exRounding,
     'standin-toy': exStandin, chr18: exChr18, maxent: exMaxent, weight: exWeight, planted: exPlanted, assay: exAssay, gains: exGains };
-  root.querySelectorAll('.exhibit[data-ex]').forEach((ex) => {
-    const body = ex.querySelector('.ex-body'), fn = BUILD[ex.dataset.ex];
+  const steps = () => [...root.querySelectorAll('details.step[data-step]')];
+  const drawn = new Set();
+  function drawStep(det) {
+    const key = det.dataset.step;
+    if (drawn.has(key)) return;
+    drawn.add(key);
+    const body = det.querySelector('.ex-body'), fn = BUILD[key];
     if (!body || !fn) return;
-    body.append(el('p', { class: 's7-status' }, 'Drawing…'));
-    kit.onVisible(ex, () => {
-      body.replaceChildren();
-      try { fn(body); } catch (e) { console.error(ID, ex.dataset.ex, e); body.append(el('p', { class: 'sec-error' }, 'This exhibit failed to draw: ' + e.message)); }
-    });
-  });
+    body.replaceChildren();
+    try { fn(body); } catch (e) { console.error(ID, key, e); body.append(el('p', { class: 'sec-error' }, 'This step failed to draw: ' + e.message)); }
+  }
+  steps().forEach((det) => det.addEventListener('toggle', () => { if (det.open) drawStep(det); }));
+  steps().forEach((det) => { if (det.open) drawStep(det); }); // opened before init ran (the page's "Open all")
+  root.querySelectorAll('[data-s7-all]').forEach((b) => b.addEventListener('click', () => {
+    const open = b.getAttribute('data-s7-all') === 'open';
+    steps().forEach((d) => { d.open = open; if (open) drawStep(d); });
+  }));
+
+  function openStep(key, smooth) {
+    const det = root.querySelector(`details.step[data-step="${key}"]`);
+    if (!det) return false;
+    const panel = root.closest('details');
+    if (panel && !panel.open) panel.open = true;
+    det.open = true;
+    drawStep(det);
+    setTimeout(() => det.scrollIntoView({ block: 'start', behavior: smooth && !kit.reducedMotion() ? 'smooth' : 'instant' }), 0);
+    return true;
+  }
+  function stepNum(key) { const d = root.querySelector(`details.step[data-step="${key}"] .step-num`); return d ? d.textContent : ''; }
+  // Breadcrumbs in the finding cards: open and scroll to the step without a hashchange (which would scroll to the panel top first).
+  root.querySelectorAll('a[data-go]').forEach((a) => a.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!openStep(a.dataset.go, true)) return;
+    e.preventDefault();
+    try { history.replaceState(null, '', `#${ID}/${a.dataset.go}`); } catch (err) { /* file:// or sandboxed */ }
+  }));
+  // Deep links: #07-apps-models/<key>, and the older element ids #07-apps-models-<key>.
+  const HASH = /^#07-apps-models[/-]([\w-]+)$/;
+  function openFromHash() { const mm = HASH.exec(location.hash); if (mm) openStep(mm[1], false); }
+  addEventListener('hashchange', openFromHash);
+  openFromHash();
 }

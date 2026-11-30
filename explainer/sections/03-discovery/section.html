@@ -1,67 +1,67 @@
 <div class="d3">
-  <p class="d3-lede">This section follows the data through the method, one step at a time. By the end you will know what a "shape" is, how windows of DNA become a small table of counts, how the method works out what that table should look like if nothing new were going on, and how one number sums up the difference. You will also see why comparisons are kept inside matched groups, and how two processes are compared with each other.</p>
-  <p>Most figures here use small invented examples, marked "toy data", so that every count can be seen. A few use real results and are marked as such. Each step below opens on its own; they are meant to be read in order.</p>
+  <p class="d3-lede">Follow raw aligned DNA windows all the way to a calibrated interaction map—from picking gapped shapes and computing G&sup2; to stratifying matched groups and contrasting two mutational processes directly.</p>
+  <p>Small toy datasets let you track every count by hand; real-data panels are marked. Open the steps in order.</p>
   <div class="kit-row d3-stage-tools">
     <button type="button" class="kit-btn" data-d3-all="open">Open all steps</button>
     <button type="button" class="kit-btn" data-d3-all="close">Close all steps</button>
   </div>
 
   <details class="d3-stage" data-stage="stack">
-    <summary><span class="d3-stage-num">1</span><span class="d3-stage-ttl">Line the windows up on the event</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">1</span><span class="d3-stage-ttl">Align windows on the event</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
   <details class="d3-stage" data-stage="background">
-    <summary><span class="d3-stage-num">2</span><span class="d3-stage-ttl">Where the comparison windows come from</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">2</span><span class="d3-stage-ttl">Draw matched background windows</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
   <details class="d3-stage" data-stage="shape">
-    <summary><span class="d3-stage-num">3</span><span class="d3-stage-ttl">Choose a shape</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">3</span><span class="d3-stage-ttl">Choose a gapped shape</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
   <details class="d3-stage" data-stage="count">
-    <summary><span class="d3-stage-num">4</span><span class="d3-stage-ttl">Count the windows into cells</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">4</span><span class="d3-stage-ttl">Tally windows into cells</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
 
-  <p class="d3-bridge">The next four steps use larger invented tables for the shape (−4, +2), so the numbers are steadier than 48 windows allow. The method is the same.</p>
+  <p class="d3-bridge">Steps 5–8 scale up to larger toy tables for the pair (−4, +2) so the math is easier to see.</p>
 
   <details class="d3-stage" data-stage="order1">
-    <summary><span class="d3-stage-num">5</span><span class="d3-stage-ttl">One position: are the letter frequencies different?</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">5</span><span class="d3-stage-ttl">One position: do base frequencies shift?</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
   <details class="d3-stage" data-stage="expected">
-    <summary><span class="d3-stage-num">6</span><span class="d3-stage-ttl">Two positions: what would the table look like without teamwork?</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">6</span><span class="d3-stage-ttl">Two positions: expected counts without teamwork</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
   <details class="d3-stage" data-stage="gap">
-    <summary><span class="d3-stage-num">7</span><span class="d3-stage-ttl">G²: the size of the gap</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">7</span><span class="d3-stage-ttl">G²: scoring the surprise</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
   <details class="d3-stage" data-stage="pattern">
-    <summary><span class="d3-stage-num">8</span><span class="d3-stage-ttl">Looking inside a hit</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">8</span><span class="d3-stage-ttl">Peeking inside a hit</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
 
-  <p class="d3-bridge">That is the whole test for one pair. The remaining steps cover what changes with three positions, with mixed groups, with two processes, and with every shape at once.</p>
+  <p class="d3-bridge">That completes the test for one pair. Next: triples, matched strata, direct process contrasts, and the full scan.</p>
 
   <details class="d3-stage" data-stage="order3">
-    <summary><span class="d3-stage-num">9</span><span class="d3-stage-ttl">Three positions</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">9</span><span class="d3-stage-ttl">Three positions at once</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
   <details class="d3-stage" data-stage="groups">
-    <summary><span class="d3-stage-num">10</span><span class="d3-stage-ttl">Why comparisons are kept inside groups</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">10</span><span class="d3-stage-ttl">Why comparisons stay inside matched groups</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
   <details class="d3-stage" data-stage="dd">
-    <summary><span class="d3-stage-num">11</span><span class="d3-stage-ttl">Comparing two processes: a difference of differences</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">11</span><span class="d3-stage-ttl">Contrasting two processes: difference of differences</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
   <details class="d3-stage" data-stage="dd-groups">
-    <summary><span class="d3-stage-num">12</span><span class="d3-stage-ttl">The same contrast, made inside each group</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num">12</span><span class="d3-stage-ttl">Stratified contrasts inside each group</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body"></div>
   </details>
 
-  <p class="d3-bridge">One shape at a time is now covered. The last step is to do it for all of them.</p>
+  <p class="d3-bridge">Now run the engine across every shape in the window at once.</p>
 
   <details class="d3-stage" data-stage="scan">
     <summary><span class="d3-stage-num">13</span><span class="d3-stage-ttl">Scan every shape</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
@@ -69,17 +69,15 @@
   </details>
 
   <details class="d3-stage d3-coda">
-    <summary><span class="d3-stage-num" aria-hidden="true">–</span><span class="d3-stage-ttl">What this does not tell you</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
+    <summary><span class="d3-stage-num" aria-hidden="true">–</span><span class="d3-stage-ttl">Keep in mind</span><span class="d3-stage-chev" aria-hidden="true">▶</span></summary>
     <div class="d3-stage-body">
       <ul>
-        <li><strong>A hit is not a contact.</strong> A large G² means that, across many windows, the letters at these positions go together in events in a way the simpler pieces do not explain. It does not show that the positions touch, or act through one mechanism, at any single site. A sub-population of sites sharing some feature can produce the same signal.</li>
-        <li><strong>G² is not effect size.</strong> It grows with the number of windows. Two data sets of different size cannot be compared by their G² values or by how many hits they have.</li>
-        <li><strong>This section has not said how large is large enough.</strong> With 435 pairs and 4,060 triples, some big values turn up by chance. The threshold comes from shuffling labels and is the subject of <a href="#04-calibration"><em>Significance testing and calibration</em></a>.</li>
-        <li><strong>Matching removes known nuisances only.</strong> Background windows share the event's central letters and neighbourhood. Anything else that differs between mutated sites and their look-alikes, including technical differences in how mutations are detected, can still show up as a pattern.</li>
-        <li><strong>There is an unexplained floor.</strong> A few pairs next to the mutated site pass the threshold for almost every process, including ones with no strong sequence preference. Its cause is open.</li>
-        <li><strong>The real examples are exploratory.</strong> They come from tumour genomes and were repeated in an independent cohort, which rules out chance and one group's data handling. It does not by itself establish a mechanism.</li>
+        <li><strong>Association, not contact:</strong> a large G² flags population-level co-occurrence beyond lower-order effects—not proof that two bases physically touch at any single site.</li>
+        <li><strong>G² scales with sample size:</strong> compare datasets of different size by effect size (log-odds or information per window), not raw G² or hit counts.</li>
+        <li><strong>Thresholds come next:</strong> across 435 pairs and 4,060 triples, big scores arise by chance; <a href="#04-calibration"><em>Significance testing and calibration</em></a> sets the bar via shuffling.</li>
+        <li><strong>Matching cancels known nuisances only:</strong> shared triplet and local neighbourhood matching cannot remove unmeasured calling biases—and an unexplained weak floor appears near position 0 in almost every signature, which direct contrasts cancel.</li>
       </ul>
-      <p>The same tables, filled with a model's errors instead of counts, drive the audit mode (see <a href="#05-audit"><em>Auditing any model's blind spots</em></a>).</p>
+      <p>Swap raw counts for model residuals in the exact same tables and you get WEFT's audit mode (<a href="#05-audit"><em>Auditing any model's blind spots</em></a>).</p>
     </div>
   </details>
 </div>

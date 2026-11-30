@@ -10,9 +10,9 @@ Built from `design/01-gaps.md`. Files: `section.html`, `section.css`, `section.j
 | 2. Every model has a footprint | A Footprint rows (rec), B The triangle of pairs, C Lens cards |
 | 3. Why not just a longer k-mer | A Split the square (rec; toy T2, seed 101, plus the real-numbers strip), B Deal the cards (real numbers), C The branching tree (toy T2) |
 | 3, part two: The price: many small questions | Single treatment, as specified (435-grid wall / 4,060-square triples view, seed 7 lighting, "Again") plus the mixing paragraph |
-| 4. The map, with the hole | A What do you need? (rec), B Territory map, C The grid of dots |
+| 4. The map, with the gap | A What do you need? (rec), B Territory map, C The grid of dots |
 | 5. Asking a model what it left behind (toy T1, seed 12) | A Subtract the model (rec; buttons plus a kit.stepper), B Which lights go out |
-| 6. Is there anything in the hole? (real A4) | A A hundred squares each (rec; plus the leftover strips), B Bars on the ruler (plus the leftover table) |
+| 6. Is there anything in the gap? (real A4) | A A hundred squares each (rec; plus the leftover strips), B Bars on the ruler (plus the leftover table) |
 
 All prose from part 5 of the spec is in `section.html`, including the closing "What this does not tell you" list.
 

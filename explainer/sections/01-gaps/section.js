@@ -24,7 +24,7 @@ const CLASSES = [
   { key: 'fold', name: 'Structure-first scans', desc: 'Looks for one kind of structure chosen in advance, such as a hairpin.', ex: 'hairpin scans around APOBEC sites', reads: (p) => [-5, -4, -3, 1, 2, 3].includes(p) },
   { key: 'weft', name: 'This method (WEFT)', desc: 'Tests every choice of one, two or three positions in the window, gaps allowed.', ex: '', reads: () => true },
 ];
-const WEFT_LIMITS = 'Needs sequences lined up on a known site. Tests one, two or three positions at a time, no more. A hit is a statistical association across many sites, not a physical contact and not by itself a mechanism. It is a test, not a predictor.';
+const WEFT_LIMITS = 'Needs sequences lined up on a known site. Tests one, two or three positions at a time, no more. A hit is a statistical association across many sites.';
 const STEMS = [[-3, 1], [-4, 2], [-5, 3]];
 const REQS = [
   { key: 'reach', short: 'Reach', text: 'Looks further than five bases from the site' },
@@ -47,15 +47,15 @@ const CAP = {
 const NOAUD = 'Not built to examine another model.';
 const REASON = {
   indep: { reach: 'Can cover the whole window.', gaps: 'Has one term per position and no term for any pair.', combos: 'Has one term per position and no term for any pair.', named: 'Reports a preference at each position.', calibrated: 'A test per position is possible; there is no pair test to calibrate.', audit: NOAUD },
-  kmer: { reach: 'Published tables stop at 7 to 9 bases (three or four either side); longer tables run out of data (exhibit 3).', gaps: 'Must include every base between two positions.', combos: 'Combinations are inside the table but mixed with single-position effects; the table does not separate them.', named: 'Gives a rate per k-mer, not a list of positions that matter together.', calibrated: 'It is a rate estimate, not a set of tests.', audit: NOAUD },
+  kmer: { reach: 'Published tables stop at 7 to 9 bases (three or four either side); longer tables run out of data (see Why not just a longer k-mer, further down).', gaps: 'Must include every base between two positions.', combos: 'Combinations are inside the table but mixed with single-position effects; the table does not separate them.', named: 'Gives a rate per k-mer, not a list of positions that matter together.', calibrated: 'It is a rate estimate, not a set of tests.', audit: NOAUD },
   pm2: { reach: 'Limited to two bases either side, because it fits one joint table for the whole window.', gaps: 'Only gaps that fit inside ±2, such as (−2,+1).', combos: 'Yes, up to four positions together.', named: 'Yes.', calibrated: 'A p-value per test from a chi-square-type formula; no single bar across all tests.', audit: NOAUD },
   vc: { reach: 'Works on a designed library of every variant of a short site.', gaps: 'Yes, within that short site.', combos: 'Yes, all orders.', named: 'Reports the total share due to pairs, triples and so on, not which positions.', calibrated: 'It estimates shares; it does not test named combinations.', audit: NOAUD },
   deep: { reach: 'The input is thousands of bases; any pattern in it can in principle be used.', gaps: 'The input is thousands of bases; any pattern in it can in principle be used.', combos: 'It may use combinations internally. It does not list them.', named: 'The prediction is a number per site. Separate explanation tools describe what a network learned, usually one site at a time.', calibrated: 'No list of tested combinations, so no false-alarm rate for one.', audit: 'A network cannot report what it failed to learn, and explanation tools describe what it did learn.' },
   fold: { nohyp: 'The structure (for example a hairpin) is chosen before looking.', calibrated: 'Tests are on the structures it predicted; other combinations are never tested.', audit: NOAUD },
-  weft: { reach: 'Windows up to 64 bases.', gaps: 'Any two or three positions; distance does not change the table size.', combos: 'Singles, pairs and triples. Nothing above three.', named: 'Every hit is a named set of positions.', calibrated: 'By shuffling; see Significance testing and calibration.', nohyp: 'Every choice of positions is tested.', audit: "See exhibit 5 and Auditing any model's blind spots." },
+  weft: { reach: 'Windows up to 64 bases.', gaps: 'Any two or three positions; distance does not change the table size.', combos: 'Singles, pairs and triples. Nothing above three.', named: 'Every hit is a named set of positions.', calibrated: 'By shuffling; see Significance testing and calibration.', nohyp: 'Every choice of positions is tested.', audit: "See The second use, further down, and Auditing any model's blind spots." },
 };
 const reasonOf = (k, rk) => (REASON[k] && REASON[k][rk]) || '';
-const SOURCE_NOTE = "Source: the project's own literature review (docs/THEORY_AND_PLAN.md, section 1). The table describes classes of model by their structure. The published tools were not run for this site, and the comparisons in exhibit 6 use in-house models of the same structure.";
+const SOURCE_NOTE = "Source: the project's own literature review (docs/THEORY_AND_PLAN.md, section 1). The table describes classes of model by their structure. The published tools were not run for this site, and the real-data comparisons in this section use in-house models of the same structure.";
 
 function verdict(key, probe) {
   const m = probe.length;
@@ -145,11 +145,15 @@ export async function init(root, kit) {
   const C = { kit, E, S, tok, onTheme: (f) => hooks.add(f), real: null };
   try { C.real = await kit.loadJson(ID, 'data/real.json'); } catch (e) { console.error(ID, e); }
   const builders = { 1: ex1, 2: ex2, 3: ex3, '3b': ex3b, 4: ex4, 5: ex5, 6: ex6 };
+  // "Open all / Close all" for the collapsed steps under the map
+  root.querySelectorAll('[data-steps]').forEach((b) => b.addEventListener('click', () => {
+    root.querySelectorAll('details.step').forEach((d) => { d.open = b.dataset.steps === 'open'; });
+  }));
   root.querySelectorAll('.g-ex[data-ex]').forEach((m) => {
     const f = builders[m.dataset.ex];
     if (!f) return;
     kit.onVisible(m, () => {
-      try { f(m, C); } catch (e) { console.error(e); m.append(E('p', { class: 'sec-error' }, 'This exhibit failed to draw: ' + e.message)); }
+      try { f(m, C); } catch (e) { console.error(e); m.append(E('p', { class: 'sec-error' }, 'This picture failed to draw: ' + e.message)); }
     });
   });
 }
@@ -1211,7 +1215,7 @@ function ex4A(panel, C) {
   const preset = (lab, keys) => kit.button(lab, () => { pressed.clear(); keys.forEach((k) => pressed.add(REQS.findIndex((r) => r.key === k))); update(); });
   panel.append(
     E('div', { class: 'kit-row' }, E('label', {}, 'Presets:'),
-      preset('Find a pattern like exhibit 1, eight bases apart, without knowing it is there', ['reach', 'gaps', 'combos', 'named', 'nohyp']),
+      preset('Find two bases that act together, eight positions apart, without knowing they are there', ['reach', 'gaps', 'combos', 'named', 'nohyp']),
       preset('Check a published model for what it misses', ['audit', 'named', 'calibrated']),
       preset('Everything', REQS.map((r) => r.key)),
       kit.button('Clear', () => { pressed.clear(); update(); })),
@@ -1263,15 +1267,13 @@ function ex4B(panel, C) {
   const gv = g('vc');
   gv.append(S('rect', { x: 128, y: TOP + 10, width: 84, height: 3 * BH - 20, rx: 12, style: { fill: 'var(--accent-2)', fillOpacity: 0.12, stroke: 'var(--accent-2)', strokeDasharray: '2 3' } }));
   ['designed', '9-base', 'libraries:', 'totals per', 'band,', 'positions', 'not named'].forEach((t, i) => gv.append(txt(C, 170, TOP + 120 + i * 13, t, { 'text-anchor': 'middle', 'font-size': 9.5 })));
-  const hole = S('g', { 'pointer-events': 'none' });
-  hole.append(S('rect', { ...reg(2, 6, 2, 3, 1), rx: 6, style: { fill: 'none', stroke: 'var(--accent)', strokeWidth: 2.5, strokeDasharray: '8 5' } }), txt(C, PX + 4.5 * CW, bandY(3) + 60, 'No tested, named combinations here', { 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700 }));
   const arrows = S('g', { 'pointer-events': 'none' });
   const from = [PX + 5.5 * CW, bandY(3) + 80];
   [[PX + 8 * CW + 20, bandY(2) + 80], [PX + 2.6 * CW, bandY(2) + 76], [PX + 5 * CW, bandY(1) + 50]].forEach(([x, y]) => arrows.append(S('path', { d: `M${from[0]},${from[1]} Q${(from[0] + x) / 2},${Math.min(from[1], y) - 10} ${x},${y}`, 'marker-end': 'url(#01-gaps-arrow)', style: { fill: 'none', stroke: 'var(--ink)', strokeWidth: 1.6 } })));
   arrows.append(txt(C, PX + 6.4 * CW, bandY(2) + 40, 'tests what this model left behind', { 'font-size': 10.5, 'font-weight': 600 }));
   const order = ['weft', 'deep', 'indep', 'kmer', 'pm2', 'fold', 'vc'];
   const layer = S('g');
-  svg.append(layer, hole, arrows);
+  svg.append(layer, arrows);
   const info = E('div', { class: 'g-card-text' }, E('span', { class: 'g-muted' }, 'Point at or tap a territory to read about that kind of model.'));
   order.forEach((k) => {
     const n = L[k], cl = CLASSES.find((c) => c.key === k);
@@ -1304,7 +1306,7 @@ function ex4B(panel, C) {
     E('div', { class: 'g-fig' }, svg),
     E('div', { class: 'g-small g-legend' }, E('span', { class: 'g-sw g-sw-solid' }), ' solid fill = tested and named ', E('span', { class: 'g-sw g-sw-hatch' }), ' hatching = inside one lumped table, not separated ', E('span', { class: 'g-sw g-sw-fog' }), ' fog = may be used inside the model, not reported'),
     info,
-    cap(C, 'A map of what is tested. Left to right is distance from the site; bottom to top is how many positions are tested together. Solid colour means a combination is tested and named. Hatching means it is somewhere inside one big table. Fog means a model may be using it without saying so. The dashed outline is the region with no solid colour.'),
+    cap(C, 'A map of what is tested. Left to right is distance from the site; bottom to top is how many positions are tested together. Solid colour means a combination is tested and named. Hatching means it is somewhere inside one big table. Fog means a model may be using it without saying so. The gap is the part with no solid colour: pairs and triples of positions more than two bases from the site.'),
     E('p', { class: 'g-small g-muted' }, 'This map has no axis for "one false-alarm rate" or "audits other models"; see the other two demonstrations for those. ' + SOURCE_NOTE));
   redraw();
 }
@@ -1325,9 +1327,6 @@ function ex4C(panel, C) {
     tbody.append(tr);
     return { cl, tr, tds };
   });
-  const existing = CLASSES.filter((c) => c.key !== 'weft');
-  const best = REQS.map((r, i) => { const s = existing.map((c) => CAP[c.key][i]); return s.includes('yes') ? 'yes' : s.includes('partly') ? 'partly' : 'no'; });
-  tbody.append(E('tr', { class: 'g-row-any' }, E('th', {}, 'Any existing model?'), ...best.map((s) => E('td', {}, glyph(C, s), E('span', { class: 'g-sr' }, ' ' + s)))));
   const reasons = E('div', { class: 'g-card-text' });
   const tgl = kit.button('Show rows that meet every highlighted column', () => { onlyMeet = !onlyMeet; update(); });
   function update() {

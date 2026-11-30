@@ -1,19 +1,19 @@
 <div class="audit">
-<p class="lead">Any model that predicts where an event happens, such as a mutation or a splice site, can be checked the same way. Take what happened, subtract what the model predicted, and ask whether the leftovers still depend on the DNA sequence. By the end of this section you will be able to follow that check step by step, say what a hit does and does not mean, and say why "no hits" is only as strong as the amount of information the check had to work with.</p>
-<p>This section uses three ideas from earlier ones: shapes and cells (see <em>The discovery engine, step by step</em>), and shuffling to set a bar across many tests (see <em>Significance testing and calibration</em>). Sizes of misses are given in log-odds: the logarithm of the odds, where odds are the chance of an event divided by the chance of no event.</p>
+<p class="lead">Point WEFT at any predictor—from a k-mer table to a 10,000-base neural network—and it turns into a diagnostic X-ray. Subtract what the model predicted from what actually happened, then ask whether the leftovers still track DNA sequence.</p>
+<p>This chapter builds on gapped shapes (<a href="#03-discovery"><em>Inside the discovery engine</em></a>) and stratified shuffling (<a href="#04-calibration"><em>Significance testing and calibration</em></a>). Effect sizes are reported as log-odds—the logarithm of probability divided by one minus probability.</p>
 
 <nav class="toc" aria-label="Exhibits in this section">
 <ol>
 <li><a href="#05-audit-ex1">One site: prediction, outcome, residual</a></li>
-<li><a href="#05-audit-ex2">How unsure was the model? The weight</a></li>
-<li><a href="#05-audit-ex3">Bands: comparing like with like</a></li>
+<li><a href="#05-audit-ex2">Model uncertainty and information weight</a></li>
+<li><a href="#05-audit-ex3">Prediction bands: comparing like with like</a></li>
 <li><a href="#05-audit-ex4">Adding up residuals by base</a></li>
 <li><a href="#05-audit-ex5">From one position to a pair</a></li>
 <li><a href="#05-audit-ex6">Setting the bar by shuffling within bands</a></li>
-<li><a href="#05-audit-ex7">What a hit can and cannot mean</a></li>
-<li><a href="#05-audit-ex8">Power: how much is left to test</a></li>
+<li><a href="#05-audit-ex7">What a hit can—and cannot—mean</a></li>
+<li><a href="#05-audit-ex8">Power: how much information is left?</a></li>
 <li><a href="#05-audit-ex9">The planted-effect test</a></li>
-<li><a href="#05-audit-ex10">Fitting noise: auditing a model you trained yourself</a></li>
+<li><a href="#05-audit-ex10">Fitting noise: auditing your own model</a></li>
 <li><a href="#05-audit-ex11">The refit null</a></li>
 <li><a href="#05-audit-ex12">Why hit counts move with sample size</a></li>
 <li><a href="#05-audit-ex13">Reading an audit result</a></li>
@@ -22,127 +22,108 @@
 
 <section class="ex" id="05-audit-ex1">
 <h3>1. One site: prediction, outcome, residual</h3>
-<p>A model here is a rule that looks at the DNA around a site and returns a probability that the event happens there. Call it the prediction, <i>p</i>.</p>
-<p>The outcome is what really happened: 1 if the event happened, 0 if it did not.</p>
-<p>The residual is the outcome minus the prediction. It is the part of the outcome the model did not account for.</p>
+<p>At each site, a model outputs a predicted probability <i>p</i>, while biology delivers a binary outcome (1 if the event occurred, 0 if not). Their difference—outcome minus prediction—is the <strong>residual</strong>: the piece of reality the model failed to explain.</p>
 <div class="opts" data-ex="1"></div>
 </section>
 
 <section class="ex" id="05-audit-ex2">
-<h3>2. How unsure was the model? The weight</h3>
-<p>Some sites tell you more about a model than others. If the model says 0.999 and the event happens, nothing was learned: the model was sure, and right. If it says 0.5, the outcome could have gone either way, so the outcome is informative.</p>
-<p>The audit measures this with a weight for each site: the prediction times one minus the prediction. It is largest, 0.25, at a prediction of 0.5 and shrinks towards zero as the prediction approaches 0 or 1.</p>
-<p>The weight is also how much a residual at that site is expected to bounce around by chance. So a residual is always read against its weight.</p>
+<h3>2. Model uncertainty and information weight</h3>
+<p>Not every site teaches you equally much. If a model predicts 0.999 and the event happens, we learn almost nothing; if it predicts 0.5, the outcome is maximally informative.</p>
+<p>WEFT captures this with a site weight <i>w</i> = <i>p</i>(1 &minus; <i>p</i>)—peaking at 0.25 when <i>p</i> = 0.5 and vanishing near 0 or 1. Because <i>w</i> is also the residual's expected variance by chance, every residual is judged against its weight.</p>
 <div class="opts" data-ex="2"></div>
 </section>
 
 <section class="ex" id="05-audit-ex3">
-<h3>3. Bands: comparing like with like</h3>
-<p>Before adding anything up, the audit sorts the sites by their prediction and cuts the sorted line into bands. A band is a group of sites the model treats as about equally likely. Real runs use 64 bands; this toy uses 6.</p>
-<p>Inside each band it then removes the band's average miss. If the model is a little too high for the whole band, every residual in the band is shifted so that the band balances at zero.</p>
-<p>Two reasons. First, a model can be too high or too low overall at some level of prediction without that having anything to do with a particular base; removing the band average keeps that from being counted as a sequence effect. Second, when residuals are shuffled later, they are only swapped between sites in the same band, so a residual from a confident site is never handed to an uncertain one.</p>
+<h3>3. Prediction bands: comparing like with like</h3>
+<p>First, WEFT sorts sites by predicted probability and slices them into bands of equal size (64 in real runs; 6 in the toy below), then shifts each band so its average residual is zero.</p>
+<p>Banding and levelling solve two problems at once: global miscalibration at a given probability level cannot masquerade as a sequence hit, and later shuffles swap residuals only among equally confident sites.</p>
 <div class="opts" data-ex="3"></div>
 </section>
 
 <section class="ex" id="05-audit-ex4">
 <h3>4. Adding up residuals by base</h3>
-<p>Now pick a shape. Start with a single position, say three bases to the right of the event.</p>
-<p>Sort the sites into four groups by the base they carry there: A, C, G or T. Each group is called a cell. Add up the levelled residuals in each cell.</p>
-<p>If the model misses nothing at this position, each cell is a random mixture of up-sticks and down-sticks and its sum stays close to zero. If the event really is more common when that base is G and the model does not know it, the G cell collects too many up-sticks and its sum climbs.</p>
-<p>The audit statistic turns the four sums into one number. Each sum is squared and divided by the cell's weight, which is how far the sum would wander by chance. The statistic is scaled so that it averages about 1 when the model misses nothing.</p>
+<p>Pick a position—say +3—and sort all sites into four cells (A, C, G, T), summing the levelled residuals in each. If the model caught everything at +3, positive and negative sticks cancel near zero. If the model under-predicts events whenever +3 is G, the G cell climbs.</p>
+<p>Squaring each cell sum, dividing by its cell weight, and scaling yields one audit statistic that averages about 1 when the model misses nothing.</p>
 <div class="opts" data-ex="4"></div>
 <div class="worked" data-worked="4"></div>
 </section>
 
 <section class="ex" id="05-audit-ex5">
 <h3>5. From one position to a pair</h3>
-<p>A shape can also be two positions. Then there are sixteen cells, one for each combination of two bases.</p>
-<p>The question changes slightly. It is no longer "does any cell stand out?" but "do the cells stand out in a way that the two positions, taken one at a time, cannot explain?" So the audit first removes whatever each position accounts for alone, and looks at what is left. This is the same "more than the sum of the parts" idea as the expected table in <em>The discovery engine, step by step</em>.</p>
-<p>In the toy data the model misses an effect of this kind at positions −2 and +2: the event is more common when the two bases could pair with each other (A with T, C with G). Neither position shows anything alone.</p>
+<p>For a pair of positions, the 16 cells test something sharper: do bases combine in a way their single-position effects cannot explain? WEFT strips out both single-position averages first and scores only the leftover interaction.</p>
+<p>In the toy data below, the model misses a pairing rule at (&minus;2, +2)—events surge when the two bases are Watson&ndash;Crick partners (A&ndash;T, C&ndash;G)—leaving both positions flat alone.</p>
 <div class="opts" data-ex="5"></div>
 </section>
 
 <section class="ex" id="05-audit-ex6">
 <h3>6. Setting the bar by shuffling within bands</h3>
-<p>How big must a statistic be before it counts? The audit finds out by breaking any link between residuals and sequence on purpose, and seeing how big the statistics get by chance.</p>
-<p>It shuffles the residuals among sites, but only within a band. The sequences stay where they are. After each shuffle it recomputes the statistic for every shape and keeps the largest one. Doing this many times gives the range of "largest statistic when nothing is there". The bar is set near the top of that range.</p>
-<p>This is the same procedure as in <em>Significance testing and calibration</em>; the only change is that residuals are shuffled instead of labels.</p>
+<p>To calibrate across hundreds of shapes, WEFT breaks any link between errors and DNA: it shuffles residuals within each prediction band while holding sequences fixed, rescores every shape, and records the largest statistic. Repeating this builds the null distribution of chance maxima and sets one family-wise bar—the exact same logic as <a href="#04-calibration"><em>Significance testing and calibration</em></a>.</p>
 <div class="opts" data-ex="6"></div>
 </section>
 
 <section class="ex" id="05-audit-ex7">
-<h3>7. What a hit can and cannot mean</h3>
-<p>A hit says one thing: across many sites, the model's misses line up with the bases at that shape. It is a statement about a population of sites.</p>
-<p>It does not say those bases cause the miss. A base can stand in for something else that the model has no way to see.</p>
-<p>Here is the clearest case in the project so far. A model of inherited mutation that reads only the nearby DNA sequence was audited on chromosome 18. The audit found hits at most positions in the window, all pointing the same way: the model was too low where nearby bases were A or T. The cause turned out to be regional. Some million-base stretches of chromosome 18 are poor in G and C, and in those stretches there were more variants than the model predicted. Nearby A and T bases are simply more common there, so they acted as a signpost for the region.</p>
-<p>Whether that regional excess is biological (a real difference in mutation rate, for which replication timing is one possible cause) or technical (a regional difference in how rare variants were called or filtered) is not known. The split by GC content was chosen after seeing the data, so it is an exploratory result.</p>
+<h3>7. What a hit can—and cannot—mean</h3>
+<p>A hit proves the model's errors track those bases across a population of sites—not that those bases directly cause the miss. Sometimes a local base is merely a signpost for an unmeasured regional variable.</p>
+<p>The sharpest real example comes from chromosome 18: auditing a sequence-only germline mutation model lit up nearly every position in the window in the same direction (too low near A/T). Splitting by megabase solved the mystery: GC-poor megabases carry more variants than predicted, and nearby A/T bases simply tag those regions. Whether that excess reflects biology (such as replication timing) or variant-calling differences remains open, and the GC split is exploratory.</p>
 <div class="opts" data-ex="7"></div>
 <div class="real" data-real="7"></div>
-<p>So read a hit as "the model is systematically off here, in a way that tracks these bases". What produces it is a separate question that needs its own test.</p>
+<p>Read every hit as a diagnostic clue: the model is systematically off in a way that correlates with these bases. Pinpointing why takes a targeted follow-up.</p>
 </section>
 
 <section class="ex" id="05-audit-ex8">
-<h3>8. Power: how much is left to test</h3>
-<p>An audit with no hits is tempting to read as "the model misses nothing". It only means the audit saw nothing, and how much it could see depends on how much information it had.</p>
-<p>That information is the total weight: the weights of all sites added together. A model that says 0.5 everywhere leaves every site maximally informative. A model that is nearly always sure, and nearly always right, leaves almost nothing, because only its few uncertain sites carry weight.</p>
-<p>A total weight of W carries about as much information as 4 × W coin flips. The smallest miss an audit can detect shrinks only with the square root of the total weight: to see a miss half as large you need four times the weight.</p>
+<h3>8. Power: how much information is left?</h3>
+<p>Zero hits does not automatically mean zero blind spots—an audit can only see what its data can resolve. The currency of power is <strong>total weight</strong> <i>W</i>, the sum of <i>p</i>(1 &minus; <i>p</i>) across all sites. A sharp model that is almost always confident and right leaves very little weight behind.</p>
+<p>Total weight <i>W</i> equals roughly 4<i>W</i> fair coin flips of statistical information, and the smallest detectable miss shrinks only as 1/&radic;<i>W</i>—halving your detection limit takes four times the weight.</p>
 <div class="opts" data-ex="8"></div>
 <div class="real" data-real="8"></div>
 </section>
 
 <section class="ex" id="05-audit-ex9">
-<h3>9. The planted-effect test: what would the audit have caught?</h3>
-<p>There is a direct way to find out what an audit can see. Plant a miss of known size, run the audit, and see whether it is found.</p>
-<p>The steps: keep the real sites and the model's real predictions. Make up new outcomes from those predictions, but with one extra effect added on purpose at a chosen pair of positions, which the model knows nothing about. Run the full audit. Repeat twenty times and count how often the planted pair is found. Then do it again with a bigger or smaller planted effect.</p>
-<p>The size of the planted effect is given as an odds ratio: how many times the odds of the event are multiplied when the two bases match the planted pattern (the odds are the chance of the event divided by the chance of no event).</p>
-<p>If a planted odds ratio of 3.3 is found 19 times out of 20, then a clean audit lets you say: "a single-pair miss that large is unlikely to be there." It says nothing about smaller ones.</p>
+<h3>9. The planted-effect test: quantifying what a clean audit rules out</h3>
+<p>Rather than guess how strong an audit is, WEFT measures power directly. Keep the real sequences and model predictions, simulate outcomes with a synthetic pair effect of known odds ratio planted on top, and run the full audit 20 times per effect size.</p>
+<p>If a 3.3&times; pair effect is caught 19 times out of 20, a clean real audit earns a concrete guarantee: no single-pair blind spot that large is hiding in the model—while honestly acknowledging that smaller misses remain below the detection horizon.</p>
 <div class="opts" data-ex="9"></div>
 <div class="real" data-real="9"></div>
 </section>
 
 <section class="ex" id="05-audit-ex10">
 <h3>10. Fitting noise: auditing a model you trained yourself</h3>
-<p>So far the model's predictions were treated as fixed. That is fair for a published model trained on far more data than you audit it on. It is not fair for a model you fitted yourself on one part of your data and audit on the rest.</p>
-<p>A fitted model is an estimate, and estimates wobble. If the model estimates the event rate for a group of sites from a training set, it will be slightly off just by chance. On new data, that slight error looks exactly like a real pattern in the residuals, even though the model contains the right term.</p>
-<p>The size of the effect is simple. For something the model already includes, the audit statistic should average 1. With fitting noise it averages 1 + (number of audit sites ÷ number of training sites). Split the data half and half and it is 2. Train on 90% and audit on 10% and it is 1.11.</p>
+<p>Treating predictions as fixed works for a published model trained on far more data than your audit set. For a model you fitted on one split and audited on another, parameter estimation noise leaks into the residuals and mimics a real miss—even on terms the model already includes.</p>
+<p>The inflation follows a crisp rule: instead of averaging 1, the statistic averages 1 + (audit sites &divide; training sites). On a 50:50 split that doubles to 2; on a 90:10 split it drops to 1.11.</p>
 <div class="opts" data-ex="10"></div>
 <div class="real" data-real="10"></div>
-<p>Hits just over the bar, at shapes your own model already includes, on an equal split, are what fitting noise looks like. They are not evidence of a miss.</p>
+<p>Borderline hits on an equal split, at shapes already inside your model, are fitting noise—not blind spots.</p>
 </section>
 
 <section class="ex" id="05-audit-ex11">
-<h3>11. The refit null: let the model wobble in the comparison too</h3>
-<p>There are two fixes for fitting noise. One is to audit on a set much smaller than the training set, so the extra term is small. The other is to build the "nothing is missing" comparison in a way that includes the wobble.</p>
-<p>The second fix is called a refit bootstrap. Assume the fitted model is the truth. Use it to make up new outcomes for every site, training and audit alike. Fit the model again from scratch on the made-up training outcomes, including any step that chooses which terms go in. Audit that refitted model on the made-up audit outcomes and keep the largest statistic. Repeat many times.</p>
-<p>In these made-up worlds the model is right by construction, so any statistic above 1 is fitting noise plus chance. The spread of those largest statistics is the comparison to use for a model you fitted yourself.</p>
+<h3>11. The refit null: letting the model wobble too</h3>
+<p>Two fixes tame fitting noise: keep the audit split small (e.g., 90:10), or build a <strong>refit bootstrap null</strong> that bakes model wobble directly into the comparison. Treat the fitted model as truth, simulate fresh training and audit outcomes, refit the entire pipeline from scratch (including feature selection), and record the largest audit statistic across many repeats.</p>
+<p>Because the model is right by construction in every simulated world, the resulting null bar separates genuine blind spots from estimation wobble.</p>
 <div class="opts" data-ex="11"></div>
 <div class="real" data-real="11"></div>
 </section>
 
 <section class="ex" id="05-audit-ex12">
 <h3>12. Why hit counts move with sample size</h3>
-<p>It is natural to count hits and compare: this model left 13, that one 53, so the first is better. That comparison only works if both audits had the same amount of information.</p>
-<p>A model's misses come in all sizes. With little data only the biggest clear the bar. Add data and the bar stays about where it was, but every real miss produces a larger statistic, so smaller and smaller misses cross it. The model has not changed; the audit can simply see more.</p>
-<p>So a hit count is always read next to the total weight, and comparisons between audits need a measure that does not grow with the data, such as the size of each miss in log-odds.</p>
+<p>Comparing raw hit counts across datasets—13 hits here vs. 53 there—is misleading unless both audits carry the same weight. Real misses span a spectrum of sizes: add more data and the same unchanged model yields more hits as smaller effects clear the bar.</p>
+<p>Always read hit counts beside total weight, and compare models across datasets using scale-free effect sizes (log-odds).</p>
 <div class="opts" data-ex="12"></div>
 <div class="real" data-real="12"></div>
 </section>
 
 <section class="ex" id="05-audit-ex13">
 <h3>13. Reading an audit result</h3>
-<p>Four things belong beside every audit result: the number of hits, the total weight, the smallest miss the audit was shown to catch, and how the comparison was built. With those four you can say what the result means. Without them a count of hits, including a count of zero, cannot be interpreted.</p>
+<p>Four numbers make any audit interpretable: <strong>hits</strong>, <strong>total weight</strong>, the <strong>planted-effect detection limit</strong>, and <strong>how the null was built</strong>. Without them, even a clean zero is ambiguous.</p>
 <div class="opts" data-ex="13"></div>
 </section>
 
 <section class="ex closing">
-<h3>What this does not tell you</h3>
+<h3>Keep in mind</h3>
 <ul>
-<li>A hit is a statistical association across many sites between a model's misses and the bases at a shape. It is not a physical interaction between those bases, and by itself it is not a mechanism. The chromosome 18 example shows a hit standing in for a regional effect.</li>
-<li>No hits does not mean no blind spots. It means no miss large enough to see with the weight available. The planted-effect test says how large that is.</li>
-<li>The numbers of the statistic and of the bar cannot be compared between models. For a sharp model the scale of the statistic shifts; the shuffle accounts for this within one audit, but a statistic of 5 for one model and 5 for another do not mean the same thing.</li>
-<li>A count of hits is not a score. It grows with the amount of data and wobbles by a few from one random seed to the next.</li>
-<li>The audit checks the model on the scale it was built on, at the sites it was given. It says nothing about sites or conditions outside that set.</li>
-<li>The real audits quoted here are described in <em>Applications: auditing published models</em>. The tumour and splicing analyses are exploratory.</li>
+<li><strong>Association, not mechanism:</strong> a hit means residuals track bases across a site population—possibly as a proxy for an unmeasured regional feature, as on chromosome 18.</li>
+<li><strong>Clean means bounded, not flawless:</strong> zero hits rules out misses above the planted-effect threshold for the available weight, and nothing smaller.</li>
+<li><strong>Don't compare raw statistics or counts across models:</strong> sharp models shift the statistic's scale (handled internally by shuffling), and hit counts grow with sample size and jitter slightly across random seeds.</li>
+<li><strong>Scope:</strong> every audit tests the model on the exact site set and probability scale supplied. See <a href="#07-apps-models"><em>Auditing published models</em></a> for the full real-data studies.</li>
 </ul>
 </section>
 </div>

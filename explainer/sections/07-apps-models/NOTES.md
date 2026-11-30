@@ -1,5 +1,34 @@
 # 07-apps-models: implementation notes
 
+## Findings-first layout (2026-11-30)
+
+The section now opens with six finding cards (shared `.findings` / `.finding` classes from `shared/base.css`), then "How we got there": the fourteen former exhibits as numbered, closed `details.step[data-step]` (same keys as before, ids `07-apps-models-<key>` kept), plus an unnumbered coda `details.step.coda[data-step="limits"]`. Each step's interactive draws the first time the step opens (no IntersectionObserver). "Open all steps / Close all steps" use `[data-s7-all]`. Deep links: `#07-apps-models/<key>`, and the old element ids `#07-apps-models-<key>` once the section is loaded. Breadcrumb links (`a[data-go]`) open and scroll to the step and set the hash with `history.replaceState`. Section-local CSS overrides the findings grid to `minmax(360px, 1fr)` (two columns on desktop; one at 560 px and below).
+
+New data file `data/findings.json`, extracted by a script (not typed) from: `paper_assets/germline_exports/germline_exports_summary.json` (CpG weights), `paper_assets/splicing_exports/hard5chrom_3ss_MaxEntScan.order1.tsv`, `chr9_3ss_MaxEntScan.order1.tsv` and `splicing_exports_summary.json` (MaxEntScan profiles, SpliceAI hard-decoy counts, BRCA2 assay R²), `b2_spliceai/b2_hard_decoy_5chrom.json` (planted-effect power). These are the files the paper's `fig2/5/6` scripts read.
+
+### Numbers on the cards and their sources
+
+| Card | Number | Source |
+|---|---|---|
+| Ladder | 16 of 16 ladders: AUROC rises at every step, pair hits fall 3→9 | `germline_confirm.json` (a3_confirm_chr20_chr18.json); interim_audit steer 18/19 |
+| Ladder | pair-hit lines, chr22/20/18, seven classes | `germline_chr22.json`, `germline_confirm.json` |
+| Ladder | chr18 A>C order-1 16, 15, 17, 16 | `germline_confirm.json`; interim_audit steer 19 |
+| Ladder | chr20/18 2–3× sites of chr22 | `SITES` in section.js (A3_GERMLINE_RESULTS.md): 1.21 M, 2.48 M, 3.27 M |
+| chr18 | r = −0.70 (GC vs megabase z, 38 Mb; recomputed in the page from `chr18_mb.json`, gives −0.704) | manuscript Results; `a3_chr18_diagnostic.json` all_mbs |
+| chr18 | 16/20 vs 1/20 on chr22; GC splits 11/8 W 10,978; 4/2 W 8,256; 1/0 W 6,765; chr22 W 9,395 | `chr18_mb.json` subsets; manuscript; germline_exports_summary (chr22 A>C 9-mer W) |
+| Roulette | 5/20, 4/190 vs 0/20, 0/190; AUROC 0.56 vs 0.62; W 5,168 vs 4,877 | `germline_chr22.json`; `findings.json` cpg_weight; manuscript |
+| SpliceAI | 0/37, 0/666 (5′), 0/703 and 1/38 at −35 (3′); W 266; W 167 on chr9 | `findings.json` spliceai_hard (splicing_exports_summary); manuscript; `splicing.json` |
+| SpliceAI | planted: 19/20 at 3.32×, 3/20 at 2.23×, 0/20 at 1.65× (5′); 12/20 at 3.32× (3′); false alarms 0 and 1 of 20 | `findings.json` power (b2_hard_decoy_5chrom.json power_gate) |
+| MaxEntScan | top four −21, −25, −22, −23 (hard); −22, −21 (chr9); W 2,965 / 1,541 | `findings.json` maxent3; manuscript; B2 doc |
+| Assay | R² GT: SpliceAI 0.77, MaxEntScan 0.66, pairwise 0.80; GC: 0.06, 0.00, 0.22; variance 0.41 / 0.09; 0.6%; auditor 5–13% | `findings.json` wong (splicing_exports_summary); interim_audit steer 14 |
+
+### Text corrected against the manuscript / audit record
+
+- Step 12 said SpliceAI was clean at "0 of 38 positions and 0 of 703 pairs, at 5′ and 3′". Now: 0/37, 0/666 at 5′; 0/703 pairs and 1/38 positions (−35) at 3′ (0/0 on the uncertain-site subset). The step's own interactives still use the earlier b2 run (38/703 at 5′, +5 invariant); a note says so.
+- Step 13 used only the auditor's quick fits (0.745 GT; 0.05–0.13 GC) and called the GC result "the floor". The repository's pairwise model gives 0.80 and 0.22 (manuscript). Prose, demonstrations and table now show the repository values, with the auditor's fits as a second reading.
+- Step 7: Roulette distinct values 59–100 (A3 doc, whole chr22 file) kept; 38–95 among audited sites (exports, manuscript) added.
+- Old lede's learning-objective sentence removed (owner rule). "Exhibit" wording replaced by step numbers.
+
 Built from `design/07-apps-models.md`. Files: `section.html` (all prose), `section.css` (every selector prefixed `#sec-07-apps-models`), `section.js` (one ES module, `init(root, kit)`, about 1,430 lines), `data/*.json`.
 
 ## Data
@@ -31,7 +60,7 @@ The four data files were extracted directly from the WEFT repository (read only)
 | 13 | assay | A squares of spread (equal / sized-by-spread animation) + position strip; B scoreboard with 3-step stepper + 6-in-1,000 pile + position strip |
 | 14 | gains | A six cards with hinge (first open, "show all limits", thumbnail scrolls to the exhibit); B two-column ledger |
 
-Every exhibit also has a collapsed "Show the numbers" table with its source, or a toy-rule note for the toys. Exhibits draw when first scrolled into view (`kit.onVisible`); option tabs draw on first show.
+Every exhibit also has a collapsed "Show the numbers" table with its source, or a toy-rule note for the toys. Steps draw when first opened (formerly on scroll via `kit.onVisible`); option tabs draw on first show.
 
 ## Verification done
 

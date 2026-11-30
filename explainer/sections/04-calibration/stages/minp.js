@@ -1,5 +1,8 @@
 // Section 04-calibration, stage "minp". See ../DEV.md for the contract.
-// Drawing code moved here from the old one-file section.js; symbol tags and marks added (DEV.md, "symbols.js").
+// Drawing code moved here from the old one-file section.js; symbol tags added (DEV.md, "symbols.js").
+// Deliberately no SY.mark() on bulk content (table cells, column headings, dots, diamonds, bar lines, p boxes): with ~800 marked
+// elements in the table and ~3,500 on the rulers, moving the mouse across a picture lit and dimmed most of it at every step. Only the few symTag() labels per picture are
+// linked, so hovering a legend entry still points at where its symbol lives.
 import { KIT, Ln, POS6, S, T, anim, argMax, axis, badgeRow, barOf, box, btn, cap, clear, cntGE, diamond, el, f1, fmtP, getF, guard, jit, pAdjMax, tabbed, tog, withReal } from '../core.js';
 
 // SY = ctx.sym, FM = the formula block; SEL = the shape whose numbers "Step by step" shows (4 = position +2, or the last sorted column).
@@ -52,7 +55,7 @@ function minpTable(panel) {
     symTag(g, 8, 88, [{ k: cellKey, sub: 't', psup: 'r' }], { parent: g });
     symTag(g, 545, 52, [rank ? { k: 'pmin', sub: 'min', psup: 'r' } : { k: 'M', psup: 'r' }], { parent: g });
     for (let j = 0; j < 6; j++) {
-      const h = SY.mark(T(colX(j) + 34, 30, POS6[j], 't-l c04-click', { 'text-anchor': 'middle' }), 't');
+      const h = T(colX(j) + 34, 30, POS6[j], 't-l c04-click', { 'text-anchor': 'middle' });
       h.addEventListener('click', () => sortCol(j)); g.append(h);
     }
     const order = []; for (let j = 0; j < 6; j++) order.push(null);
@@ -62,28 +65,28 @@ function minpTable(panel) {
       const win = r < 0 ? -1 : (rank ? Array.from(vals).map((v, j) => share(j, v)).reduce((bi, s, j, arr) => (s < arr[bi] ? j : bi), 0) : argMax(vals));
       for (let j = 0; j < 6; j++) {
         const v = vals[j], s = share(j, v), y = order[j] ? 46 + order[j].indexOf(r) * 12 + (order[j].indexOf(r) > 0 ? 14 : 0) : rowY(r);
-        const cg = S('g', { transform: `translate(${colX(j)} ${y})` }, SY.mark(S('rect', { width: 68, height: r < 0 ? 16 : 11, class: 'f-mut', 'fill-opacity': rank ? shade(s) : Math.min(1, v / 35) }), cellKey));
+        const cg = S('g', { transform: `translate(${colX(j)} ${y})` }, S('rect', { width: 68, height: r < 0 ? 16 : 11, class: 'f-mut', 'fill-opacity': rank ? shade(s) : Math.min(1, v / 35) }));
         if (r < 0 || order[j] && r === -1) cg.append(S('rect', { width: 68, height: 16, class: 'f-none s-acc', 'stroke-width': 2.5 }));
         if (j === win) cg.append(S('rect', { x: -1, y: -1, width: 70, height: 13, class: 'f-none s-ink', 'stroke-width': 1.6 }));
         cg.append(T(34, r < 0 ? 12 : 9, rank ? s.toFixed(3) : f1(v), r < 0 ? 't-s t-mono' : 't-s t-mono', { 'text-anchor': 'middle', 'font-size': r < 0 ? 10 : 8.5 }));
         g.append(cg);
       }
-      if (r >= 0) g.append(SY.mark(T(545, rowY(r) + 9, rank ? `${share(win, vals[win]).toFixed(3)} (${POS6[win]})` : `${f1(vals[win])} (${POS6[win]})`, 't-s t-mono', { 'font-size': 8.5 }), rank ? 'pmin' : 'M'));
+      if (r >= 0) g.append(T(545, rowY(r) + 9, rank ? `${share(win, vals[win]).toFixed(3)} (${POS6[win]})` : `${f1(vals[win])} (${POS6[win]})`, 't-s t-mono', { 'font-size': 8.5 }));
     }
     g.append(T(70, 72 + 40 * 12 + 14, `… ${R - 40} more shuffles, used in every calculation`, 't-s t-mut'));
     // row winners lane
     const y0 = 600;
     if (!rank) {
       const sx = axis(g, 70, 690, y0 + 20, 0, 35, 5, `largest score in each of the ${R} rows; teal = bar`);
-      run.maxima.forEach((v, r) => g.append(SY.mark(S('circle', { cx: sx(Math.min(v, 35)), cy: y0 + 8 + (jit(r) - 0.5) * 12, r: 1.6, class: 'f-mut', 'fill-opacity': 0.5 }), 'M')));
-      g.append(SY.mark(Ln(sx(D.bar), y0 - 6, sx(D.bar), y0 + 22, 'c04-barline'), 'q'), T(sx(D.bar) + 4, y0 - 8, `bar ${f1(D.bar)}`, 't-s t-acc2'));
+      run.maxima.forEach((v, r) => g.append(S('circle', { cx: sx(Math.min(v, 35)), cy: y0 + 8 + (jit(r) - 0.5) * 12, r: 1.6, class: 'f-mut', 'fill-opacity': 0.5 })));
+      g.append(Ln(sx(D.bar), y0 - 6, sx(D.bar), y0 + 22, 'c04-barline'), T(sx(D.bar) + 4, y0 - 8, `bar ${f1(D.bar)}`, 't-s t-acc2'));
       symTag(g, sx(D.bar) - 4, y0 - 8, 'q', { anchor: 'end', parent: g });
       symTag(g, 70, y0 - 8, [{ k: 'M', psup: 'r' }, ', one per row'], { parent: g });
     } else {
       const lx = (s) => 70 + Math.log(s) / Math.log(1 / (R + 1)) * 620;
       g.append(Ln(70, y0 + 20, 690, y0 + 20, 'c04-axis'), T(70, y0 + 34, 'share 1', 't-s t-mut'), T(690, y0 + 34, `1/${R + 1}`, 't-s t-mut', { 'text-anchor': 'end' }), T(380, y0 + 48, `smallest share in each of the ${R} rows (log scale); teal = bar at the lowest 5%`, 't-s t-mut', { 'text-anchor': 'middle' }));
-      mp.minp.forEach((s, r) => g.append(SY.mark(S('circle', { cx: lx(s), cy: y0 + 8 + (jit(r) - 0.5) * 12, r: 1.6, class: 'f-mut', 'fill-opacity': 0.5 }), 'pmin')));
-      g.append(SY.mark(Ln(lx(D.minpBar), y0 - 6, lx(D.minpBar), y0 + 22, 'c04-barline'), 'q'), T(lx(D.minpBar) - 4, y0 - 8, `bar: share ${D.minpBar.toFixed(3)}`, 't-s t-acc2', { 'text-anchor': 'end' }));
+      mp.minp.forEach((s, r) => g.append(S('circle', { cx: lx(s), cy: y0 + 8 + (jit(r) - 0.5) * 12, r: 1.6, class: 'f-mut', 'fill-opacity': 0.5 })));
+      g.append(Ln(lx(D.minpBar), y0 - 6, lx(D.minpBar), y0 + 22, 'c04-barline'), T(lx(D.minpBar) - 4, y0 - 8, `bar: share ${D.minpBar.toFixed(3)}`, 't-s t-acc2', { 'text-anchor': 'end' }));
       symTag(g, lx(D.minpBar) + 4, y0 - 8, 'q', { parent: g });
       symTag(g, 690, y0 - 8, [{ k: 'pmin', sub: 'min', psup: 'r' }, ', one per row'], { anchor: 'end', parent: g });
     }
@@ -93,9 +96,10 @@ function minpTable(panel) {
       ps.forEach((p, j) => {
         const hit = p <= 0.05;
         g.append(S('rect', { x: 170 + j * 88, y, width: 82, height: 22, rx: 4, class: hit ? (j === 4 ? 'f-good' : 'f-bad') : 'c04-quiet', 'fill-opacity': hit ? 0.3 : 1 }),
-          SY.mark(T(170 + j * 88 + 41, y + 15, `${POS6[j]} ${hit ? 'hit' : 'no'} ${fmtP(p)}`, 't-s', { 'text-anchor': 'middle' }), 'padj'));
+          T(170 + j * 88 + 41, y + 15, `${POS6[j]} ${hit ? 'hit' : 'no'} ${fmtP(p)}`, 't-s', { 'text-anchor': 'middle' }));
       });
     });
+    symTag(g, 170, 674, [{ k: 'padj', sub: 'emp' }, ' per shape'], { parent: g });
     live.textContent = rank
       ? `Rank mode. Position +2: share among its own shuffles ${fmtP(mp.pShape[4])}; adjusted p by the rank rule ${fmtP(mp.pAdj[4])}.`
       : `Raw mode. Bar ${f1(D.bar)}. Rows whose largest score comes from −3 or −2: ${run.rows.slice(0, R).filter((s) => argMax(s) <= 1).length} of ${R}. Real score at +2: ${f1(run.obs[4])}.`;
@@ -120,14 +124,14 @@ function minpRulers(panel) {
   const dots = [], dias = [];
   for (let j = 0; j < 6; j++) {
     const y = 26 + j * 52;
-    sv.append(SY.mark(T(8, y + 4, POS6[j], 't-l'), 't'), Ln(x0, y, x1, y, 'c04-grid'));
+    sv.append(T(8, y + 4, POS6[j], 't-l'), Ln(x0, y, x1, y, 'c04-grid'));
     for (let r = 0; r < R; r++) { const v = run.rows[r][j], c = S('circle', { cy: y + (jit(r * 7 + j) - 0.5) * 18, r: 1.6, class: 'f-mut', 'fill-opacity': 0.4 }); dots.push({ c, a: raw(v), b: rk(mp.pOwn(j, v)) }); sv.append(c); }
     const d = S('path', { class: 'f-acc s-ink', 'stroke-width': 1 }); dias.push({ d, y, a: raw(run.obs[j]), b: rk(mp.pShape[j]) }); sv.append(d);
   }
   const ax = S('g'), barG = S('g'), labG = S('g'); sv.append(ax, barG, labG);
   const yS = 26 + 6 * 52 + 6;
   const bestLab = T(8, yS + 4, 'best share', 't-s t-mut', { 'font-size': 9 }); sv.append(bestLab);
-  const sDots = Array.from(mp.minp, (s, r) => { const c = SY.mark(S('circle', { cx: rk(s), cy: yS + (jit(r) - 0.5) * 12, r: 1.6, class: 'f-mut', 'fill-opacity': 0.5 }), 'pmin'); sv.append(c); return c; });
+  const sDots = Array.from(mp.minp, (s, r) => { const c = S('circle', { cx: rk(s), cy: yS + (jit(r) - 0.5) * 12, r: 1.6, class: 'f-mut', 'fill-opacity': 0.5 }); sv.append(c); return c; });
   function go(animate) {
     if (a) a.cancel();
     const set = (t) => {
@@ -137,20 +141,19 @@ function minpRulers(panel) {
     };
     clear(ax); clear(barG); clear(labG);
     sDots.forEach((c) => c.setAttribute('opacity', mode ? 1 : 0)); bestLab.setAttribute('opacity', mode ? 1 : 0);
-    // the same dots and diamonds are raw scores on the shared ruler and own-noise shares on the rank scale
-    dots.forEach((o) => SY.mark(o.c, mode ? 'pshape' : 'G2')); dias.forEach((o) => SY.mark(o.d, mode ? 'pshape' : 'G2'));
+    // the same dots and diamonds are raw scores on the shared ruler and own-noise shares on the rank scale; the key line below says which
     symTag(labG, x0, 424, mode
-      ? ['dots: ', { k: 'pshape', sub: 't', psup: 'r' }, ' · diamond: ', { k: 'pshape', sub: 't' }, ' · bottom strip: ', { k: 'pmin', sub: 'min', psup: 'r' }, ' · teal line: ', { k: 'q' }]
-      : ['dots: ', { k: 'G2', sub: 't', psup: 'r' }, ', one per shuffle · diamond: real ', { k: 'G2', sub: 't' }, ' · teal line: ', { k: 'q' }], { parent: labG });
+      ? ['dots: ', { k: 'pshape', sub: 't', psup: 'r' }, ' · diamond: ', { k: 'pshape', sub: 't' }, ' · bottom strip: ', { k: 'pmin', sub: 'min', psup: 'r' }, ' · teal line: ', { k: 'q' }, ' · p beside each ruler: ', { k: 'padj', sub: 'emp' }]
+      : ['dots: ', { k: 'G2', sub: 't', psup: 'r' }, ', one per shuffle · diamond: real ', { k: 'G2', sub: 't' }, ' · teal line: ', { k: 'q' }, ' · p beside each ruler: ', { k: 'padj', sub: 'emp' }], { parent: labG });
     if (mode) {
       ax.append(Ln(x0, 26 + 6 * 52 + 24, x1, 26 + 6 * 52 + 24, 'c04-axis'), T(x0, 26 + 6 * 52 + 40, 'share of own shuffles at or above: 1', 't-s t-mut'), T(x1, 26 + 6 * 52 + 40, `1/${R + 1}`, 't-s t-mut', { 'text-anchor': 'end' }));
-      barG.append(SY.mark(Ln(rk(D.minpBar), 10, rk(D.minpBar), yS + 8, 'c04-barline'), 'q'), T(rk(D.minpBar) - 4, 12, 'bar on the rank scale', 't-s t-acc2', { 'text-anchor': 'end' }));
+      barG.append(Ln(rk(D.minpBar), 10, rk(D.minpBar), yS + 8, 'c04-barline'), T(rk(D.minpBar) - 4, 12, 'bar on the rank scale', 't-s t-acc2', { 'text-anchor': 'end' }));
     } else {
       axis(ax, x0, x1, 26 + 6 * 52 + 24, 0, 35, 5, 'score (G²)');
-      barG.append(SY.mark(Ln(raw(D.bar), 10, raw(D.bar), 26 + 5 * 52 + 14, 'c04-barline'), 'q'), T(raw(D.bar) + 4, 12, `one bar: ${f1(D.bar)}`, 't-s t-acc2'));
+      barG.append(Ln(raw(D.bar), 10, raw(D.bar), 26 + 5 * 52 + 14, 'c04-barline'), T(raw(D.bar) + 4, 12, `one bar: ${f1(D.bar)}`, 't-s t-acc2'));
     }
     const ps = mode ? mp.pAdj : D.pMax;
-    ps.forEach((p, j) => labG.append(SY.mark(T(8, 26 + j * 52 + 18, `p ${fmtP(p)}`, p <= 0.05 ? (j === 4 ? 't-s t-good' : 't-s t-bad') : 't-s t-mut'), 'padj')));
+    ps.forEach((p, j) => labG.append(T(8, 26 + j * 52 + 18, `p ${fmtP(p)}`, p <= 0.05 ? (j === 4 ? 't-s t-good' : 't-s t-bad') : 't-s t-mut')));
     if (animate) a = anim(600, set); else set(1);
     live.textContent = mode ? `Rank scale. Adjusted p for +2: ${fmtP(mp.pAdj[4])}. For −3 and −2: ${fmtP(mp.pAdj[0])} and ${fmtP(mp.pAdj[1])}.` : `Shared ruler. One bar at ${f1(D.bar)}. Adjusted p for +2: ${fmtP(D.pMax[4])}.`;
   }

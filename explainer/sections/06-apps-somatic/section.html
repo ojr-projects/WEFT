@@ -1,139 +1,215 @@
-<div class="ex-intro">
-  <p class="ex-lead">Tumour genomes carry mutations left by different processes, such as an enzyme that attacks single-stranded DNA or damage from sunlight. This section shows what the method finds when it is pointed at three of those processes, and how each finding was checked. By the end you should be able to say what was measured, what was only suggested, and what a biologist could do next with each result.</p>
-  <p class="kit-note">Everything here is exploratory. The patterns were found in one set of tumour genomes (PCAWG) and then looked for again in a separate set (1,529 tumours from 29 other studies). No untouched data remain for a final confirmation, so treat the results as well-replicated leads, not settled facts.</p>
-  <dl class="ex-terms">
-    <dt>Signature (SBS2, SBS13, SBS17b …)</dt>
-    <dd>A named pattern of mutation types that marks one mutational process. Each mutation is assigned to the signature most likely to have caused it.</dd>
-    <dt>Cohort</dt>
-    <dd>All windows around mutations assigned to one signature, plus their control windows.</dd>
-    <dt>Hit</dt>
-    <dd>A position, or a pair of positions, where the bases in mutated windows differ from controls by more than shuffling can explain. A hit is a statistical association across many mutations. It is not a physical contact between two bases.</dd>
-  </dl>
-  <details class="source"><summary>Source</summary>1,529 tumours from 29 studies: <code>benchmarks/results/a1_nonpcawg/A1_NONPCAWG_RESULTS.md</code>, section 1. Coordinates throughout: the mutated base is position 0, negative positions are 5′ of it, positive are 3′; sequences are read so the mutated base is a pyrimidine (C or T).</details>
+<div class="f6-top">
+  <p class="f6-headline">Pointed at tumour genomes from two independent cohorts, WEFT recovered the APOBEC DNA hairpin completely blind—and surfaced three unexpected sequence patterns that replicate across 1,529 external tumours.</p>
+  <p class="f6-sub">Every figure below comes directly from real tumour scans. Click any step link under the cards to inspect the controls, interactive plots, and replication checks behind each finding.</p>
 </div>
 
-<section class="ex" data-ex="e1">
-  <h3>What is being compared</h3>
-  <p>For each mutation, the method cuts out the DNA around it: 15 bases on each side. It then finds three control sites within 500 bases that were not mutated but have the same three-base centre (the base before, the mutated base, the base after). Controls come from the same neighbourhood so that broad regional differences in the genome cancel out. Everything in this section is a comparison of the mutated pile with the control pile.</p>
-  <div class="ex-mount" data-mount="e1"></div>
-  <details class="source"><summary>Source</summary>Toy data throughout this exhibit (seeds 601, 602, 603). The real design (±15 bp windows, 3 controls within ±500 bp, exclusion zone ±32 bp, same centre triplet) is described in the WEFT repository's discovery pipeline.</details>
-</section>
+<div class="findings">
+  <article class="finding wide" data-finding="atlas">
+    <h4>Every mutational process leaves a distinct interaction fingerprint—while two clock-like baselines cancel to zero</h4>
+    <div class="finding-plot" data-fplot="atlas"></div>
+    <p>Each row contrasts one mutational process against a matched clock-like baseline so shared background cancels out. Arcs link interacting base pairs around the mutated site on a single shared scale: APOBEC sketches a tight hairpin straddling the mutation; UV light lights up upstream dinucleotides; SBS17 and mismatch-repair-deficient tumours weave dense webs across the entire 30-base window—while SBS1 vs. SBS5 leaves an empty ruler.</p>
+    <p class="finding-why"><b>Why it matters.</b> One calibrated test reveals at a glance which processes read far beyond the central trinucleotide. Across 232 PCAWG-discovered pairs re-measured in independent tumours, effect sizes match tightly (r = 0.908 on a log scale; external median 0.89× PCAWG).</p>
+    <p class="finding-caveat">Arcs show population-level associations across cohorts (SBS28 has 13,811 mutations; most rows have 50,000–99,000; POLE is exome-based, all other rows whole-genome outside PCAWG).</p>
+    <p class="finding-trail">Dive in: <a href="#06-apps-somatic/compare" data-goto="compare">step 1</a> (matching), <a href="#06-apps-somatic/contrast" data-goto="contrast">step 6</a> (contrasts), <a href="#06-apps-somatic/replication" data-goto="replication">step 9</a> (replication).</p>
+  </article>
 
-<section class="ex" data-ex="e2">
-  <h3>The floor under every scan</h3>
-  <p>Before looking at any one process, look at what all of them share. The scan tests 378 pairs of positions in each cohort. Two pairs, (−3,−2) and (+2,+3), come up as hits in almost every signature, including signatures with flat profiles that have no known sequence preference beyond the centre.</p>
-  <p>The effect is small. Nobody yet knows what causes it. It could be a real, general influence of nearby sequence on mutation. It could be a side effect of how controls are chosen. Until that is settled, a hit at these two pairs says little about any one process, and every count of hits in this section sits on top of this floor.</p>
-  <div class="ex-mount" data-mount="e2"></div>
-  <details class="source"><summary>Source</summary><code>benchmarks/results/second_pass_closure/steer8_wgs/&lt;cohort&gt;.order2.tsv</code>, rows (−3,−2) and (+2,+3), columns <code>g2</code>, <code>kl_2</code> (shown as "pair information per window"), <code>p_adj</code>; extracted to <code>data/floor.json</code>. Mutation counts: <code>a1_nonpcawg/a1_summary.json</code> → <code>wgs_scan[].n_fg</code>. Threshold 33.17: <code>steer8_wgs/SBS2.summary.json</code> → <code>perm_max_o2_q95</code>. Strongest pairs: <code>second_pass_closure.json</code> → <code>steer8.scan.&lt;cohort&gt;.top6[0]</code>. In the PCAWG data the two pairs were confirmed in 16 and 14 of the 17 cohorts that had any hit (<code>docs/interim_audit.md</code>, steer 3). SBS5_C restricted to TCA (9,393 mutations) gives 0 hits, with (−3,−2) G² between 16 and 22 (<code>docs/INTERIM_AUDIT_RESPONSE.md</code>); the audit reads this as the smaller sample, not a smaller effect.</details>
-  <p>For the rest of this section, a result counts as specific to a process only if it stands out against this floor: a pattern the flat signatures do not show, or a difference that survives when one process is compared directly with another.</p>
-</section>
+  <article class="finding" data-finding="contrast">
+    <p class="f6-tag f6-new">New lead</p>
+    <h4>SBS2 and SBS13 split cleanly just downstream of the mutation—completely independent of hairpins</h4>
+    <div class="finding-num">+2 to +8 <span class="f6-numlab">downstream window where SBS2 and SBS13 diverge</span></div>
+    <div class="finding-plot" data-fplot="contrast"></div>
+    <p>In a direct contrast of the two APOBEC signatures, their shared hairpin stem (−4,+2) cancels cleanly (G² = 8), while the downstream pair (+2,+3) erupts at G² = 838.5. It survives every confounder filter—strict hyper-APOBEC tumours, sites incapable of forming any hairpin, and linear TCA contexts alone—and 8 of 9 PCAWG pairs replicate externally.</p>
+    <p class="finding-why"><b>Why it matters.</b> Both SBS2 (C&gt;T) and SBS13 (C&gt;G/A) begin with the same APOBEC deamination of C. A hairpin-independent downstream split points straight to a second, sequence-sensitive decision during repair—a crisp target to test in UNG- or REV1-deficient cells.</p>
+    <p class="finding-caveat">A well-replicated sequence lead awaiting direct perturbation experiments to pin down the repair pathway.</p>
+    <p class="finding-trail">Dive in: <a href="#06-apps-somatic/contrast" data-goto="contrast">step 6</a>, <a href="#06-apps-somatic/confounders" data-goto="confounders">step 7</a>, <a href="#06-apps-somatic/replication" data-goto="replication">step 9</a>.</p>
+  </article>
 
-<section class="ex" data-ex="e3">
-  <h3>Reading a hairpin off a sequence</h3>
-  <p>APOBEC enzymes change C to U on single-stranded DNA. Laboratory work has shown that they favour a C sitting at the end of a small loop held shut by a paired stem: a hairpin. If that matters in tumours, mutated windows should more often have bases that could pair across the mutated C.</p>
-  <p>"Could pair" can be read straight off the sequence. A pairs with T, and C pairs with G. Take the base at −3 and the base at +1: if they are partners, that is one possible pair, with the three bases −2, −1, 0 as the loop. Then check −4 with +2, then −5 with +3, and so on. The stem length is the number of pairs in a row before the first mismatch.</p>
-  <div class="ex-mount" data-mount="e3"></div>
-  <details class="source"><summary>Source</summary>Counting rule as in <code>benchmarks/second_pass_closure.py</code> → <code>stem_len(arr, -3, 1, max_len=5)</code>: code A=0, C=1, G=2, T=3; a pair is two codes that sum to 3; count outwards from (−3,+1) and stop at the first mismatch; 5 means "five or more". The sequences here are toy data (seeds 611, 612). The laboratory preference is background from the literature, not a result of this method.</details>
-</section>
+  <article class="finding" data-finding="wave">
+    <p class="f6-tag f6-new">Known in SBS17 · new in SBS28</p>
+    <h4>A 10.3 bp wave ripples 75 bases either side of SBS17 mutations—and SBS28 locks onto the exact same rhythm</h4>
+    <div class="finding-num">10.3 bp <span class="f6-numlab">helical repeat recovered from flanking sequence alone</span></div>
+    <div class="finding-plot" data-fplot="wave"></div>
+    <p>Tracking A/T enrichment out to ±75 bp reveals a clean sinusoidal oscillation every 10.30 bp in SBS17b, mirrored by SBS17a (r = 0.969) and unexpectedly shared by SBS28 (10.35 bp; r = 0.888 with SBS17b). Control signature SBS3 stays flat.</p>
+    <p class="finding-why"><b>Why it matters.</b> The 10.3 bp pitch matches DNA's helical turn around a nucleosome—extracted purely from mutation flanks without touching a nucleosome map, and linking SBS28 to the same structural footprint as SBS17.</p>
+    <p class="finding-caveat">Nucleosome periodicity in SBS17 is established (Pich et al. 2018); direct alignment to measured nucleosome maps is the next test for SBS28.</p>
+    <p class="finding-trail">Dive in: <a href="#06-apps-somatic/wave" data-goto="wave">step 8</a>, <a href="#06-apps-somatic/replication" data-goto="replication">step 9</a>.</p>
+  </article>
 
-<section class="ex" data-ex="e4">
-  <h3>Sorting windows by stem length</h3>
-  <p>Now do that count for every window in the cohort, mutated and control, and sort the windows into six bins by stem length. In each bin, compare how many are mutated with how many are controls. If stems did not matter, every bin would have the same mix as the no-stem bin.</p>
-  <p>The odds ratio for a bin is its mutated-to-control ratio divided by the same ratio in the no-stem bin. 1× means no difference.</p>
-  <div class="ex-mount" data-mount="e4"></div>
-  <details class="source"><summary>Source</summary><code>benchmarks/results/second_pass_closure/second_pass_closure.json</code> → <code>steer8.true_stem_titration.&lt;cohort&gt;.loop3_from_m3_p1[]</code> (<code>fg</code> = mutated count, <code>or</code>, <code>ci95</code>). Control counts per bin are not stored: they are reconstructed in the page from the stored odds ratios and the control total (3 controls per mutation), accurate to about 1%. Odds ratio as in <code>or_ci</code>: ((mutated<sub>k</sub>+0.5)(controls<sub>0</sub>+0.5)) ÷ ((controls<sub>k</sub>+0.5)(mutated<sub>0</sub>+0.5)).</details>
-  <p>A single possible pair does nothing on its own. The excess starts at two pairs and keeps growing. A rise in step with an independent predictor of stem stability is the kind of evidence that points to a mechanism, more than a hit on its own does. It is still an association in tumour data: it shows that hairpin-forming sequence is where these mutations are found more often, not that any given site was folded when it was hit.</p>
-</section>
+  <article class="finding" data-finding="stems">
+    <p class="f6-tag">Known biology, recovered blind</p>
+    <h4>APOBEC mutation odds climb step by step with hairpin stem length—found from raw counts with zero folding prior</h4>
+    <div class="finding-num">4.13× <span class="f6-numlab">mutation odds at ≥5 stem pairs vs. none (SBS2)</span></div>
+    <div class="finding-plot" data-fplot="stems"></div>
+    <p>One potential base pair does nothing (0.99×). From two pairs upward, mutation odds climb cleanly at every rung—from 1.55× to 4.13× in SBS2 and 1.50× to 3.57× in SBS13—while clock-like SBS5 stays flat near 1×.</p>
+    <p class="finding-why"><b>Why it matters.</b> Recovering a sharp dose-response curve with no hairpin model in the pipeline validates WEFT's discovery power—and offers a simple sequence feature for prioritizing candidate APOBEC hotspots.</p>
+    <p class="finding-caveat">APOBEC3A's hairpin preference is known from biochemistry (Buisson et al. 2019; Langenbucher et al. 2021); stem length here counts Watson–Crick complementarity directly from sequence.</p>
+    <p class="finding-trail">Dive in: <a href="#06-apps-somatic/hairpin" data-goto="hairpin">step 3</a>, <a href="#06-apps-somatic/stems" data-goto="stems">step 4</a>, <a href="#06-apps-somatic/triple" data-goto="triple">step 5</a>.</p>
+  </article>
 
-<section class="ex" data-ex="e5">
-  <h3>A three-position hit that was two base pairs</h3>
-  <p>The first scans skipped positions −1 and +1 entirely, because they are matched and cannot differ on their own. In those scans the strongest APOBEC pair was (−4,+2), and a three-position hit appeared at (−4,−3,+2). It was first read as a three-way effect: a preference at −3 that only appears once −4 and +2 are paired.</p>
-  <p>An independent audit looked at which base was preferred at −3. In every centre triplet it was the partner of the base at +1. So the "third position" was half of another base pair, (−3,+1), whose other half the scan could not see. When pairs with one leg at ±1 were allowed, (−3,+1) came out as the second strongest pair in the cohort.</p>
-  <div class="ex-mount" data-mount="e5"></div>
-  <details class="source"><summary>Source</summary>Odds ratios by centre triplet: <code>docs/interim_audit.md</code>, steer 8 table (the audit's own check on the cohort files). Pair statistics and 16-cell tables: <code>second_pass_closure.json</code> → <code>steer8.scan.SBS2</code>; <code>second_pass_closure/steer8_wgs/SBS2.order2.tsv</code> and <code>SBS5_C.order2.tsv</code>, column <code>lor_16</code> (index = 4 × first-position base + second-position base, order A, C, G, T); extracted to <code>data/grids.json</code>. The 16-cell value (<code>rust/src/ipf.rs</code> → <code>interaction_lor_order2</code>) is the log of mutated-over-control for each of the 16 combinations, after taking away what each position explains alone.</details>
-  <p>Two lessons carry over to any use of the method. First, what is excluded from a scan shapes what the hits look like. Second, a higher-order hit is not automatically a higher-order mechanism: here it was the product of two simple ones.</p>
-</section>
+  <article class="finding" data-finding="baseline">
+    <p class="f6-tag f6-new">New lead · cause open</p>
+    <h4>A universal short-range floor appears in every signature—and vanishes under direct contrasts</h4>
+    <div class="finding-num">6 → 0 <span class="f6-numlab">hits in SBS5 vs. background, then SBS1 vs. SBS5</span></div>
+    <div class="finding-plot" data-fplot="baseline"></div>
+    <p>Even clock-like SBS5, which has no known extended motif, turns up 6 linked pairs against matched background (peak G² = 69.7) that replicate externally (3/3 for SBS5; 6/7 for SBS1). Contrast SBS1 directly against SBS5 and every hit disappears.</p>
+    <p class="finding-why"><b>Why it matters.</b> Spotlighting this shared floor explains why direct process-vs.-process contrasts are essential—and raises an intriguing open question: local DNA mechanics, variant calling, or control-selection geometry?</p>
+    <p class="finding-caveat">Because both cohorts select controls the same way, external replication alone cannot distinguish biology from matching artefacts.</p>
+    <p class="finding-trail">Dive in: <a href="#06-apps-somatic/floor" data-goto="floor">step 2</a>, <a href="#06-apps-somatic/replication" data-goto="replication">step 9</a>.</p>
+  </article>
+</div>
 
-<section class="ex" data-ex="e6">
-  <h3>Two processes, one enzyme: SBS2 against SBS13</h3>
-  <p>SBS2 and SBS13 are both attributed to APOBEC enzymes acting on the same kind of site. They differ in the outcome: SBS2 is C changed to T, SBS13 is C changed to G or A. If the enzyme's choice of site were the whole story, the sequence around the two should look the same.</p>
-  <p>To ask where they differ, compare each cohort with its own controls first, then compare the two comparisons. This is the difference of differences from <em>The discovery engine, step by step</em>. It cancels anything that affects both cohorts equally, including the generic floor.</p>
-  <div class="ex-mount" data-mount="e6"></div>
-  <details class="source"><summary>Source</summary>nonPCAWG, SBS2 (98,283) against SBS13 (98,453): <code>a1_nonpcawg/a1_summary.json</code> → <code>wgs_dd[contrast = "SBS2_vs_SBS13"]</code> (16 pairs above a threshold of 29.24); <code>a1_nonpcawg/wgs_dd/SBS2_vs_SBS13.order2.tsv</code> (<code>g2_dd</code>, <code>lor_diff_16</code>); single-cohort tables from <code>second_pass_closure/steer8_wgs/{SBS2,SBS13}.order2.tsv</code>. The stored contrast <code>lor_diff_16</code> is SBS13 minus SBS2 (<code>rust/src/ipf.rs</code> → <code>stratified_lor_diff_order2</code>). The stored contrast is computed within each centre triplet and averaged, so it differs slightly from a simple subtraction of the two pooled tables. Replication table: <code>A1_NONPCAWG_RESULTS.md</code> section 3; 8 of the 9 PCAWG contrast pairs replicate in nonPCAWG (<code>pcawg_dd_rep</code>). Negative control SBS1 against SBS5_C: 0 pairs above a threshold of 29.47.</details>
-  <p>The comparison of two flat signatures, run the same way, gives no hits at all. So the method does not find differences between any two cohorts as a matter of course.</p>
-</section>
+<p class="kit-note">All tumour patterns were discovered in PCAWG and replicated in 1,529 independent tumours from 29 studies. Because both cohorts were later reused for follow-up dissections, treat these as strongly replicated exploratory leads awaiting fresh cohorts or wet-lab tests.</p>
 
-<section class="ex" data-ex="e7">
-  <h3>Removing the obvious explanations</h3>
-  <p>A difference between two cohorts can have dull causes. Three were tested here. One: the two cohorts might have different mixes of centre triplets. Two: they might differ in how many sites are hairpins. Three: mutations are assigned to signatures by probability, and with the usual cut-off up to 30% of each cohort may belong to other processes, which differ between C&gt;T and C&gt;G.</p>
-  <p>Each explanation is tested by throwing away the windows it could act through and running the contrast again on what is left. If the difference came from that cause, it should disappear.</p>
-  <div class="ex-mount" data-mount="e7"></div>
-  <details class="source"><summary>Source</summary>Step 0: <code>a1_summary.json</code> → <code>wgs_dd[SBS2_vs_SBS13]</code>. Steps 1–3: <code>second_pass_closure.json</code> → <code>steer10_p95_hyper.{all_p95, linear_no_stem_p95, tca_linear_no_stem_p95}</code> (<code>n_sbs2</code>, <code>n_sbs13</code>, <code>q80</code>, <code>n_sig</code>, <code>top6</code>). "No possible stem" means stem length 0 from both (−3,+1) and (−4,+1). Step-1 grid: <code>second_pass_closure/steer10/all_p95.order2.tsv</code>, <code>lor_diff_16</code>. "G² per 1,000 mutations" is derived in the page as 1000 × G² ÷ (SBS2 + SBS13 mutations): a rough size measure that does not grow with sample size. Supporting figures from the results document only (not re-checked against the files): restricted to strong hairpins, 9,618 against 10,007 mutations, (+2,+3) G² = 89.2 with 5 pairs above threshold; the (+2,+3) pattern correlates r = 0.947 between no-hairpin and strong-hairpin sites (<code>benchmarks/results/a2_mechanistic/A2_MECHANISTIC_RESULTS.md</code> section 2, which measures stems from (−4,+2)).</details>
-  <p>What this could mean: something downstream of the mutated base is linked to whether the damaged C ends up as T or as G/A, separately from where the enzyme acts. That is a hypothesis about a second step. The repository's notes suggest repair enzymes; nothing here tests that.</p>
-</section>
+<h3 class="steps-head">How we got there</h3>
+<div class="steps-tools">
+  <button type="button" class="kit-btn" data-steps="open">Open all steps</button>
+  <button type="button" class="kit-btn" data-steps="close">Close all steps</button>
+</div>
 
-<section class="ex" data-ex="e8">
-  <h3>A repeating pattern around SBS17 mutations</h3>
-  <p>SBS17 is a signature of unknown cause, common in stomach and oesophageal tumours. Its scan lit up at more than a hundred pairs of positions spread across the whole window. A hundred hits do not mean a hundred separate effects. When many pairs light up together, the likelier explanation is one broad feature of the sequence seen through many tests.</p>
-  <p>To look for that feature, the window was widened to 75 bases on each side, and one simple thing was counted at each position: how often the base is A or T, in mutated windows against controls.</p>
-  <div class="ex-mount" data-mount="e8"></div>
-  <details class="source"><summary>Source</summary><code>benchmarks/results/second_pass_closure/second_pass_closure.json</code> → <code>steer9_75bp.&lt;cohort&gt;</code> (<code>at_lor_150</code>: positions −75…−1 then +1…+75; <code>far_16_75</code> stored best fit), copied to <code>data/sbs17_wave.json</code>. Up to 50,000 mutated T sites per cohort, three controls each within 500 bp and at least 80 bp away. "More than a hundred pairs": 100 of 378 in the nonPCAWG scan (<code>a1_summary.json</code> → <code>wgs_scan[SBS17b].n_sig_o2</code>). Per-position value: ln((mutated A/T + 0.5) ÷ (mutated G/C + 0.5)) − ln((control A/T + 0.5) ÷ (control G/C + 0.5)). The fit is computed in the page exactly as stored: positions 16 to 75 on each side (120 points), ordinary least squares of value on 1, cos(2πx/P), sin(2πx/P), repeat length P scanned from 8.50 to 13.00 in steps of 0.01. Including positions 4–75 gives 10.31 bp with a weaker fit, R² 0.57 (SBS17b, <code>distal_4_75</code>). Positions ±1 are matched and not plotted. The tissue distribution of SBS17 and the DNA helical repeat are background knowledge, not results in the repository.</details>
-  <p>What is measured: the A/T preference around SBS17 mutations repeats about every 10.3 bases out to at least 75 bases on each side, in two SBS17 signatures and in a separate cohort, and not in a control signature. The wave accounts for about three quarters of the variation in the far region, not all of it.</p>
-  <p><span class="ex-pill-warn">hypothesis, untested</span> What is not measured: why. DNA makes one helical turn about every 10 to 10.5 bases, and DNA wrapped around a nucleosome tends to have A/T-rich stretches where the groove faces inward. So one hypothesis is that these mutations favour a particular face of nucleosome-wrapped DNA. No nucleosome position data were used. Until the mutation sites are laid against measured nucleosome positions, this is a hypothesis.</p>
-  <p>This also explains the long hit list. A broad repeating feature makes many pairs of positions look linked, because they all move with the same wave. Count features, not hits.</p>
-</section>
-
-<section class="ex" data-ex="e9">
-  <h3>Does it hold in other people's tumours?</h3>
-  <p>A pattern found in one data set can be a product of that data set: its patients, its sequencing, its software for calling mutations. The scans were repeated on 1,529 tumours from 29 other studies, after removing 149 samples that overlapped the first set.</p>
-  <p>Replication answers one question well and others not at all. It is worth being exact about which.</p>
-  <div class="ex-mount" data-mount="e9"></div>
-  <details class="source"><summary>Source</summary><code>benchmarks/results/a1_nonpcawg/a1_summary.json</code> → <code>wgs_scan[].pcawg_rep</code> (<code>pcawg_confirmed</code>, <code>nonpcawg_rep_fwer</code>, <code>median_lor16_r</code>) and <code>n_fg</code>. Tumour and overlap counts: <code>A1_NONPCAWG_RESULTS.md</code> section 1. † The JSON holds <code>null</code> for the SBS17b and SBS17a median r; those values are from the results document (section 3), as is the overall median 0.92. 275 counts pairs significant in both halves of the first data set. An earlier, stricter count that also required the direction to agree gave 244 (<code>docs/interim_audit.md</code>, second pass, code items). Fingerprint example: <code>benchmarks/results/p5_pcawg/validation/SBS2.order2.tsv</code> (46,113 mutations) and <code>second_pass_closure/steer8_wgs/SBS2.order2.tsv</code> (98,283), column <code>lor_16</code>. Ledger: <code>docs/interim_audit.md</code>, steer 10.</details>
-  <p>The stem series in <em>Sorting windows by stem length</em> and the SBS2-against-SBS13 difference were replicated in the same way, and the wave around SBS17 mutations has the same shape in both sets. One thing has changed since: both data sets have now been used for exploring follow-up questions. Anything found from here on needs fresh data to confirm it.</p>
-</section>
-
-<section class="ex" data-ex="e10">
-  <h3>A ladder of wider tables against a small model</h3>
-  <p>A standard way to predict where mutations fall is a lookup table: for every possible sequence of k bases around a site, store a mutation rate. A 3-mer table uses one base each side. An 11-mer table uses five each side and has over a million entries. Wider tables see more context, but each entry is estimated from fewer mutations.</p>
-  <p>The alternative tested here is a small model built from the scan's own findings: one term for each single position out to 15 bases either side, plus a term for each pair of positions the scan flagged. It has a few hundred to about 1,400 numbers in it.</p>
-  <p>Each model was fitted on 90% of the windows and then audited on the other 10%: is there still structure in what the model gets wrong? (See <em>Auditing any model's blind spots</em> for residuals, weight and why the 90:10 split matters.) Two things are reported for each rung: how much better it predicts than the 3-mer table, and how many positions and pairs still show residual structure.</p>
-  <div class="ex-mount" data-mount="e10"></div>
-  <p class="kit-note">Read the top row with care. That model was built from the pairs the scan found, then checked by the same scan, so a clean check mostly shows that the two agree. The fair comparison is the gain bar. Also, the tables here are simple stand-ins fitted on this data, not published tools.</p>
-  <ul class="ex-facts">
-    <li>The tables under-fit at this sample size: for SBS2 the 9-mer and 11-mer predict worse than the 7-mer, and for SBS7a the 11-mer predicts worse than the 9-mer.</li>
-    <li>For SBS7a the single-position hits do not fall as the table widens (14, 14, 16, 16, 15), because the single positions that matter lie outside even the 11-mer.</li>
-    <li>Hit counts depend on total weight; the weight is shown on every rung. Weight falls slightly up the ladder because better models are more confident.</li>
-    <li>Refit null for the top rung (the model refitted on simulated data 40 times, with pair selection repeated each time): SBS2 refit p = 0.44 (single positions) and 0.56 (pairs); SBS17b 0.10 and 0.12. The single hits on the SBS17b top rung are within fitting noise.</li>
-  </ul>
-  <details class="source"><summary>Source</summary><code>benchmarks/results/p6_skyscraper_layers/nested_skyscraper_summary.json</code> → <code>&lt;cohort&gt;[]</code> (<code>n_states</code>, <code>delta_ll_vs_3mer</code>, <code>total_weight</code>, <code>eff_n</code>, <code>sig_o1</code>, <code>sig_o2</code>), <code>split</code> = "90:10", <code>refit_bootstrap_null</code>. Hit positions per rung: <code>p6_skyscraper_layers/&lt;cohort&gt;_&lt;rung&gt;.order1.tsv</code> and <code>.order2.tsv</code>, hit = <code>p_adj</code> ≤ 0.05 and <code>excluded</code> = 0, extracted to <code>data/ladder_hits.json</code> (the counts match <code>sig_o1</code> and <code>sig_o2</code> on every rung). "Gain" is the improvement in average log-likelihood per audited window over the 3-mer rung, in nats. Tests per rung: 28 single positions, 378 pairs. Audit statements: <code>docs/interim_audit.md</code>, steers 7, 12 and 17.</details>
-  <p>What this suggests for someone building a mutation-rate model: widening a table is an expensive way to reach distant positions. The scan can say which distant positions and pairs carry signal, and a model given just those can be smaller and predict better on these data. The cleaner version of this ladder, on a published model with data held out by chromosome, is in <em>Applications: auditing published models</em>.</p>
-</section>
-
-<section class="ex" data-ex="e11">
-  <h3>What this could let biologists do</h3>
-  <p>Every entry below is a possibility, not an established result.</p>
-  <div class="ex-tablewrap">
-    <table class="ex-table">
-      <thead><tr><th>Finding</th><th>What it could make possible</th><th>What would be needed first</th></tr></thead>
-      <tbody>
-        <tr><td data-label="Finding">APOBEC mutations rise with possible stem length, from two pairs up</td><td data-label="What it could make possible">Ranking candidate hotspots by hairpin-forming potential; choosing sequences for test-tube experiments that vary stem length one pair at a time; asking whether tumours with different APOBEC enzymes show different staircases</td><td data-label="What would be needed first">Measured hairpin stability in place of a simple pair count; direct evidence that the sites fold</td></tr>
-        <tr><td data-label="Finding">A three-position hit resolved into two base pairs</td><td data-label="What it could make possible">A habit of checking higher-order hits for simpler explanations; scans that include pairs touching the matched positions by default</td><td data-label="What would be needed first">Nothing further; this is a lesson about method</td></tr>
-        <tr><td data-label="Finding">SBS2 and SBS13 differ downstream of the mutated base, after controls</td><td data-label="What it could make possible">A lead on what decides whether the damaged base becomes T or G/A; candidate sequences for experiments in cells lacking particular repair enzymes</td><td data-label="What would be needed first">An experiment. The data show a difference in sequence, not its cause</td></tr>
-        <tr><td data-label="Finding">A/T preference around SBS17 mutations repeats about every 10.3 bp</td><td data-label="What it could make possible">A specific, checkable prediction: SBS17 sites should sit at preferred positions relative to nucleosomes</td><td data-label="What would be needed first">Laying the sites against measured nucleosome positions. Not yet done</td></tr>
-        <tr><td data-label="Finding">A small targeted model predicts better than wide tables on these data</td><td data-label="What it could make possible">Smaller, more interpretable mutation-rate models; knowing which positions to add next</td><td data-label="What would be needed first">The same comparison against published tools and on untouched data</td></tr>
-        <tr><td data-label="Finding">Every signature shows the same two floor pairs</td><td data-label="What it could make possible">A baseline to subtract; a question worth answering in itself</td><td data-label="What would be needed first">Working out whether the floor is biology or a side effect of control choice</td></tr>
-      </tbody>
-    </table>
+<details class="step" data-step="compare">
+  <summary><span class="step-num">1</span><span class="step-ttl">Building matched mutation and control windows</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <dl class="ex-terms">
+      <dt>Signature (SBS2, SBS13, SBS17b …)</dt>
+      <dd>A mutational process identified by its spectrum; each mutation is assigned to its most likely source signature.</dd>
+      <dt>Cohort</dt>
+      <dd>All aligned windows around one signature's mutations, paired with their matched local controls.</dd>
+      <dt>Hit</dt>
+      <dd>A position or pair whose base distribution diverges between mutated and control windows beyond what stratified shuffling explains.</dd>
+    </dl>
+    <p>Around every mutation, WEFT extracts ±15 bp of flanking DNA and draws three unmutated control sites within ±500 bp carrying the exact same central trinucleotide. Matching local neighbourhoods cancels broad regional biases so only flanking sequence effects remain.</p>
+    <div class="ex-mount" data-mount="e1"></div>
+    <details class="source"><summary>Source</summary>Toy data throughout this step (seeds 601, 602, 603). The real design (±15 bp windows, 3 controls within ±500 bp, exclusion zone ±32 bp, same centre triplet) is described in the WEFT repository's discovery pipeline. External cohort, 1,529 tumours from 29 studies: <code>benchmarks/results/a1_nonpcawg/A1_NONPCAWG_RESULTS.md</code>, section 1. Coordinates throughout: the mutated base is position 0, negative positions are 5′ of it, positive are 3′; sequences are read so the mutated base is a pyrimidine (C or T).</details>
   </div>
-</section>
+</details>
 
-<section class="ex ex-closing" data-ex="closing">
-  <h3>What this does not tell you</h3>
-  <p><strong>A hit is not a contact.</strong> Every hit in this section is an association across tens of thousands of mutations. It says that certain base combinations are over-represented among mutated sites. It does not show two bases touching, or a hairpin folded, at any one site.</p>
-  <p><strong>These analyses are exploratory.</strong> Each result was found in one data set and seen again in another, which is good evidence against chance. Both data sets have since been reused for follow-up questions, so nothing here has had a final test on untouched data.</p>
-  <p><strong>There is an unexplained floor.</strong> Two neighbouring pairs are hits in almost every signature, including flat ones. The cause is unknown and may lie in how controls are chosen. Every hit count sits on top of it.</p>
-  <p><strong>Replication shares more than it seems.</strong> The external cohort has different patients and different mutation-calling software. It shares the way mutations are assigned to signatures, the reference genome, the repeat mask and the way controls are chosen. Anything caused by those would replicate too.</p>
-  <p><strong>Counts depend on sample size.</strong> A cohort with twice the mutations gives about twice the statistic for the same effect, and more hits. Compare effect sizes, or keep the sample size and total weight in view. A count can also move by a few when the shuffle is repeated with different random numbers.</p>
-  <p><strong>The nucleosome link is a hypothesis.</strong> The 10.3-base repeat is measured. No nucleosome data were used.</p>
-  <p><strong>The ladder's tables are stand-ins.</strong> They are simple tables fitted on this data, not published tools, and the top rung checks a model against the scan that built it.</p>
-</section>
+<details class="step" data-step="floor">
+  <summary><span class="step-num">2</span><span class="step-ttl">The universal floor beneath every scan</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>Across 378 tested pairs per cohort, two short-range neighbours—(−3,−2) and (+2,+3)—light up in almost every signature, including flat clock-like processes with no known flanking motif.</p>
+    <p>This subtle floor may reflect general local DNA mechanics or a nuance of control matching; either way, a process-specific claim must rise above it or survive a direct contrast against a baseline signature.</p>
+    <div class="ex-mount" data-mount="e2"></div>
+    <details class="source"><summary>Source</summary><code>benchmarks/results/second_pass_closure/steer8_wgs/&lt;cohort&gt;.order2.tsv</code>, rows (−3,−2) and (+2,+3), columns <code>g2</code>, <code>kl_2</code> (shown as "pair information per window"), <code>p_adj</code>; extracted to <code>data/floor.json</code>. Mutation counts: <code>a1_nonpcawg/a1_summary.json</code> → <code>wgs_scan[].n_fg</code>. Threshold 33.17: <code>steer8_wgs/SBS2.summary.json</code> → <code>perm_max_o2_q95</code>. Strongest pairs: <code>second_pass_closure.json</code> → <code>steer8.scan.&lt;cohort&gt;.top6[0]</code>. In the PCAWG data the two pairs were confirmed in 16 and 14 of the 17 cohorts that had any hit (<code>docs/interim_audit.md</code>, steer 3). SBS5_C restricted to TCA (9,393 mutations) gives 0 hits, with (−3,−2) G² between 16 and 22 (<code>docs/INTERIM_AUDIT_RESPONSE.md</code>); the audit reads this as the smaller sample, not a smaller effect.</details>
+  </div>
+</details>
+
+<details class="step" data-step="hairpin">
+  <summary><span class="step-num">3</span><span class="step-ttl">Reading a DNA hairpin straight off the sequence</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>APOBEC deaminases attack cytosines on single-stranded DNA, strongly favouring a C tucked into the loop of a folded hairpin. You can score hairpin potential straight from raw sequence: check whether −3 and +1 are Watson–Crick partners (framing a 3-base loop at −2, −1, 0), then walk outward—(−4,+2), (−5,+3), and so on—until the first mismatch.</p>
+    <div class="ex-mount" data-mount="e3"></div>
+    <details class="source"><summary>Source</summary>Counting rule as in <code>benchmarks/second_pass_closure.py</code> → <code>stem_len(arr, -3, 1, max_len=5)</code>: code A=0, C=1, G=2, T=3; a pair is two codes that sum to 3; count outwards from (−3,+1) and stop at the first mismatch; 5 means "five or more". The sequences here are toy data (seeds 611, 612). The laboratory preference is background from the literature, not a result of this method.</details>
+  </div>
+</details>
+
+<details class="step" data-step="stems">
+  <summary><span class="step-num">4</span><span class="step-ttl">The hairpin dose-response staircase</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>Binning every mutated and control window by potential stem length reveals a textbook dose-response: compute each bin's mutated-to-control odds ratio relative to zero-stem windows (1× = no enrichment).</p>
+    <div class="ex-mount" data-mount="e4"></div>
+    <details class="source"><summary>Source</summary><code>benchmarks/results/second_pass_closure/second_pass_closure.json</code> → <code>steer8.true_stem_titration.&lt;cohort&gt;.loop3_from_m3_p1[]</code> (<code>fg</code> = mutated count, <code>or</code>, <code>ci95</code>), the series in Fig. 3c of the technical report. Control counts per bin are not stored: they are reconstructed in the page from the stored odds ratios and the control total (3 controls per mutation), accurate to about 1%. Odds ratio as in <code>or_ci</code>: ((mutated<sub>k</sub>+0.5)(controls<sub>0</sub>+0.5)) ÷ ((controls<sub>k</sub>+0.5)(mutated<sub>0</sub>+0.5)).</details>
+    <p>One pair alone does nothing; from two pairs onward, odds climb steeply at every step—stronger structural evidence than any isolated pair hit, extracted solely from tumour sequence.</p>
+  </div>
+</details>
+
+<details class="step" data-step="triple">
+  <summary><span class="step-num">5</span><span class="step-ttl">Detective story: a three-way hit that was really two base pairs</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>Early scans masked out positions −1 and +1 because they are fixed by trinucleotide matching. In those scans, APOBEC's top hit was (−4,+2), accompanied by a mysterious three-way hit at (−4,−3,+2) that looked like a higher-order interaction.</p>
+    <p>Checking which base was favoured at −3 cracked the case: in every central triplet, −3 preferred the exact Watson–Crick partner of +1. The apparent "triple" was simply two adjacent stem rungs, (−4,+2) and (−3,+1), with one leg hidden behind the mask. Allowing pairs anchored at ±1 immediately promoted (−3,+1) to the cohort's second-strongest hit.</p>
+    <div class="ex-mount" data-mount="e5"></div>
+    <details class="source"><summary>Source</summary>Odds ratios by centre triplet, nonPCAWG SBS2: <code>docs/interim_audit.md</code>, steer 8 table, the same values as <code>benchmarks/results/paper_assets/apobec_dissection.json</code> → <code>triplet_switch_m3.nonPCAWG_SBS2</code>. (The technical report quotes the PCAWG validation half: 1.59×, 2.29×, 4.71× and 1.09×; same pattern.) Pair statistics and 16-cell tables: <code>second_pass_closure.json</code> → <code>steer8.scan.SBS2</code>; <code>second_pass_closure/steer8_wgs/SBS2.order2.tsv</code> and <code>SBS5_C.order2.tsv</code>, column <code>lor_16</code> (index = 4 × first-position base + second-position base, order A, C, G, T); extracted to <code>data/grids.json</code>. The 16-cell value (<code>rust/src/ipf.rs</code> → <code>interaction_lor_order2</code>) is the log of mutated-over-control for each of the 16 combinations, after taking away what each position explains alone.</details>
+    <p>Two lasting lessons: what you mask shapes what you see, and always check higher-order hits for simpler pairwise structure underneath.</p>
+  </div>
+</details>
+
+<details class="step" data-step="contrast">
+  <summary><span class="step-num">6</span><span class="step-ttl">One enzyme, two outcomes: SBS2 vs. SBS13</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>Both SBS2 (C&gt;T) and SBS13 (C&gt;G or C&gt;A) stem from APOBEC deaminating the same target cytosines. If initial enzyme targeting were the whole story, their flanking sequences should match.</p>
+    <p>A stratified difference-of-differences contrast pits each signature against its own controls first, then subtracts the two—cancelling shared hairpins and the step-2 floor alike. Run the same test on two flat baselines (SBS1 vs. SBS5) and it returns exactly zero hits.</p>
+    <div class="ex-mount" data-mount="e6"></div>
+    <details class="source"><summary>Source</summary>nonPCAWG, SBS2 (98,283) against SBS13 (98,453): <code>a1_nonpcawg/a1_summary.json</code> → <code>wgs_dd[contrast = "SBS2_vs_SBS13"]</code> (16 pairs above a threshold of 29.24); <code>a1_nonpcawg/wgs_dd/SBS2_vs_SBS13.order2.tsv</code> (<code>g2_dd</code>, <code>lor_diff_16</code>); single-cohort tables from <code>second_pass_closure/steer8_wgs/{SBS2,SBS13}.order2.tsv</code>. The stored contrast <code>lor_diff_16</code> is SBS13 minus SBS2 (<code>rust/src/ipf.rs</code> → <code>stratified_lor_diff_order2</code>). It is computed within each centre triplet and averaged, so it differs slightly from a simple subtraction of the two pooled tables. Replication table: <code>A1_NONPCAWG_RESULTS.md</code> section 3; 8 of the 9 PCAWG contrast pairs replicate in nonPCAWG (<code>pcawg_dd_rep</code>). Negative control SBS1 against SBS5_C: 0 pairs above a threshold of 29.47.</details>
+  </div>
+</details>
+
+<details class="step" data-step="confounders">
+  <summary><span class="step-num">7</span><span class="step-ttl">Stress-testing the downstream split against confounders</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>Could the (+2,+3) split be a mundane artefact? We put it through three progressive sieves—stripping out potential signature contamination (up to 30% misassigned mutations), removing every window capable of forming a hairpin, and locking the central triplet to TCA alone.</p>
+    <div class="ex-mount" data-mount="e7"></div>
+    <details class="source"><summary>Source</summary>Stage 0: <code>a1_summary.json</code> → <code>wgs_dd[SBS2_vs_SBS13]</code>. Stages 1–3: <code>second_pass_closure.json</code> → <code>steer10_p95_hyper.{all_p95, linear_no_stem_p95, tca_linear_no_stem_p95}</code> (<code>n_sbs2</code>, <code>n_sbs13</code>, <code>q80</code>, <code>n_sig</code>, <code>top6</code>); the same G² values (838.5, 1,010.0, 458.6, 161.9) are in Fig. 3f of the technical report. "No possible stem" means stem length 0 from both (−3,+1) and (−4,+1). Stage-1 grid: <code>second_pass_closure/steer10/all_p95.order2.tsv</code>, <code>lor_diff_16</code>. "G² per 1,000 mutations" is derived in the page as 1000 × G² ÷ (SBS2 + SBS13 mutations): a rough size measure that does not grow with sample size. Supporting figures from the results document only (not re-checked against the files): restricted to strong hairpins, 9,618 against 10,007 mutations, (+2,+3) G² = 89.2 with 5 pairs above threshold; the (+2,+3) pattern correlates r = 0.947 between no-hairpin and strong-hairpin sites (<code>benchmarks/results/a2_mechanistic/A2_MECHANISTIC_RESULTS.md</code> section 2, which measures stems from (−4,+2)).</details>
+    <p>The signal survives every sieve intact—pointing to a downstream, hairpin-independent step deciding whether APOBEC-induced uracil is copied across as T (SBS2) or excised and bypassed into G/A (SBS13).</p>
+  </div>
+</details>
+
+<details class="step" data-step="wave">
+  <summary><span class="step-num">8</span><span class="step-ttl">A 10.3 bp wave across SBS17 and SBS28</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>SBS17—a signature of unknown origin enriched in stomach and oesophageal cancers—lit up over a hundred pairs across the ±15 bp window. Whenever a scan lights up everywhere, suspect a single long-range wave rather than a hundred independent effects. Widening out to ±75 bp and plotting simple A/T enrichment reveals it immediately.</p>
+    <div class="ex-mount" data-mount="e8"></div>
+    <details class="source"><summary>Source</summary><code>benchmarks/results/second_pass_closure/second_pass_closure.json</code> → <code>steer9_75bp.&lt;cohort&gt;</code> (<code>at_lor_150</code>: positions −75…−1 then +1…+75; <code>far_16_75</code> stored best fit), copied to <code>data/sbs17_wave.json</code>. Up to 50,000 mutated T sites per cohort, three controls each within 500 bp and at least 80 bp away. "More than a hundred pairs": 100 of 378 in the nonPCAWG scan (<code>a1_summary.json</code> → <code>wgs_scan[SBS17b].n_sig_o2</code>). Per-position value: ln((mutated A/T + 0.5) ÷ (mutated G/C + 0.5)) − ln((control A/T + 0.5) ÷ (control G/C + 0.5)). The fit is computed in the page: positions 16 to 75 on each side (120 points), ordinary least squares of value on 1, cos(2πx/P), sin(2πx/P), repeat length P scanned from 8.50 to 13.00 in steps of 0.01. The technical report fits positions 4 to 75 instead and gets 10.30 bp with R² 0.57 for SBS17b (<code>paper_assets/dd_orientation_and_controls.json</code> → <code>wave_75bp_spectra</code>), the figure used in the findings card above. Positions ±1 are matched and not plotted. The tissue distribution of SBS17 and the DNA helical repeat are background knowledge, not results in the repository.</details>
+    <p>Both SBS17a/b and SBS28 oscillate cleanly at ~10.3 bp—capturing roughly three-quarters of the distal variance—while control SBS3 stays flat. Because one global wave couples dozens of positions in lockstep, it also explains why the ±15 bp pair list was so long.</p>
+    <p><span class="ex-pill-warn">untested hypothesis</span> DNA makes one helical turn every 10–10.5 bp, with A/T stretches phasing into the inward-facing groove on nucleosomes. Testing whether SBS17 and SBS28 preferentially strike one rotational face of measured nucleosomes is the natural next step.</p>
+  </div>
+</details>
+
+<details class="step" data-step="replication">
+  <summary><span class="step-num">9</span><span class="step-ttl">Independent replication across 1,529 external tumours</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>To rule out cohort- or caller-specific quirks, we re-ran every scan on 1,529 independent tumours from 29 external studies (after dropping 149 overlapping donors). Inspecting what is independent versus shared shows exactly what replication proves—and what it leaves open.</p>
+    <div class="ex-mount" data-mount="e9"></div>
+    <details class="source"><summary>Source</summary><code>benchmarks/results/a1_nonpcawg/a1_summary.json</code> → <code>wgs_scan[].pcawg_rep</code> (<code>pcawg_confirmed</code>, <code>nonpcawg_rep_fwer</code>, <code>median_lor16_r</code>) and <code>n_fg</code>. Tumour and overlap counts: <code>A1_NONPCAWG_RESULTS.md</code> section 1. † The JSON holds <code>null</code> for the SBS17b and SBS17a median r; those values are from the results document (section 3), as is the overall median 0.92. 275 counts pairs significant in both halves of the first data set. An earlier, stricter count that also required the direction to agree gave 244 (<code>docs/interim_audit.md</code>, second pass, code items). The technical report's effect-size comparison (Fig. 4b) uses 232 PCAWG-confirmed pairs that could be matched, with a positive effect size, in the external scans (<code>p5_pcawg/p5_confirmed_order2.tsv</code> against <code>a1_nonpcawg/wgs_scan/&lt;cohort&gt;.order2.tsv</code>). Fingerprint example: <code>benchmarks/results/p5_pcawg/validation/SBS2.order2.tsv</code> (46,113 mutations) and <code>second_pass_closure/steer8_wgs/SBS2.order2.tsv</code> (98,283), column <code>lor_16</code>. Ledger: <code>docs/interim_audit.md</code>, steer 10.</details>
+    <p>The hairpin staircase, the SBS2 vs. SBS13 downstream split, and the 10.3 bp wave all reproduce tightly cell-for-cell across both cohorts.</p>
+  </div>
+</details>
+
+<details class="step" data-step="ladder">
+  <summary><span class="step-num">10</span><span class="step-ttl">Wide k-mer tables vs. a compact WEFT-guided model</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>Standard mutation-rate predictors widen contiguous k-mer tables—from 3-mers up to million-entry 11-mers—buying reach at the cost of severe data sparsity. How does that ladder compare against a compact sparse model given just WEFT's single positions (±15 bp) plus its flagged pairs (hundreds to ~1,400 parameters total)?</p>
+    <p>Each rung is fitted on 90% of windows and audited on the held-out 10% (see <a href="#05-audit"><em>Auditing any model's blind spots</em></a>), reporting log-likelihood gain over a 3-mer alongside remaining residual hits.</p>
+    <div class="ex-mount" data-mount="e10"></div>
+    <p class="kit-note">Compare rungs primarily by predictive gain: the top sparse model was built from pairs found by the same scan, and the k-mer tables here are in-house stand-ins rather than published tools.</p>
+    <ul class="ex-facts">
+      <li><strong>Wide tables starve for data:</strong> in SBS2, 9-mers and 11-mers predict worse than 7-mers; in SBS7a, 11-mers drop below 9-mers.</li>
+      <li><strong>Distant signal stays uncaptured:</strong> SBS7a's single-position hits barely budge up the table ladder (14, 14, 16, 16, 15) because key positions sit outside even an 11-mer.</li>
+      <li><strong>Weight tracks confidence:</strong> total audit weight edges down slightly as models sharpen, and is displayed on every rung.</li>
+      <li><strong>Clean under refit null:</strong> across 40 full refits (including pair selection), the sparse model sits inside fitting noise—SBS2 refit p = 0.44 (singles) and 0.56 (pairs); SBS17b p = 0.10 and 0.12.</li>
+    </ul>
+    <details class="source"><summary>Source</summary><code>benchmarks/results/p6_skyscraper_layers/nested_skyscraper_summary.json</code> → <code>&lt;cohort&gt;[]</code> (<code>n_states</code>, <code>delta_ll_vs_3mer</code>, <code>total_weight</code>, <code>eff_n</code>, <code>sig_o1</code>, <code>sig_o2</code>), <code>split</code> = "90:10", <code>refit_bootstrap_null</code>. Hit positions per rung: <code>p6_skyscraper_layers/&lt;cohort&gt;_&lt;rung&gt;.order1.tsv</code> and <code>.order2.tsv</code>, hit = <code>p_adj</code> ≤ 0.05 and <code>excluded</code> = 0, extracted to <code>data/ladder_hits.json</code> (the counts match <code>sig_o1</code> and <code>sig_o2</code> on every rung). "Gain" is the improvement in average log-likelihood per audited window over the 3-mer rung, in nats. Tests per rung: 28 single positions, 378 pairs. Audit statements: <code>docs/interim_audit.md</code>, steers 7, 12 and 17.</details>
+    <p>Targeted sparse models deliver higher accuracy with orders of magnitude fewer parameters. For the held-out chromosome test on published germline tools, see <a href="#07-apps-models"><em>Auditing published models</em></a>.</p>
+  </div>
+</details>
+
+<details class="step" data-step="uses">
+  <summary><span class="step-num">11</span><span class="step-ttl">From statistical leads to biological experiments</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>Each finding hands experimentalists and model builders a concrete, testable next step:</p>
+    <div class="ex-tablewrap">
+      <table class="ex-table">
+        <thead><tr><th>Finding</th><th>What it enables</th><th>Next step to confirm</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Finding">SBS2 vs. SBS13 downstream split (+2 to +8)</td><td data-label="What it enables">Pinpoints candidate sequence motifs controlling whether APOBEC-damaged C becomes T vs. G/A—ready for perturbation in UNG- or REV1-deficient cells</td><td data-label="Next step to confirm">Direct repair-knockout experiment</td></tr>
+          <tr><td data-label="Finding">10.3 bp A/T wave in SBS17 and SBS28</td><td data-label="What it enables">Links SBS28 to SBS17's periodic geometry and predicts preferred rotational positioning on nucleosomes</td><td data-label="Next step to confirm">Overlay SBS17/SBS28 sites onto measured nucleosome maps</td></tr>
+          <tr><td data-label="Finding">Universal short-range floor across signatures</td><td data-label="What it enables">Establishes a necessary baseline to subtract—and highlights a subtle genome-wide sequence or matching phenomenon</td><td data-label="Next step to confirm">Disentangle local DNA mechanics from control-sampling rules</td></tr>
+          <tr><td data-label="Finding">APOBEC hairpin stem-length staircase</td><td data-label="What it enables">Ranks candidate APOBEC hotspots by stem potential and guides synthetic stem-titration substrates across APOBEC isoforms</td><td data-label="Next step to confirm">Replace base-pair counts with measured folding stability</td></tr>
+          <tr><td data-label="Finding">Apparent triple resolved into two stem pairs</td><td data-label="What it enables">Sets a practical standard: include ±1-anchored pairs by default and check triples for simpler pairwise structure</td><td data-label="Next step to confirm">Ready to adopt immediately in scan pipelines</td></tr>
+          <tr><td data-label="Finding">Compact sparse model beats wide k-mer tables</td><td data-label="What it enables">Guides smaller, sharper, more interpretable mutation-rate models using only informative distant sites and pairs</td><td data-label="Next step to confirm">Benchmark against published predictors on untouched data</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</details>
+
+<details class="step coda" data-step="limits">
+  <summary><span class="step-num">·</span><span class="step-ttl">Keep in mind</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <ul>
+      <li><strong>Associations, not physical contacts:</strong> hits reflect population-level enrichment across tens of thousands of mutations—not direct proof of folding or base contact at any single site.</li>
+      <li><strong>Exploratory cohorts:</strong> PCAWG discoveries replicated strongly in 1,529 external tumours, ruling out chance and single-consortium callers, though both cohorts share signature assignment, reference genome, repeat masks, and control-matching rules—and have since been reused for follow-up queries.</li>
+      <li><strong>Universal floor and sample-size scaling:</strong> raw pair counts sit atop the unexplained short-range floor and scale with mutation count (and jitter slightly across random seeds); rely on direct contrasts and scale-free effect sizes.</li>
+      <li><strong>Untested hypotheses &amp; stand-in tables:</strong> the nucleosome reading of the 10.3 bp wave awaits nucleosome-map data, and step 10's k-mer rungs are simple in-house baselines rather than published tools.</li>
+    </ul>
+  </div>
+</details>

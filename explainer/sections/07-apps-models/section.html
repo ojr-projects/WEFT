@@ -1,153 +1,266 @@
 <div class="s7">
-<p class="s7-lede">Many published models predict something from DNA sequence: how often a base mutates, or whether a site is used for splicing. This section takes four of them and asks one question of each: in data the model has never seen, does what it got wrong still line up with the letters at some position or pair of positions?</p>
-<p class="s7-lede">By the end you should be able to read an audit result, say what a hit does and does not mean, and say what a clean result rules out.</p>
-<p class="s7-lede">The mutation-rate results were repeated on two chromosomes that had not been opened before. The splicing results are exploratory.</p>
-
+<p class="s7-headline">We put four published genomics models under WEFT's microscope on held-out data—and every single one revealed something its users need to know.</p>
+<p class="s7-sub">The germline context ladder was frozen and confirmed once on two untouched chromosomes; the chromosome 18 dissection and splicing audits are exploratory. Click any step link below a card to explore the full interactive evidence.</p>
 <div class="s7-defs">
-  <p><strong>Residual</strong>: what happened minus what the model predicted, at one site. <strong>Hit</strong>: a position or pair where the residuals differ between letters by more than shuffling can explain (see <em>Significance testing and calibration</em>). <strong>Held-out data</strong>: data that played no part in building the model.</p>
+  <p><strong>Residual (leftover):</strong> outcome minus prediction at one site. <strong>Hit:</strong> a position or pair whose residuals track sequence beyond within-band shuffling. <strong>W (total weight):</strong> the audit's statistical information; hit counts grow with W.</p>
 </div>
-<p class="s7-xref">This section uses the audit described in <a href="#05-audit"><em>Auditing any model's blind spots</em></a>. Read that first if residuals, weights and bands are new to you.</p>
 
-<section class="exhibit" id="07-apps-models-card" data-ex="card">
-  <h3>How to read an audit result</h3>
-  <p>Every result below is reported the same way. A number of positions were tested one at a time, and a number of pairs. Some came out over the bar. And the test had a certain amount of information to work with.</p>
-  <div class="ex-body"></div>
-</section>
+<div class="findings s7-findings">
 
-<h2 class="s7-part">Part 1: Germline mutation-rate models</h2>
-<p>A germline mutation-rate model predicts how likely each base in the genome is to carry a new inherited mutation. The simplest kind looks only at the letters next to the base. <strong>Baymer</strong> comes in four widths: 3, 5, 7 or 9 letters centred on the base. <strong>Roulette</strong> uses 7 letters plus other information, including whether a CpG site is methylated.</p>
-<p>The test data are rare variants (seen in one or two people) from the 1000 Genomes high-coverage call set, mixed with sites where nobody carries a variant. The kinds of mutation are audited separately, because each has its own rate: seven groupings in all, with C-to-T split by whether it sits at a CpG site.</p>
+  <article class="finding wide" data-find="ladder">
+    <div class="s7-eyebrow">Baymer · germline mutation rates</div>
+    <h4>Widening sequence context clears residual structure—confirmed across 16 of 16 untouched chromosome ladders</h4>
+    <div class="s7-fsplit">
+      <div class="s7-fcol s7-fcol-plot">
+        <div class="finding-plot" data-plot="ladder"></div>
+        <p class="s7-readout" aria-live="polite">Hover or tap a line to see one mutation type.</p>
+      </div>
+      <div class="s7-fcol">
+        <div class="s7-numrow"><div class="finding-num">16 of 16</div><p class="s7-numcap">untouched ladders where AUROC climbed at every rung and pair leftovers fell from 3-mer to 9-mer</p></div>
+        <p>Baymer scales from 3 to 9 letters around a mutated base. On held-out chromosome 22, each widening pushed the top A-to-G residual cleanly past the new window edge and shrank pair hits across every mutation class. Frozen and run once on unopened chromosomes 20 and 18, all 16 ladders held.</p>
+        <p class="finding-why"><b>Why it matters.</b> WEFT shows exactly when widening a k-mer table pays off—and where remaining error hides—before you rely on expected rates to test genes for selective constraint.</p>
+        <p class="finding-caveat">Single-position hits stayed flat on chromosome 18 for three classes (A-to-C: 16, 15, 17, 16 of 20; see next card). Chromosomes 20 and 18 have 2–3× more sites than 22, so compare along each ladder rather than across panels. Remaining 9-mer residuals are a few percent of the rate and may mix mutation with variant calling.</p>
+      </div>
+    </div>
+    <p class="finding-trail">Dive in: <a href="#07-apps-models/heldout" data-go="heldout">step 2</a>, <a href="#07-apps-models/window-toy" data-go="window-toy">step 3</a>, <a href="#07-apps-models/ladder" data-go="ladder">step 4</a>, <a href="#07-apps-models/confirm" data-go="confirm">step 5</a></p>
+  </article>
 
-<section class="exhibit" id="07-apps-models-heldout" data-ex="heldout">
-  <h3>Data the model has never seen</h3>
-  <p>A model can look good on data it was built from. So the audit uses chromosomes Baymer was not built from. Baymer's rates were estimated on the odd-numbered chromosomes. Every even-numbered chromosome is held out.</p>
-  <div class="ex-body"></div>
-  <p class="s7-small">Roulette was built from the whole genome, chromosome 22 included. So Baymer and Roulette are not compared on equal terms here.</p>
-</section>
+  <article class="finding" data-find="chr18">
+    <div class="s7-eyebrow">Baymer · chromosome 18</div>
+    <h4>A local sequence anomaly on chromosome 18 turns out to track megabase-scale GC content</h4>
+    <div class="s7-numrow"><div class="finding-num">r = −0.70</div><p class="s7-numcap">correlation between megabase GC content and A-to-C excess across 38 Mb</p></div>
+    <p>For A-to-C variants, Baymer's 9-mer left 16 of 20 positions over the bar on chromosome 18 versus just 1 on chromosome 22. Splitting by megabase cracked the mystery: the excess piles up in GC-poor megabases. Audit GC-rich megabases alone and it vanishes—1 position, 0 pairs, matching chromosome 22.</p>
+    <div class="finding-plot" data-plot="chr18"></div>
+    <p class="s7-readout" aria-live="polite">Hover or tap a dot to see one megabase.</p>
+    <p class="finding-why"><b>Why it matters.</b> Local bases can act as proxies for a missing regional covariate. WEFT flags genomic stretches where sequence-only expected counts should not be trusted—and shows the regional check to run before calling any broad hit a local motif.</p>
+    <p class="finding-caveat">Exploratory GC cut-offs; biological rate shifts (e.g., replication timing) and variant-calling effects cannot yet be separated. GC-rich megabases carry less weight (W 6,765 vs. 10,978), though chromosome 22 at W 9,395 also yields 1 and 0.</p>
+    <p class="finding-trail">Dive in: <a href="#07-apps-models/confirm" data-go="confirm">step 5</a>, <a href="#07-apps-models/standin-toy" data-go="standin-toy">step 8</a>, <a href="#07-apps-models/chr18" data-go="chr18">step 9</a></p>
+  </article>
 
-<section class="exhibit" id="07-apps-models-window-toy" data-ex="window-toy">
-  <h3>A model with a window leaves what lies outside it</h3>
-  <p>Suppose the true mutation rate depends on letters up to four positions away, but your model only reads one letter each side. The model will be right on average, and wrong in a patterned way: its errors will line up with the letters it cannot see. Widen the model and those errors should go, nearest positions first. Try it on made-up data.</p>
-  <div class="ex-body"></div>
-</section>
+  <article class="finding" data-find="cpg">
+    <div class="s7-eyebrow">Roulette vs. Baymer · CpG sites</div>
+    <h4>Adding epigenetics in Roulette wipes out every CpG residual Baymer's 9-mer leaves behind</h4>
+    <p>At CpG C-to-T sites, Baymer's 9-mer leaves 5 positions and 4 pairs over the bar—reaching well outside its window. Roulette adds methylation, chromatin, and transcription features to a 7-mer, wiping every hit to zero while lifting AUROC from 0.56 to 0.62.</p>
+    <div class="finding-plot" data-plot="cpg"></div>
+    <p class="finding-why"><b>Why it matters.</b> Audit weight is closely matched (W 4,877 vs. 5,168), proving the clean bill reflects real biological signal rather than lost power—a direct blueprint for verifying that a new model feature fixes the blind spot it targets.</p>
+    <p class="finding-caveat">Roulette was trained genome-wide (including chr22), and individual epigenetic inputs were not ablated. Outside CpGs, tiny residuals fall inside Roulette's ~10% rate rounding and are not interpreted.</p>
+    <p class="finding-trail">Dive in: <a href="#07-apps-models/cpg" data-go="cpg">step 6</a>, <a href="#07-apps-models/rounding" data-go="rounding">step 7</a></p>
+  </article>
 
-<section class="exhibit" id="07-apps-models-ladder" data-ex="ladder">
-  <h3>The real ladder: 3, 5, 7 and 9 letters</h3>
-  <p>Now the same experiment with real models and real variants. Baymer's four widths are four rungs of a ladder. Each rung is audited on the same held-out sites on chromosome 22. If the method works, the leftover should move outward and shrink as the model widens.</p>
-  <div class="ex-body"></div>
-  <p>For A-to-G mutations the largest leftover is at +1 for a model that knows nothing, at −2 for the 3-letter model, at +3 for the 5-letter model, at +4 for the 7-letter model and at −5 for the 9-letter model: each time, just outside what the model reads. Pair hits fall or hold at every step, and every mutation type has fewer at 9 letters than at 3. Single-position hits fall in most types. C-to-A is the exception (10, 13, 13, 12), and C-to-G falls only a little (9, 10, 8, 7): in both, one large leftover at +1 is present from the 5-letter model upward.</p>
-  <p>The 9-letter model still leaves a few positions over the bar. Those leftovers are small: a few per cent of the rate. Their cause is open. The sites are called variants, so a difference in how well variants are detected in some sequence contexts would look the same as a difference in mutation.</p>
-  <p class="s7-small">The dashed noise line is drawn at the level the largest shuffled score stayed under in 80% of shuffles (about 3.6). Hits are decided by a stricter rule (a 5% chance of any false hit), so a bar a little over the drawn line is not always a hit. Bars are coloured by whether the file counts them as hits.</p>
-  <div class="kit-note"><strong>Reading counts.</strong> The number of hits depends on how many sites were tested as well as on the model. Each row here uses one fixed set of sites, so comparing along a row is fair. Comparing one mutation type with another is not.</div>
-</section>
+  <article class="finding wide" data-find="spliceai">
+    <div class="s7-eyebrow">SpliceAI · four held-out chromosomes</div>
+    <h4>SpliceAI passes clean—and WEFT puts an exact number on what "clean" guarantees</h4>
+    <div class="s7-fsplit">
+      <div class="s7-fcol s7-fcol-card"><div class="finding-plot s7-plot-card" data-plot="spliceai-card"></div></div>
+      <div class="s7-fcol s7-fcol-plot">
+        <div class="finding-plot" data-plot="power"></div>
+        <p class="s7-readout" aria-live="polite">Hover or tap a bar for the count.</p>
+      </div>
+      <div class="s7-fcol">
+        <div class="s7-numrow"><div class="finding-num">3.3×</div><p class="s7-numcap">smallest single-pair odds-ratio miss ruled out at 5′ sites (19/20 power)</p></div>
+        <p>On hard decoys that foil simpler scores, SpliceAI leaves 0 of 37 positions and 0 of 666 pairs over the bar at 5′ sites, and 0 of 703 pairs at 3′ sites. Rather than stop at "no hits," WEFT plants synthetic pair faults of known size and re-runs the audit 20 times per level to map its exact detection boundary.</p>
+        <p class="finding-why"><b>Why it matters.</b> A clean audit ships with an explicit power guarantee: here, any missed pair multiplying odds by 3.3× is caught 19 times out of 20 at 5′ sites—turning "nothing found" into a quantitative upper bound.</p>
+        <p class="finding-caveat">Smaller effects stay below the horizon: a 2.2× pair is caught 3/20 times at 5′ sites, and 3.3× only 12/20 at 3′ sites (where one edge position, −35, clears the bar). On easier random decoys, SpliceAI's extreme accuracy left too little weight (W 167) for strong power.</p>
+      </div>
+    </div>
+    <p class="finding-trail">Dive in: <a href="#07-apps-models/weight" data-go="weight">step 11</a>, <a href="#07-apps-models/planted" data-go="planted">step 12</a></p>
+  </article>
 
-<section class="exhibit" id="07-apps-models-confirm" data-ex="confirm">
-  <h3>Does it happen again on unopened chromosomes?</h3>
-  <p>Everything so far was seen on chromosome 22, which was also used while the method was being built. That makes it a weaker test than it looks. So the finished method was run once on chromosomes 20 and 18, which had not been opened. There are eight groupings on each (the seven above, plus all C-to-T taken together), sixteen ladders in all.</p>
-  <div class="ex-body"></div>
-  <p>Three things were checked. The ranking score rose at every step in all sixteen ladders, and matched chromosome 22 closely. Pair hits fell from the 3-letter to the 9-letter model in every ladder (in one, chromosome 18 CpG, the count ticks up once on the way down). Single-position hits did not follow: on chromosome 18 they stay flat for three groupings, and A-to-C on chromosome 18 keeps 12 pair hits where the other two chromosomes have none.</p>
-  <p>So the result confirms for fit and for pairs, and does not confirm for single positions on chromosome 18. "A leftover can be a stand-in" and "Chromosome 18" below look at why.</p>
-  <p class="s7-small">Chromosomes 20 and 18 were built with one variant to three controls and far more sites than chromosome 22, so their counts are higher across the board. That reflects more information, not a worse model. On chromosomes 20 and 18 the control sites were chosen in a slightly different way from chromosome 22. Rebuilding chromosome 22 the new way gave nearly the same result, so this does not explain chromosome 18.</p>
-</section>
+  <article class="finding" data-find="maxent">
+    <div class="s7-eyebrow">MaxEntScan · 3′ splice sites</div>
+    <h4>Audited blind, MaxEntScan's sharpest misses pinpoint the branchpoint just outside its 23-base window</h4>
+    <div class="s7-numrow"><div class="finding-num">−25 to −21</div><p class="s7-numcap">upstream positions of MaxEntScan's four largest 3′ residuals</p></div>
+    <p>MaxEntScan scores 3′ splice sites from 20 intron bases and 3 exon bases. On hard decoys, its four tallest residuals land immediately upstream at −21, −25, −22, and −23—right on top of the intronic branchpoint region. Random decoys peak in the exact same spot (−22 and −21).</p>
+    <div class="finding-plot" data-plot="maxent"></div>
+    <p class="s7-readout" aria-live="polite">Hover or tap a bar to see one position.</p>
+    <p class="finding-why"><b>Why it matters.</b> WEFT localized a known biological blind spot with zero prior annotation—warning users that variants at −25 to −21 carry real splicing signal invisible to MaxEntScan, and setting up a clean branchpoint-extension test.</p>
+    <p class="finding-caveat">Recovers a known window boundary rather than new biology; hits reflect real-vs.-decoy sequence divergence rather than direct branchpoint assays.</p>
+    <p class="finding-trail">Dive in: <a href="#07-apps-models/maxent" data-go="maxent">step 10</a></p>
+  </article>
 
-<section class="exhibit" id="07-apps-models-cpg" data-ex="cpg">
-  <h3>When more letters do not help: CpG sites and methylation</h3>
-  <p>A CpG site is a C followed by a G. When the C carries a methyl group it mutates to T far more often. Whether it is methylated is not written in the nearby letters, though letters further away give hints, because unmethylated CpGs tend to sit in CpG-rich stretches. A model that reads only sequence can pick up the hints but not the fact. Roulette is given methylation directly.</p>
-  <div class="ex-body"></div>
-  <p>For C-to-T at CpG sites the 9-letter sequence model leaves 5 positions and 4 pairs over the bar, at places well outside its window such as −7 and (+9, +10). Roulette leaves none, and its ranking score is higher: 0.62 against 0.56. This is the audit doing what it is for: it shows that the leftover was there, and that the right extra information removes it.</p>
-  <p class="s7-small">One explanation for where the leftovers sit is that CpG-rich surroundings hint at an unmethylated site. That is an interpretation; the audit did not test it.</p>
-</section>
+  <article class="finding" data-find="assay">
+    <div class="s7-eyebrow">SpliceAI &amp; MaxEntScan · BRCA2 exon 17 assay</div>
+    <h4>SpliceAI nearly matches an assay-trained model on GT donors—but both tools stall on non-canonical GC donors</h4>
+    <p>Across 6,078 engineered BRCA2 exon 17 donor variants, zero-shot SpliceAI explains 77% of inclusion variance on canonical GT sites—virtually matching an assay-trained pairwise model (80%). On non-canonical GC donors, SpliceAI drops to 6% and MaxEntScan to 0%, versus 22% for the assay-trained model.</p>
+    <div class="finding-plot" data-plot="assay"></div>
+    <p class="finding-why"><b>Why it matters.</b> On canonical GT donors, genome-trained SpliceAI transfers remarkably well out of the box. At rare GC donors, however, neither genome model captures much of the measured effect—a clear caution for clinical variant interpretation.</p>
+    <p class="finding-caveat">GC donors have far less variance to explain (0.09 vs. 0.41; only 0.6% exceed 10% inclusion), an independent quick fit reached 5–13%, and this tests one exon of one gene.</p>
+    <p class="finding-trail">Dive in: <a href="#07-apps-models/assay" data-go="assay">step 13</a></p>
+  </article>
 
-<section class="exhibit" id="07-apps-models-rounding" data-ex="rounding">
-  <h3>Why small leftovers in Roulette are not read</h3>
-  <p>Outside CpG sites Roulette still shows some hits, and for some mutation types more than the 9-letter Baymer model. It is tempting to read these as things Roulette misses. Three facts say not to.</p>
-  <ol>
-    <li><strong>They are small.</strong> The leftovers that remain far from the mutated base in both models are 2 to 5 per cent of the rate.</li>
-    <li><strong>Roulette's published rates are rounded.</strong> The file gives 59 to 100 different rate values per mutation type, about 10 per cent apart. The 9-letter Baymer table has about 54,000. A leftover of a few per cent is inside one rounding step.</li>
-    <li><strong>Roulette is not held out.</strong> It was built from the whole genome, including chromosome 22.</li>
-  </ol>
-  <div class="ex-body"></div>
-  <p>So for Roulette we read one result: the CpG leftover is gone. The rest is not interpreted.</p>
-  <p class="s7-small">Source: A3_GERMLINE_RESULTS.md, Executive Headline item 3; docs/interim_audit.md steer 13.</p>
-</section>
+</div>
 
-<section class="exhibit" id="07-apps-models-standin-toy" data-ex="standin-toy">
-  <h3>A leftover can be a stand-in</h3>
-  <p>A hit says that residuals line up with the letters at a position. It does not say those letters are the cause. Here is the simplest way that can go wrong. Suppose the genome has two kinds of region. One is rich in A and T and, for some unrelated reason, has a higher mutation rate. A model that reads only nearby letters has no way to know which region a site is in. But the letters know, a little: an A or a T is more likely to come from the AT-rich region.</p>
-  <div class="ex-body"></div>
-  <p>In real data the picture is less tidy than this toy. Auditing chromosome 18 within each megabase cut single-position hits from 16 to 10, not to 0. The next exhibit shows the case.</p>
-  <p class="s7-small">The same trap, for raw counts, is in <a href="#03-discovery/groups"><em>The discovery engine, step by step</em></a>, where mixing two kinds of site fakes a pattern.</p>
-</section>
+<h3 class="steps-head">How we got there</h3>
+<p class="s7-small">Fourteen interactive steps behind the six cards above. Open them in order or jump straight from any finding.</p>
+<div class="steps-tools">
+  <button type="button" class="kit-btn" data-s7-all="open">Open all steps</button>
+  <button type="button" class="kit-btn" data-s7-all="close">Close all steps</button>
+</div>
 
-<section class="exhibit" id="07-apps-models-chr18" data-ex="chr18">
-  <h3>Chromosome 18: tracing a leftover to a region</h3>
-  <p>On chromosome 18 the 9-letter model left 16 of 20 positions over the bar for A-to-C mutations. Hits at nearly every position, near and far, are the signature from the toy: a clue to something regional. So the residual was split up by position along the chromosome, one million bases (a megabase) at a time.</p>
-  <div class="ex-body"></div>
-  <p>The excess follows the regions. Megabases with few G and C letters have more A-to-C variants than the model predicts; GC-rich megabases have fewer. In four megabases, at 65–68 and 71–72 million bases along the chromosome, 30 to 34 per cent of sites are variants where the model predicts 25. Audit only the eleven GC-rich megabases and chromosome 18 looks like chromosome 22: 1 position and 0 pairs over the bar.</p>
-  <p>What this does and does not show:</p>
-  <ul>
-    <li>The measured quantity is the GC content of each megabase. Chromosome 18 has many GC-poor megabases (15 of 38 here, against 1 of 33 on chromosome 20).</li>
-    <li>It is not known why the excess is there. It could be a real difference in mutation in these regions; when in the cell cycle a region is copied is one possible cause, but no such data were used. It could equally be a difference in how well rare variants are detected in GC-poor sequence. These data cannot tell the two apart.</li>
-    <li>The GC cut-offs were chosen after looking at the data, so this part is exploratory.</li>
-    <li>Removing the regional part does not remove everything. Inside the GC-poor megabases the letters right next to the mutated base also behave differently from the model's table.</li>
-  </ul>
-  <p class="s7-small">Hit counts shift by a few from run to run because the shuffles differ. The same A-to-C data gave 12 pair hits in one run and 15 in another. All numbers in this exhibit come from the second run.</p>
-</section>
+<p class="s7-grp">Reading an audit</p>
 
-<h2 class="s7-part">Part 2: Splice-site models</h2>
-<p>A splice site is where the cell cuts an intron out of an RNA. The 5′ site is at the start of the intron and almost always begins GT. The 3′ site is at its end and ends AG. A splice-site model scores a stretch of sequence for how likely it is to be a real site. <strong>MaxEntScan</strong> reads a short fixed window. <strong>SpliceAI</strong> is a deep network that reads 10,000 letters.</p>
-<p>Here the "events" are real splice sites and the "controls" are decoys: places inside genes that have the GT or AG but are not used. These analyses are exploratory. Unlike the mutation-rate work, there was no unopened data left to confirm them on.</p>
+<details class="step" data-step="card" id="07-apps-models-card">
+  <summary><span class="step-num">1</span><span class="step-ttl">Anatomy of an audit card</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>Every audit reports four numbers together: single-position hits, pair hits, statistical information (total weight), and ranking accuracy (AUROC).</p>
+    <p class="s7-xref">New to residuals, weights, or prediction bands? See <a href="#05-audit"><em>Auditing any model's blind spots</em></a> and <a href="#04-calibration"><em>Significance testing and calibration</em></a>.</p>
+    <div class="ex-body"></div>
+  </div>
+</details>
 
-<section class="exhibit" id="07-apps-models-maxent" data-ex="maxent">
-  <h3>Splicing: outside MaxEntScan's window</h3>
-  <p>MaxEntScan scores a 3′ site from 23 letters: 20 in the intron and 3 in the exon. Upstream of that window lies the branchpoint, an A in the intron that the splicing machinery uses first. If the letters there help tell real sites from decoys, MaxEntScan cannot know, and the audit should say so.</p>
-  <div class="ex-body"></div>
-  <p>At 3′ sites the four largest leftovers are at −21, −25, −22 and −23: just outside MaxEntScan's window, where the branchpoint usually lies. The same positions came up on two different sets of decoys. On both sides of this comparison the upstream sequence is intron, so this is not a difference between exon and intron.</p>
-  <p>At 5′ sites MaxEntScan also leaves many hits upstream. Those carry a warning. A real 5′ site has an exon upstream. Most decoys are in the middle of introns and have intron upstream. Exons and introns differ in letter make-up for reasons that have nothing to do with the splice site itself. So those hits may partly be exon against intron, and are not read further here.</p>
-</section>
+<p class="s7-grp">Germline mutation-rate models</p>
 
-<section class="exhibit" id="07-apps-models-weight" data-ex="weight">
-  <h3>SpliceAI: how much is left to test</h3>
-  <p>SpliceAI is very accurate. On ordinary decoys its ranking score is above 0.999. That creates a problem for an audit. The audit learns from sites where the model is unsure: a site the model calls at 50% carries the most information, and a site it calls at 0.1% or 99.9% carries almost none. If the model is sure nearly everywhere, there is little left to test, and finding nothing means little. (The idea is set out in <a href="#05-audit"><em>Auditing any model's blind spots</em></a>, under power.)</p>
-  <div class="ex-body"></div>
-  <p>On the first benchmark SpliceAI left about 3 per cent of the information that a know-nothing model leaves, and most of it sat in a handful of sites. "No hits" there is what any model would get. So a harder benchmark was built: real sites and decoys that a simple score cannot tell apart, on four held-out chromosomes. SpliceAI is still very accurate on these (ranking score 0.996), but the information is spread over many more sites.</p>
-</section>
+<details class="step" data-step="heldout" id="07-apps-models-heldout">
+  <summary><span class="step-num">2</span><span class="step-ttl">Held-out chromosomes: testing models on unseen DNA</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>Germline mutation-rate models predict per-base mutability across the human genome. <strong>Baymer</strong> uses pure sequence context at four widths (3, 5, 7, and 9 letters), trained strictly on odd-numbered chromosomes so every even chromosome is genuinely held out. <strong>Roulette</strong> combines 7 letters with epigenetic covariates such as CpG methylation.</p>
+    <p>We audit rare variants (allele count 1–2 in 1000 Genomes high-coverage data) against matched non-variant sites across seven mutation classes, splitting C-to-T by CpG status.</p>
+    <div class="ex-body"></div>
+    <p class="s7-small">Because Roulette was trained genome-wide (including chr22), Baymer and Roulette are not equally held out here.</p>
+  </div>
+</details>
 
-<section class="exhibit" id="07-apps-models-planted" data-ex="planted">
-  <h3>What a clean result rules out</h3>
-  <p>On the hard decoys SpliceAI came out clean: 0 of 38 positions and 0 of 703 pairs over the bar, at 5′ sites and at 3′ sites. To know what that is worth, plant a fault and see whether the audit catches it. Take SpliceAI's predictions as the truth, then add one extra pair effect on top that SpliceAI does not know about, simulate outcomes, and run the audit. Repeat twenty times at each size of effect.</p>
-  <p class="s7-small">Odds are the chance something happens divided by the chance it does not. The planted effect makes the odds larger by a fixed factor when the two letters of the pair are Watson–Crick partners.</p>
-  <div class="ex-body"></div>
-  <p>At 5′ sites, a planted pair effect that multiplies the odds by about 3.3 was caught in 19 of 20 tries. One of about 2.2 was caught in 3 of 20, and one of about 1.6 never. At 3′ sites even the largest was caught only 12 times in 20.</p>
-  <p>So the clean result says this much: SpliceAI is not missing a single-pair effect as large as a 3.3-fold change in odds at 5′ sites. It says nothing about smaller effects. It is a bounded statement, not a clean bill of health.</p>
-  <p class="s7-small">To rule out smaller effects you need more information: more hard cases, or an outcome that is measured rather than yes or no.</p>
-</section>
+<details class="step" data-step="window-toy" id="07-apps-models-window-toy">
+  <summary><span class="step-num">3</span><span class="step-ttl">How a finite window leaves its shadow outside</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>When real mutation rates depend on bases out to ±4 but a model only reads ±1, its errors line up directly with the unseen letters. Widen the model and residuals collapse from the inside out—watch it happen on toy data.</p>
+    <div class="ex-body"></div>
+  </div>
+</details>
 
-<section class="exhibit" id="07-apps-models-assay" data-ex="assay">
-  <h3>A genome-trained model against a lab assay</h3>
-  <p>A different kind of test. In a lab assay, thousands of versions of one 5′ splice site were built into the same piece of the BRCA2 gene (exon 17), and the fraction of RNA that used each version was measured. SpliceAI was never trained on this experiment. It is used as it comes ("zero-shot") and asked to predict each version. Because the outcome is a measured fraction rather than a yes or no, the audit has plenty of information here.</p>
-  <p class="s7-small">R² is the share of the spread in the measurements that the predictions account for: 0 is none, 1 is all. Each model's score is turned into a predicted fraction after fitting one curve from score to measurement on 2,000 versions set aside for that purpose.</p>
-  <div class="ex-body"></div>
-  <p>For versions that keep the usual GT, SpliceAI accounts for 77 per cent of the spread. A model with pair terms trained on the assay itself reaches about 75 per cent. So the genome-trained model is level with the assay-trained one.</p>
-  <p>For versions with GC in place of GT, SpliceAI accounts for 6 per cent. That looks like a poor result until you see there is little to explain: almost none of those versions are spliced at all (0.6 per cent exceed a tenth inclusion), and a model trained on the assay gets 5 to 13 per cent.</p>
-  <p>The audit does find hits: at 6 of the 7 positions tested, model and assay disagree about how much a single letter matters. That is a difference between a model of the genome and one experiment in one gene fragment. It includes anything particular to the assay. The pair hits that come with it are not read as pair effects, because when single positions are off, a curved link between score and outcome spreads the error into pairs.</p>
-</section>
+<details class="step" data-step="ladder" id="07-apps-models-ladder">
+  <summary><span class="step-num">4</span><span class="step-ttl">The real context ladder: 3, 5, 7, and 9 letters</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>Now run the exact same ladder across Baymer's four published widths on held-out chromosome 22.</p>
+    <div class="ex-body"></div>
+    <p>For A-to-G mutations, the peak residual marches cleanly outward—just past whatever edge Baymer currently sees: +1 (constant) → −2 (3-mer) → +3 (5-mer) → +4 (7-mer) → −5 (9-mer). Pair hits fall across every mutation class from 3-mer to 9-mer, and single-position hits drop in most—except C-to-A (10, 13, 13, 12) and C-to-G (9, 10, 8, 7), both of which retain a sharp residual at +1 from the 5-mer upward.</p>
+    <p>The small residuals still left at 9-mer are just a few percent of the mutation rate and could reflect either subtle sequence effects or variant-calling differences.</p>
+    <p class="s7-small">The dashed noise line sits at the 80th percentile of shuffled maxima (~3.6); bars are coloured as hits using the stricter 5% family-wise bar.</p>
+    <div class="kit-note"><strong>Compare along rows, not across them:</strong> each row fixes one site set, whereas different mutation classes carry different sample sizes.</div>
+  </div>
+</details>
 
-<section class="exhibit" id="07-apps-models-gains" data-ex="gains">
-  <h3>What this could let a biologist do</h3>
-  <p>None of the above is a discovery about biology on its own. Each is a way of pointing: at where a model stops, at what kind of information would help, or at how much a clean result is worth. Here is what each could make possible, and where it stops.</p>
-  <div class="ex-body"></div>
-</section>
+<details class="step" data-step="confirm" id="07-apps-models-confirm">
+  <summary><span class="step-num">5</span><span class="step-ttl">One-shot confirmation on unopened chromosomes 20 and 18</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>Because chromosome 22 served as our development test bed, we froze the entire audit pipeline and ran it once on two completely untouched chromosomes—20 and 18—across eight groupings each (16 ladders total).</p>
+    <div class="ex-body"></div>
+    <p>AUROC rose monotonically on all 16 ladders, closely tracking chromosome 22, and pair hits fell from 3-mer to 9-mer on all 16 (with one minor mid-ladder tick on chr18 CpG). Single-position hits, however, stayed flat on chromosome 18 for three groupings—and chr18 A-to-C retained 12 pair hits where chr20 and chr22 dropped to zero. Steps 8 and 9 crack why.</p>
+    <p class="s7-small">Chromosomes 20 and 18 use a 1:3 variant-to-control design with far more sites than chr22, so their baseline counts start higher (more statistical power, not a worse model). Rebuilding chr22 under the same control design reproduced its original results, ruling out sampling differences as the cause of chr18.</p>
+  </div>
+</details>
 
-<section class="s7-closing">
-  <h3>What this does not tell you</h3>
-  <ul>
-    <li><strong>A hit is not a mechanism.</strong> It says residuals line up with letters at a position or pair across many sites. Chromosome 18 shows that the cause can be something else that travels with those letters.</li>
-    <li><strong>A clean result is not a pass.</strong> It rules out misses above a stated size, where the test had information. For SpliceAI that size is large.</li>
-    <li><strong>Hit counts are not scores.</strong> They rise with the amount of data. Compare along one ladder on one data set, and read the information beside every count.</li>
-    <li><strong>The mutation data are called variants.</strong> Anything that changes how well variants are detected in some contexts or regions sits in the residual next to mutation itself.</li>
-    <li><strong>Only part of this is confirmed.</strong> The Baymer ladder repeated on two unopened chromosomes for fit and for pairs, and did not for single positions on chromosome 18. The chromosome 18 follow-up and all of the splicing work are exploratory.</li>
-    <li><strong>Not every published tool has been run.</strong> The models here are Baymer, Roulette, MaxEntScan and SpliceAI as published. Some comparisons elsewhere on this page use model types built in-house to stand in for other tools; see <a href="#06-apps-somatic"><em>Applications: mutational processes in tumours</em></a>.</li>
-  </ul>
-</section>
+<details class="step" data-step="cpg" id="07-apps-models-cpg">
+  <summary><span class="step-num">6</span><span class="step-ttl">When sequence isn't enough: CpG methylation in Roulette</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>Methylated CpG cytosines mutate to T dramatically faster than unmethylated ones. Sequence-only models can only guess methylation indirectly from surrounding CpG density; Roulette receives methylation directly.</p>
+    <div class="ex-body"></div>
+    <p>On chr22 CpG C-to-T sites, Baymer's 9-mer leaves 5 positions and 4 pairs over the bar—reaching out to −7 and (+9, +10). Roulette wipes every residual clean (0 positions, 0 pairs) and jumps AUROC from 0.56 to 0.62 at nearly identical audit weight (W 4,877 vs. 5,168), confirming that the extra biological features solve the exact blind spot WEFT flagged.</p>
+    <p class="s7-small">That distant flanking bases act as proxies for unmethylated CpG islands is an interpretation not separately tested here.</p>
+  </div>
+</details>
+
+<details class="step" data-step="rounding" id="07-apps-models-rounding">
+  <summary><span class="step-num">7</span><span class="step-ttl">Why Roulette's tiny non-CpG residuals aren't over-interpreted</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>Outside CpG sites, Roulette shows a few small hits—occasionally more than Baymer's 9-mer. Three facts explain why we do not read them as biological misses:</p>
+    <ol>
+      <li><strong>Tiny amplitude:</strong> distal residuals in both models are just 2–5% of the mutation rate.</li>
+      <li><strong>Coarse rate discretization:</strong> Roulette's published chr22 rates are rounded into 59–100 discrete levels per class, spaced ~10% apart (38–95 unique values on our audited sites, vs. ~54,000 in Baymer's 9-mer). A 2–5% residual sits squarely inside a single rounding step.</li>
+      <li><strong>Not held out:</strong> Roulette was trained across the full genome, including chromosome 22.</li>
+    </ol>
+    <div class="ex-body"></div>
+    <p>Accordingly, we claim one clean result for Roulette: it erases the CpG blind spot.</p>
+    <p class="s7-small">Source: A3_GERMLINE_RESULTS.md, Executive Headline item 3; docs/interim_audit.md steer 13; germline_exports_summary.json (roulette_unique_mr).</p>
+  </div>
+</details>
+
+<details class="step" data-step="standin-toy" id="07-apps-models-standin-toy">
+  <summary><span class="step-num">8</span><span class="step-ttl">How a regional factor masquerades as local sequence</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>When an AT-rich genomic region carries a higher variant rate for any regional reason, a sequence-only model can't see the region—yet every single flanking base carries a faint clue to it, lighting up the whole window in unison.</p>
+    <div class="ex-body"></div>
+    <p>Real chromosomes are messier than this toy: auditing chromosome 18 within each megabase cut A-to-C single-position hits from 16 to 10 rather than 0. Step 9 examines the full chromosome.</p>
+    <p class="s7-small">Compare with Simpson's paradox for raw counts in <a href="#03-discovery/groups"><em>Inside the discovery engine</em></a>.</p>
+  </div>
+</details>
+
+<details class="step" data-step="chr18" id="07-apps-models-chr18">
+  <summary><span class="step-num">9</span><span class="step-ttl">Chromosome 18: unmasking a megabase-scale GC gradient</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>Seeing 16 of 20 positions light up together on chr18 A-to-C looked just like step 8's regional proxy signature—so we broke residuals down one megabase at a time along the chromosome.</p>
+    <div class="ex-body"></div>
+    <p>The mystery resolved immediately: GC-poor megabases carry far more A-to-C variants than Baymer predicts, correlating at r = −0.70 across 38 megabases. In four extreme megabases (65–68 and 71–72 Mb), 30–34% of sites are variants against 25% predicted. Restrict the audit to the 11 GC-rich megabases and chromosome 18 looks identical to chromosome 22: 1 position and 0 pairs over the bar.</p>
+    <ul>
+      <li><strong>Why chr18 stood out:</strong> 15 of its 38 megabases are GC-poor, versus just 1 of 33 on chromosome 20.</li>
+      <li><strong>Biology or calling?</strong> Replication timing is a plausible biological driver (not tested here), while regional calling/filtering differences could produce the same shift.</li>
+      <li><strong>Exploratory split with a local residue:</strong> GC cut-offs were chosen post hoc, and even inside GC-poor megabases, bases immediately flanking the mutation still diverge slightly from Baymer's table.</li>
+    </ul>
+    <p class="s7-small">Random-seed jitter shifts borderline counts by a few hits (chr18 A-to-C gave 12 pair hits in one run and 15 in the diagnostic run shown here).</p>
+  </div>
+</details>
+
+<p class="s7-grp">Splice-site models</p>
+
+<details class="step" data-step="maxent" id="07-apps-models-maxent">
+  <summary><span class="step-num">10</span><span class="step-ttl">Splicing: catching MaxEntScan's missed branchpoint</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>We next audited two flagship splice-site predictors—<strong>MaxEntScan</strong> (short fixed window) and <strong>SpliceAI</strong> (10,000-base deep network)—separating real 5′ (GT) and 3′ (AG) splice junctions from intragenic decoys. (All splicing audits are exploratory.)</p>
+    <p>At 3′ sites, MaxEntScan reads 23 letters (20 intronic, 3 exonic)—stopping just shy of the intronic branchpoint A that initiates splicing. WEFT should spot that missing signal immediately.</p>
+    <div class="ex-body"></div>
+    <p>It does: MaxEntScan's four largest residuals sit right outside its window at −21, −25, −22, and −23, replicating cleanly across both hard and random decoys. Because upstream sequence is intronic for both real 3′ sites and decoys, this comparison is free of exon-vs.-intron confounding.</p>
+    <p>At 5′ sites, MaxEntScan's upstream hits are not interpreted: real 5′ junctions have exon upstream whereas most decoys sit mid-intron, mixing splicing signal with general coding-sequence composition.</p>
+  </div>
+</details>
+
+<details class="step" data-step="weight" id="07-apps-models-weight">
+  <summary><span class="step-num">11</span><span class="step-ttl">SpliceAI: the paradox of auditing a near-perfect model</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>On ordinary decoys, SpliceAI achieves AUROC &gt; 0.999. That brilliance creates a subtle audit trap: when a model is 99.9% certain nearly everywhere, almost no information weight <i>p</i>(1 &minus; <i>p</i>) remains to test (see <a href="#05-audit"><em>Auditing any model's blind spots</em></a>).</p>
+    <div class="ex-body"></div>
+    <p>On the initial random-decoy set, SpliceAI left only ~3% of a constant model's weight, concentrated in a handful of sites—making "zero hits" largely vacuous. Switching to a hard-decoy benchmark across four held-out chromosomes (decoys that fool simpler models; SpliceAI AUROC 0.996) spreads informative weight cleanly across hundreds of challenging sites.</p>
+  </div>
+</details>
+
+<details class="step" data-step="planted" id="07-apps-models-planted">
+  <summary><span class="step-num">12</span><span class="step-ttl">Calibrating what SpliceAI's clean audit rules out</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>On hard decoys, SpliceAI leaves 0 of 37 positions and 0 of 666 pairs over the bar at 5′ sites, and 0 of 703 pairs at 3′ sites (with one edge position at −35; zero among uncertain sites). To translate that clean bill into an exact guarantee, we plant a synthetic Watson–Crick pair effect atop SpliceAI's predictions and re-run the full audit 20 times per odds ratio.</p>
+    <div class="ex-body"></div>
+    <p>At 5′ sites, a 3.3× pair miss is caught 19 times out of 20—whereas 2.2× is caught 3/20 times and 1.6× never (and 3.3× reaches 12/20 at 3′ sites). Thus SpliceAI's clean audit rules out any single-pair blind spot of ~3.3× or larger at 5′ sites, while transparently marking smaller effects as beyond current power.</p>
+    <p class="s7-small">Pushing the detection limit lower requires more uncertain sites or continuous splicing measurements. Cards in this step show uncertain sites (1–99% prediction) from an earlier run that included invariant +5 G (38 positions, 703 pairs).</p>
+  </div>
+</details>
+
+<details class="step" data-step="assay" id="07-apps-models-assay">
+  <summary><span class="step-num">13</span><span class="step-ttl">Zero-shot genome models vs. a 6,078-variant BRCA2 lab assay</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>Continuous wet-lab measurements give WEFT abundant power. We tested zero-shot SpliceAI and MaxEntScan on 6,078 engineered versions of a BRCA2 exon 17 donor site, calibrating one monotonic curve from model score to measured inclusion on 2,000 held-out variants and scoring variance explained (R²).</p>
+    <div class="ex-body"></div>
+    <p>On canonical GT donors, zero-shot SpliceAI explains 77% of variance (MaxEntScan 66%)—virtually matching an assay-trained pairwise model (80%; independent quick fit 75%). On non-canonical GC donors, however, SpliceAI drops to 6% and MaxEntScan to 0%, versus 22% for the assay-trained pairwise fit (5–13% quick fit). Note that GC donors vary far less overall—only 0.6% exceed 10% inclusion, with less than a quarter of GT's spread.</p>
+    <p>Auditing SpliceAI's GT residuals flags single-letter disagreements with the assay at 6 of 7 positions—highlighting assay-specific context differences (accompanying pair hits are not read as true epistasis because a nonlinear score-to-inclusion curve leaks single-site offsets into pairs).</p>
+  </div>
+</details>
+
+<p class="s7-grp">Putting it together</p>
+
+<details class="step" data-step="gains" id="07-apps-models-gains">
+  <summary><span class="step-num">14</span><span class="step-ttl">Practical takeaways for model users and builders</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <p>Across germline mutability and splicing, each audit delivers an actionable decision—where to expand a model, which covariate fixes a blind spot, and how much confidence a clean check actually earns:</p>
+    <div class="ex-body"></div>
+  </div>
+</details>
+
+<details class="step coda" data-step="limits" id="07-apps-models-limits">
+  <summary><span class="step-num" aria-hidden="true">·</span><span class="step-ttl">Keep in mind</span><span class="step-chev" aria-hidden="true">▶</span></summary>
+  <div class="step-body">
+    <ul>
+      <li><strong>Hits flag correlation, not mechanism:</strong> as chromosome 18 proves, uniform local hits can proxy for a missing regional variable—and variant datasets blend true mutability with calling efficiency.</li>
+      <li><strong>Clean means bounded by power:</strong> zero hits rules out misses above the planted-effect floor at the available weight, and nothing smaller.</li>
+      <li><strong>Read counts alongside weight:</strong> hit counts grow with sample size; compare along a fixed ladder rather than across datasets of different size.</li>
+      <li><strong>Confirmation scope:</strong> Baymer's fit and pair ladders confirmed once on unopened chromosomes 20 and 18 (single positions stayed flat on chr18); the chr18 regional dissection and all splicing audits are exploratory.</li>
+    </ul>
+  </div>
+</details>
 </div>

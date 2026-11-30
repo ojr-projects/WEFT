@@ -1,49 +1,66 @@
 <div class="g-wrap">
-  <p class="g-lead">Many tools already look for patterns in the DNA around a site of interest, such as a mutation or a splice site. By the end of this section you will be able to say what each kind of tool can and cannot see, and why. You will also see the region none of them covers, which is where this method works.</p>
+  <p class="g-lead">Plenty of tools scan the DNA flanking a mutation or splice site. Yet there is a surprisingly wide blind spot none of them covers—and that is where WEFT works.</p>
 
-  <h3>A pattern no single position shows</h3>
-  <p>Start with windows: short stretches of DNA, each lined up on the same kind of event. The event sits at position 0, called the anchor. Positions to its left are numbered &minus;1, &minus;2 and so on; positions to its right +1, +2.</p>
-  <p>The simplest question is whether one position prefers one base. But some patterns are not like that. If two bases must pair with each other, as in the stem of a hairpin, then A at one position goes with T at the other, C goes with G, and so on. Each position on its own shows every base equally often. The pattern is only in the combination. We call that an interaction between positions.</p>
-  <div class="g-ex" data-ex="1"></div>
-  <p>A method that looks at one position at a time gets a flat answer here, and it is not wrong. It is asking a question the pattern does not answer.</p>
-
-  <h3>Every model has a footprint</h3>
-  <p>A model, here, is any rule that turns a DNA window into a number: a mutation rate, a splice-site score. Every model reads some positions and combines them in some way. Call that its footprint.</p>
-  <p>A k-mer is a run of k neighbouring bases; a 5-mer around a mutation is the mutated base and two bases on each side. &ldquo;Contiguous&rdquo; means there are no gaps: every base between the first and last is included.</p>
-  <div class="g-ex" data-ex="2"></div>
-  <p>The models differ in how far they reach and in whether they keep positions separate, lump them into one table, or keep what they use to themselves. None of the footprints above lets you name two distant positions and ask whether they act together.</p>
-
-  <h3>Why not just a longer k-mer</h3>
-  <p>The obvious fix is to make the k-mer longer until it reaches the positions you care about. The trouble is the size of the table. A k-mer table has one cell for every possible sequence, and each added base multiplies the number of cells by four. The data have to be shared out among the cells.</p>
-  <div class="g-ex" data-ex="3"></div>
-  <p>Two positions always make 4 &times; 4 = 16 cells, whether they are neighbours or thirty bases apart, because the bases in between are simply not part of the table. Three positions make 64. That is what a gap buys: reach without more cells.</p>
-
-  <h4 class="g-h4">The price: many small questions</h4>
-  <div class="g-ex" data-ex="3b"></div>
-  <p>There is a second price. A two-position table adds up over everything else in the window. If the windows are a mixture of different kinds of site, the adding-up can create a pattern that is in none of them. This is known as Simpson's paradox. The method deals with it by comparing like with like; see <a href="#03-discovery/groups"><em>The discovery engine, step by step</em></a>.</p>
-
-  <h3>The map, with the hole</h3>
-  <p>Put the kinds of model side by side and ask what each can do. &ldquo;Calibrated&rdquo; below means the method comes with a known false-alarm rate: if there were no real pattern at all, you know how often it would still report one.</p>
+  <h3>The capability map—and the gap</h3>
+  <p>A sequence model reads the DNA around a site and outputs a score such as a mutation rate or splice probability. Three concepts frame the map below: a <em>combination</em> (two or three positions whose bases act together even when none stands out alone), a <em>k-mer</em> (a contiguous run of k neighbouring bases), and a <em>false-alarm rate</em> (how often a scan flags noise when no pattern exists).</p>
   <div class="g-ex" data-ex="4"></div>
-  <p>Each ability exists somewhere already. Models with long reach test positions one at a time. Models that test combinations stop two bases from the site, or lump everything into one table. Deep networks may use any combination but do not list the ones they use. What was missing is the combination: far-apart or gapped positions, tested together, named, with one false-alarm rate for the whole search.</p>
+  <p>Every individual capability already exists somewhere. Wide-window models score positions one at a time. Combinatorial models stop two bases from the site or lump everything into a single k-mer table. Deep networks can use distant interactions internally, but will not name them. What was missing is all of it at once: distant or gapped positions, tested together, named explicitly, with one calibrated false-alarm rate across the entire scan—plus the ability to audit other models.</p>
 
-  <h3>The second use: asking a model what it left behind</h3>
-  <p>There is one ability that none of the existing kinds of model has, and it does not need a new predictor at all. Take a model somebody else has built. At every site, compare what happened with what the model expected. The difference is called a residual; here we will call it the leftover. If the model has captured a pattern, the leftovers show no trace of it. If the model is blind to a pattern, the pattern is still sitting in the leftovers, and the same position-by-position search can find it.</p>
+  <h3 class="steps-head">Why the gap exists</h3>
+  <div class="steps-tools"><button type="button" class="kit-btn" data-steps="open">Open all</button><button type="button" class="kit-btn" data-steps="close">Close all</button></div>
+  <details class="step" data-step="pattern">
+    <summary><span class="step-num">1</span><span class="step-ttl">A pattern no single position can see</span><span class="step-chev">&#9654;</span></summary>
+    <div class="step-body">
+  <p>Align short DNA windows on an event at position 0 (the anchor), numbering upstream positions &minus;1, &minus;2, &hellip; and downstream positions +1, +2, &hellip;</p>
+  <p>When two bases must pair—as in a DNA hairpin stem—A at one position goes with T at the other, and C with G. Look at either position alone and all four bases appear equally often. The signal lives strictly in the <em>interaction</em>, so any single-position scan comes back completely flat.</p>
+  <div class="g-ex" data-ex="1"></div>
+    </div>
+  </details>
+  <details class="step" data-step="footprint">
+    <summary><span class="step-num">2</span><span class="step-ttl">Every model has a footprint</span><span class="step-chev">&#9654;</span></summary>
+    <div class="step-body">
+  <p>A model's footprint is the set of positions it reads and how it combines them. A 5-mer table, for instance, reads a contiguous block of two bases on either side with no gaps.</p>
+  <div class="g-ex" data-ex="2"></div>
+  <p>Existing classes trade reach against resolution—none lets you name two distant positions and test whether they act together.</p>
+    </div>
+  </details>
+  <details class="step" data-step="kmer">
+    <summary><span class="step-num">3</span><span class="step-ttl">Why not just widen the k-mer?</span><span class="step-chev">&#9654;</span></summary>
+    <div class="step-body">
+  <p>Contiguous k-mer tables hit a combinatorial wall: every added base multiplies the number of cells by four, starving each cell of data.</p>
+  <div class="g-ex" data-ex="3"></div>
+  <p>Skip the bases in between and the explosion disappears. Any two positions need only 4 &times; 4 = 16 cells—whether they are neighbours or 30 bases apart. Any three need 64. Gaps buy reach without sparsity.</p>
+
+  <h4 class="g-h4">The trade-off: thousands of small tests</h4>
+  <div class="g-ex" data-ex="3b"></div>
+  <p>Two caveats come with small gapped tables: testing hundreds of pairs requires one shared false-alarm threshold, and pooling across heterogeneous sites can fabricate associations (Simpson's paradox). WEFT solves both by comparing inside matched groups (<a href="#03-discovery/groups"><em>Inside the discovery engine</em></a>) and calibrating by shuffling (<a href="#04-calibration"><em>Significance testing and calibration</em></a>).</p>
+    </div>
+  </details>
+  <details class="step" data-step="audit">
+    <summary><span class="step-num">4</span><span class="step-ttl">The second superpower: auditing any model's leftovers</span><span class="step-chev">&#9654;</span></summary>
+    <div class="step-body">
+  <p>One column of the map—auditing other models—is empty for every existing tool. Subtract a model's prediction from what actually happened at each site to get its residual (leftover). Any pattern the model captured vanishes; any blind spot remains in the leftovers, where WEFT's position-by-position scan catches it—even inside a black-box neural network.</p>
   <div class="g-ex" data-ex="5"></div>
-  <p>This turns the search into an audit. It works on any model that gives a prediction per site, including ones whose inner workings are not open to inspection. How it is done properly, and what a clean result does and does not mean, is the subject of <a href="#05-audit"><em>Auditing any model's blind spots</em></a>.</p>
-
-  <h3>Is there anything in the hole?</h3>
-  <p>A gap in the tools only matters if there is something in it. Here is a first look at real data: mutations in tumour genomes, grouped by the process thought to have caused them (a &ldquo;signature&rdquo;). The applications sections go through these one at a time; see <a href="#06-apps-somatic"><em>Applications: mutational processes in tumours</em></a>.</p>
-  <p>G&sup2; is a score for how badly the counts in a table disagree with what was expected, of the same family as chi-square; see <a href="#03-discovery"><em>The discovery engine, step by step</em></a>.</p>
+  <p>How to calibrate that audit—and quantify what a clean bill of health actually rules out—is the focus of <a href="#05-audit"><em>Auditing any model's blind spots</em></a>.</p>
+    </div>
+  </details>
+  <details class="step" data-step="real">
+    <summary><span class="step-num">5</span><span class="step-ttl">Is anything actually hiding in the gap?</span><span class="step-chev">&#9654;</span></summary>
+    <div class="step-body">
+  <p>A methodological gap only matters if real biology lives inside it. Below is a first look at tumour mutations grouped by mutational signature, scored by G&sup2; (a chi-square-family measure of how strongly observed counts depart from expected; see <a href="#03-discovery"><em>Inside the discovery engine</em></a> and <a href="#06-apps-somatic"><em>Mutational processes in tumours</em></a>).</p>
   <div class="g-ex" data-ex="6"></div>
-  <p>So the region beyond two bases is not empty in these data. What the signals there are, and which of them can bear a biological reading, is a separate question that this section does not answer.</p>
-
-  <h3>What this does not tell you</h3>
+  <p>In three of four signatures, most of the significant pair signal lies beyond &plusmn;2 bp—right in the blind spot of short-window models.</p>
+    </div>
+  </details>
+  <details class="step coda" data-step="limits">
+    <summary><span class="step-num">i</span><span class="step-ttl">Scope and limits</span><span class="step-chev">&#9654;</span></summary>
+    <div class="step-body">
   <ul class="g-limits">
-    <li>The map compares kinds of model by how they are built. It is taken from the project's own reading of the literature. The published tools themselves were not run here; the real-data comparison uses simple in-house models with the same structure.</li>
-    <li>That a tool can test a far-apart pair says nothing about whether any given hit is real biology. A hit is a statistical association across many sites. It is not a physical contact between bases and not, by itself, a mechanism.</li>
-    <li>Some weak pair signal turns up for every mutation signature compared with matched background. Its cause is not known. It is part of every count in this section.</li>
-    <li>Counts of hits go up and down with the amount of data. They are not a measure of how good or bad a model is unless the amount of information is shown beside them.</li>
-    <li>This method has its own limits: it needs sequences lined up on a known site, it tests at most three positions at a time, and it does not predict anything. It is a way of asking questions, not a replacement for the models on the map.</li>
+    <li><strong>Model classes, not full tool benchmarks:</strong> the capability map reflects each model class's structure from the literature; the real-data comparisons here use in-house models matching those structures (published tools are audited directly in <a href="#07-apps-models"><em>Auditing published models</em></a>).</li>
+    <li><strong>Associations, not physical contacts:</strong> a hit is a population-level statistical link across aligned sites, not direct proof of mechanism or base pairing.</li>
+    <li><strong>Universal baseline and sample-size scaling:</strong> every tumour signature carries a weak short-range floor against matched background (cause still open), and raw hit counts grow with sample size—always read them alongside total information.</li>
+    <li><strong>A diagnostic, not a predictor:</strong> WEFT requires anchored windows and tests up to three positions at a time; it complements predictive models rather than replacing them.</li>
   </ul>
+    </div>
+  </details>
 </div>

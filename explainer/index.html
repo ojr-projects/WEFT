@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WEFT explained</title>
+<title>WEFT — Mapping hidden teamwork in DNA</title>
 <link rel="stylesheet" href="shared/base.css">
 </head>
 <body>
 <main class="page">
   <header class="hero">
-    <h1>WEFT, explained in pictures</h1>
-    <p>WEFT looks for pairs and triples of DNA positions that carry information together, including positions with gaps between them, and uses the same test to find what a predictive model is missing.</p>
-    <p>Each panel below opens into a hands-on explanation. Where a concept has more than one drawing, use the numbered Demonstration buttons to switch between them.</p>
+    <h1>WEFT: Mapping hidden teamwork in DNA</h1>
+    <p>A fast, calibrated scan for distant sequence interactions—and an X-ray for any genomics model's blind spots.</p>
+    <figure class="hero-fig">
+      <div id="hero-fig"></div>
+      <figcaption>46,113 APOBEC tumour mutations (Fig. 1h of the technical report). Each arc links two positions whose bases act together beyond what either position explains alone; taller arcs are stronger. Without any folding model, the stem of a DNA hairpin snaps into focus. Grey arcs below show the faint background baseline seen in clock-like mutations (SBS5).</figcaption>
+    </figure>
+    <p class="hero-lede">DNA motifs rarely work one letter at a time—yet existing tools force a trade-off between reach, interpretability, and statistical control. <strong>WEFT</strong> breaks that trade-off: it tests every pair or triple of positions across a wide window, gaps allowed, and delivers a single calibrated false-alarm rate across the whole scan. The hairpin map above took half a second—378 pairs across 30 bases, calibrated against 1,000 shuffles, straight from raw mutation counts. Covering just a quarter of that window with a contiguous 9-mer table requires 65,536 cells; WEFT needs 16 per pair, and across 402 pure-noise screens held its false-alarm rate at ≤5%. Point the same engine at a published predictor's residuals, and it pinpoints what the model missed—and exactly how big a miss the test had power to catch.</p>
+    <p>Explore the six interactive chapters below. Where a figure offers numbered Demonstration tabs, switch between them to see the same idea from another angle.</p>
     <nav class="hero-links" aria-label="Reports and code">
       <a href="reports/weft_technical_report.pdf">Technical report (PDF)</a>
       <a href="reports/weft_process_report.pdf">Development report (PDF)</a>
@@ -27,14 +32,17 @@
 </main>
 <script type="module">
 import kit from './shared/kit.js';
+import { mount as mountHeroFig } from './shared/hero-fig.js';
+
+try { mountHeroFig(document.getElementById('hero-fig'), kit); } catch (e) { console.error('hero figure', e); }
 
 const SECTIONS = [
-  { id: '01-gaps',         title: 'The gap this fills',                         sub: 'What existing tools see, and what none of them covers' },
-  { id: '03-discovery',    title: 'The discovery engine, step by step',         sub: 'Windows, gapped shapes, counting, expected versus observed, contrasts' },
-  { id: '04-calibration',  title: 'Significance testing and calibration',       sub: 'Shuffling, the strictest bar across thousands of tests, noise-only checks' },
-  { id: '05-audit',        title: "Auditing any model's blind spots",           sub: 'Residuals, bands of prediction, power, fitting noise' },
-  { id: '06-apps-somatic', title: 'Applications: mutational processes in tumours', sub: 'APOBEC hairpins, signature contrasts, a 10 bp period, k-mer ladders' },
-  { id: '07-apps-models',  title: 'Applications: auditing published models',    sub: 'Germline mutation-rate models and splicing predictors' },
+  { id: '01-gaps',         title: 'The gap WEFT fills',                         sub: 'What existing sequence tools see, and the wide blind spot none of them covers' },
+  { id: '03-discovery',    title: 'Inside the discovery engine',                sub: 'Gapped shapes, expected vs. observed counts, matched strata, and direct contrasts' },
+  { id: '04-calibration',  title: 'Significance testing and calibration',       sub: 'Within-stratum shuffling, family-wise thresholds, and noise-only checks' },
+  { id: '05-audit',        title: "Auditing any model's blind spots",           sub: 'Residuals, prediction bands, statistical power, and fitting noise' },
+  { id: '06-apps-somatic', title: 'Mutational processes in tumours',            sub: 'APOBEC hairpins, a new SBS2 vs. SBS13 split, a 10.3 bp wave, and sparse models' },
+  { id: '07-apps-models',  title: 'Auditing published models',                  sub: 'Baymer, Roulette, MaxEntScan, and SpliceAI put under the microscope' },
 ];
 
 const host = document.getElementById('sections');
