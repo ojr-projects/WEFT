@@ -1,0 +1,13 @@
+<style>
+#sec-03-discovery [data-stage="order1"] .o1-scroll > .d3-svg { min-width: 700px; }
+#sec-03-discovery [data-stage="order1"] .o1-sum { font-family: var(--mono); }
+#sec-03-discovery [data-stage="order1"] .d3-sym-legend > li.o1-now { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--sc); }
+#sec-03-discovery [data-stage="order1"] .d3-sym-eq .o1-now { background: var(--surface-2); border-radius: 3px; }
+#sec-03-discovery [data-stage="order1"] .d3-sym-steps ol > li.o1-now { background: var(--surface-2); border-radius: 6px; padding: 2px 8px; }
+#sec-03-discovery [data-stage="order1"] .d3-sym-steps ol > li.o1-now > p:first-child { font-weight: 600; }
+</style>
+<p>Start with a single position, for example two letters to the left of the mutated site. At that position every event window shows one of four letters, and so does every background window. The question is simple: <strong>do events show the four letters in the same proportions as background?</strong> If the mutation process did not care which letter sits there, they would, apart from chance.</p>
+<p>The test builds an <strong>expected table</strong>: the counts you would see if the answer were "yes, same proportions". First add the two groups together to get each letter's total. Then split every letter's total in one and the same way: by the share of <em>all</em> windows that are events, and the share that are background. That one shared split is the "no difference" idea being tested. Finally, compare each observed count with its expected count and add up the gaps into one number, <strong>G²</strong>. A bigger G² means the observed counts are further from one shared split.</p>
+<p>If you have done a chi-square test by hand, the expected counts are the same: row total × column total ÷ grand total. Only the adding-up differs. Pearson's chi-square adds (O − E)² / E over the cells, where O is an observed count and E its expected count. G² adds 2 × O × ln(O / E). When each count is close to its expected count, the two give almost the same number (15.00 and 15.14 for the toy data below). The picture below goes through it one step at a time.</p>
+<div class="d3-mount"></div>
+<div class="d3-symbols"></div>

@@ -1,0 +1,120 @@
+/* Section 03-discovery. Every selector is prefixed with #sec-03-discovery. Theme tokens only. See DEV.md. */
+
+/* ---------- symbol colour tokens (one per registry key; light theme, then dark twice as in shared/base.css) ---------- */
+#sec-03-discovery {
+  --sym-O: #6b3fa0; --sym-E: #0e7380; --sym-g: #a2316c;
+  --sym-a: #3a44b0; --sym-b: #6a6a00; --sym-c: #8b3d1d;
+  --sym-N: #4d5966; --sym-G2: #a05500; --sym-df: #4d5966;
+  --sym-theta: #a8203d; --sym-KL: #00695c; --sym-s: #6b4f2a; --sym-cproc: #2c6e8f;
+  /* an offset shares the colour of the letter found at it */
+  --sym-i: var(--sym-a); --sym-j: var(--sym-b); --sym-k: var(--sym-c);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #sec-03-discovery {
+    --sym-O: #c4a5f0; --sym-E: #5cc8d2; --sym-g: #f08cbc;
+    --sym-a: #a3abf7; --sym-b: #cfcf5c; --sym-c: #f09a7c;
+    --sym-N: #b4bec9; --sym-G2: #f2aa55; --sym-df: #b4bec9;
+    --sym-theta: #ff93a6; --sym-KL: #4fd1b9; --sym-s: #d8b98a; --sym-cproc: #7cc0e2;
+  }
+}
+:root[data-theme="dark"] #sec-03-discovery {
+  --sym-O: #c4a5f0; --sym-E: #5cc8d2; --sym-g: #f08cbc;
+  --sym-a: #a3abf7; --sym-b: #cfcf5c; --sym-c: #f09a7c;
+  --sym-N: #b4bec9; --sym-G2: #f2aa55; --sym-df: #b4bec9;
+  --sym-theta: #ff93a6; --sym-KL: #4fd1b9; --sym-s: #d8b98a; --sym-cproc: #7cc0e2;
+}
+
+/* ---------- full-width prose (overrides the 72ch caps in shared/base.css inside this section only) ---------- */
+#sec-03-discovery p, #sec-03-discovery li, #sec-03-discovery .kit-caption, #sec-03-discovery .kit-note,
+#sec-03-discovery .d3-small-print, #sec-03-discovery .d3-reveal { max-width: none; line-height: 1.6; }
+
+/* ---------- lede, group dividers, open/close all ---------- */
+#sec-03-discovery .d3-lede { font-size: 1.04rem; }
+#sec-03-discovery .d3-stage-tools { margin: 4px 0 12px; }
+#sec-03-discovery .d3-bridge { color: var(--muted); font-style: italic; margin: 18px 4px 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+
+/* ---------- stages: nested, lighter versions of the page's details.sec panels ---------- */
+#sec-03-discovery details.d3-stage { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; background: var(--surface); min-width: 0; }
+#sec-03-discovery details.d3-stage > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: flex; gap: 12px; align-items: center; border-radius: 8px; }
+#sec-03-discovery details.d3-stage > summary::-webkit-details-marker { display: none; }
+#sec-03-discovery details.d3-stage > summary:hover { background: var(--surface-2); }
+#sec-03-discovery details.d3-stage > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#sec-03-discovery .d3-stage-num { flex: none; min-width: 1.9em; height: 1.9em; padding: 0 4px; border-radius: 999px; border: 1.5px solid var(--accent); color: var(--accent);
+  font-family: var(--mono); font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; }
+#sec-03-discovery .d3-stage-ttl { flex: 1; min-width: 0; font-weight: 600; font-size: 1.02rem; }
+#sec-03-discovery .d3-stage-chev { flex: none; color: var(--muted); font-size: 0.8rem; transition: transform 0.15s; }
+#sec-03-discovery details.d3-stage[open] > summary { border-bottom: 1px dashed var(--line); border-radius: 8px 8px 0 0; }
+#sec-03-discovery details.d3-stage[open] > summary .d3-stage-chev { transform: rotate(90deg); }
+#sec-03-discovery details.d3-stage[open] > summary .d3-stage-num { background: var(--accent); color: var(--bg); }
+#sec-03-discovery details.d3-coda .d3-stage-num { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+#sec-03-discovery details.d3-coda[open] > summary .d3-stage-num { background: var(--muted); color: var(--bg); }
+#sec-03-discovery .d3-stage-body { padding: 4px 14px 14px; min-width: 0; }
+#sec-03-discovery .d3-coda li { margin: 6px 0; }
+
+/* ---------- the interactive's frame (what kit.optionTabs' panel used to provide) ---------- */
+#sec-03-discovery .d3-mount { min-height: 48px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--bg); overflow-x: auto; margin: 10px 0; }
+#sec-03-discovery .d3-mount.d3-has-tabs { border: none; padding: 0; background: none; overflow: visible; }
+
+/* ---------- figure parts (unchanged) ---------- */
+#sec-03-discovery .d3-svg { display: block; width: 100%; height: auto; max-width: 100%; touch-action: manipulation; }
+#sec-03-discovery .d3-svg .d3-big { font-size: 15px; font-weight: 650; }
+#sec-03-discovery .d3-svg .d3-num { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+#sec-03-discovery .d3-svg .d3-mut { fill: var(--muted); }
+#sec-03-discovery .d3-svg .d3-hot { cursor: pointer; }
+#sec-03-discovery .d3-flex { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+#sec-03-discovery .d3-flex > .d3-cell { flex: 1 1 300px; min-width: 0; }
+#sec-03-discovery .d3-flex > .d3-cell.d3-narrow { flex: 0 1 220px; }
+#sec-03-discovery .d3-scroll { overflow-x: auto; }
+#sec-03-discovery .d3-scroll > .d3-svg { min-width: 620px; }
+#sec-03-discovery .d3-badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 6px; }
+#sec-03-discovery .d3-real { border-color: var(--good); color: var(--ink); }
+#sec-03-discovery .d3-source { color: var(--muted); font-size: 0.8rem; font-family: var(--mono); margin: 4px 0 0; overflow-wrap: anywhere; }
+#sec-03-discovery .d3-readout { font-family: var(--mono); font-size: 0.9rem; margin: 6px 0; }
+#sec-03-discovery .d3-readout .d3-warn { color: var(--warn); font-weight: 650; }
+#sec-03-discovery .d3-small-print { color: var(--muted); font-size: 0.82rem; margin: 4px 0; }
+#sec-03-discovery .d3-check { color: var(--muted); font-size: 0.9rem; display: inline-flex; gap: 4px; align-items: center; }
+#sec-03-discovery .d3-card { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 12px; font-size: 0.92rem; min-height: 80px; }
+#sec-03-discovery .d3-card strong { font-family: var(--mono); }
+#sec-03-discovery .d3-reveal { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 8px 0; }
+#sec-03-discovery .d3-knobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 14px; }
+#sec-03-discovery .d3-knobs .kit-row { margin: 2px 0; }
+#sec-03-discovery .d3-knobs input[type="range"] { flex: 1; min-width: 80px; }
+#sec-03-discovery .d3-seg { margin: 6px 0; }
+#sec-03-discovery a { color: var(--accent); }
+#sec-03-discovery .d3-linkbtn { background: none; border: none; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* ---------- symbol layer (symbols.js). Per-key highlight rules are generated by symbols.js from the registry. ---------- */
+#sec-03-discovery .d3-symbols:empty { display: none; }
+#sec-03-discovery .d3-symblock { border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px 10px; margin: 12px 0 4px; background: var(--surface); }
+#sec-03-discovery .d3-sym-head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+#sec-03-discovery .d3-sym-head h4 { margin: 6px 0 2px; font-size: 1rem; }
+#sec-03-discovery .d3-sym-lead { margin: 4px 0; }
+#sec-03-discovery math { font-family: math, "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif; }
+#sec-03-discovery .d3-sym-eq { overflow-x: auto; overflow-y: hidden; text-align: center; white-space: nowrap; padding: 8px 4px; margin: 4px 0; font-size: 1.2rem; background: var(--bg); border-radius: 6px; }
+#sec-03-discovery math .d3-sym { color: var(--sc); }
+#sec-03-discovery .d3-sym-legend { list-style: none; padding: 0; margin: 8px 0 4px; display: grid; gap: 2px; }
+#sec-03-discovery .d3-sym-legend > li { display: grid; grid-template-columns: 12px minmax(3.2em, auto) 1fr; gap: 10px; align-items: baseline; margin: 0; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+#sec-03-discovery .d3-sym-legend > li:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#sec-03-discovery .d3-sym-chip { width: 12px; height: 12px; border-radius: 3px; background: var(--sc); align-self: center; }
+#sec-03-discovery .d3-sym-glyph { color: var(--sc); font-size: 1.15em; white-space: nowrap; }
+#sec-03-discovery .d3-sym-where { display: block; color: var(--muted); }
+#sec-03-discovery .d3-sym-steps { margin: 6px 0 0; }
+#sec-03-discovery .d3-sym-steps > summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+#sec-03-discovery .d3-sym-steps ol { margin: 6px 0; padding-left: 1.4em; }
+#sec-03-discovery .d3-sym-steps li p { margin: 6px 0 2px; }
+/* tags drawn on the pictures */
+#sec-03-discovery .d3-symtag { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+#sec-03-discovery .d3-symtag .d3-symtag-glyph { font-style: italic; font-weight: 600; fill: var(--sc); }
+#sec-03-discovery .d3-tags-off .d3-symtag { display: none; }
+/* dim every symbol while one is active; the generated per-key rules undo this for the active key and add an outline/glow/underline */
+#sec-03-discovery .d3-sym { transition: opacity 0.12s, fill-opacity 0.12s; }
+#sec-03-discovery .d3-symscope[data-sym-on] .d3-sym { opacity: 0.3; }
+#sec-03-discovery .d3-symscope[data-sym-on] tspan.d3-sym { fill-opacity: 0.3; stroke-opacity: 0.3; }
+
+@media (max-width: 560px) {
+  #sec-03-discovery .d3-flex > .d3-cell, #sec-03-discovery .d3-flex > .d3-cell.d3-narrow { flex-basis: 100%; }
+  #sec-03-discovery .d3-stage-body { padding: 4px 8px 10px; }
+  #sec-03-discovery .d3-mount { padding: 8px; }
+  #sec-03-discovery .d3-symblock { padding: 6px 8px 8px; }
+  #sec-03-discovery .d3-sym-legend > li { grid-template-columns: 12px minmax(2.6em, auto) 1fr; gap: 8px; padding: 4px 4px; }
+}

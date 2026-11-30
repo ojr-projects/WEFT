@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEFT explained</title>
+<link rel="stylesheet" href="shared/base.css">
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <h1>WEFT, explained in pictures</h1>
+    <p>WEFT looks for pairs and triples of DNA positions that carry information together, including positions with gaps between them, and uses the same test to find what a predictive model is missing.</p>
+    <p>Each panel below opens into a hands-on explanation. Where a concept has more than one drawing, use the numbered Demonstration buttons to switch between them.</p>
+    <nav class="hero-links" aria-label="Reports and code">
+      <a href="reports/weft_technical_report.pdf">Technical report (PDF)</a>
+      <a href="reports/weft_process_report.pdf">Development report (PDF)</a>
+      <a href="https://github.com/ojr-projects/WEFT">Code on GitHub</a>
+    </nav>
+    <div class="toolbar">
+      <button type="button" id="open-all">Open all</button>
+      <button type="button" id="close-all">Close all</button>
+      <button type="button" id="theme">Light / dark</button>
+    </div>
+  </header>
+  <div id="sections"></div>
+</main>
+<script type="module">
+import kit from './shared/kit.js';
+
+const SECTIONS = [
+  { id: '01-gaps',         title: 'The gap this fills',                         sub: 'What existing tools see, and what none of them covers' },
+  { id: '03-discovery',    title: 'The discovery engine, step by step',         sub: 'Windows, gapped shapes, counting, expected versus observed, contrasts' },
+  { id: '04-calibration',  title: 'Significance testing and calibration',       sub: 'Shuffling, the strictest bar across thousands of tests, noise-only checks' },
+  { id: '05-audit',        title: "Auditing any model's blind spots",           sub: 'Residuals, bands of prediction, power, fitting noise' },
+  { id: '06-apps-somatic', title: 'Applications: mutational processes in tumours', sub: 'APOBEC hairpins, signature contrasts, a 10 bp period, k-mer ladders' },
+  { id: '07-apps-models',  title: 'Applications: auditing published models',    sub: 'Germline mutation-rate models and splicing predictors' },
+];
+
+const host = document.getElementById('sections');
+const loaded = new Map();
+
+async function load(sec, body) {
+  if (loaded.has(sec.id)) return;
+  loaded.set(sec.id, true);
+  const base = `sections/${sec.id}/`;
+  try {
+    const res = await fetch(base + 'section.html');
+    if (!res.ok) throw new Error('section.html ' + res.status);
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = base + 'section.css';
+    document.head.append(css);
+    body.innerHTML = await res.text();
+    const mod = await import('./' + base + 'section.js');
+    if (typeof mod.init === 'function') await mod.init(body, kit);
+  } catch (e) {
+    console.error(sec.id, e);
+    loaded.delete(sec.id);
+    body.innerHTML = '';
+    body.append(kit.el('p', { class: 'sec-error' }, `This section could not be loaded (${e.message}). Serve the folder with "python3 -m http.server" and reload.`));
+  }
+}
+
+SECTIONS.forEach((sec, i) => {
+  const body = kit.el('div', { class: 'sec-body', id: 'sec-' + sec.id }, kit.el('p', { class: 'sec-loading' }, 'Loading…'));
+  const det = kit.el('details', { class: 'sec', id: 'panel-' + sec.id },
+    kit.el('summary', {},
+      kit.el('span', { class: 'num' }, String(i + 1)),
+      kit.el('span', { class: 'ttl' }, sec.title),
+      kit.el('span', { class: 'sub' }, sec.sub),
+      kit.el('span', { class: 'chev' }, '▶')),
+    body);
+  det.addEventListener('toggle', () => { if (det.open) load(sec, body); });
+  host.append(det);
+});
+
+document.getElementById('open-all').onclick = () => host.querySelectorAll('details').forEach((d) => { d.open = true; });
+document.getElementById('close-all').onclick = () => host.querySelectorAll('details').forEach((d) => { d.open = false; });
+document.getElementById('theme').onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('weft-theme', root.dataset.theme); } catch {}
+};
+try { const t = localStorage.getItem('weft-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+
+// Open a panel named in the URL hash (#03-discovery), and let in-page links like href="#03-discovery" open panels.
+// A deep link #<section-id>/<stage-key> opens the section's panel here; the section's own init() then reads the same
+// hash and opens the stage (see sections/03-discovery/section.js), on a cold load and on later hash changes alike.
+function openFromHash() {
+  let id = location.hash.slice(1).split('/')[0];
+  try { id = decodeURIComponent(id); } catch {}
+  const d = id && document.getElementById('panel-' + id);
+  if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
+}
+addEventListener('hashchange', openFromHash);
+openFromHash();
+</script>
+</body>
+</html>

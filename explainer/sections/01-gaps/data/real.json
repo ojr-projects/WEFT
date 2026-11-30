@@ -1,0 +1,41 @@
+{
+  "kmer_cells": {
+    "source": "WEFT benchmarks/results/a4_comparators/a4_summary.json, key structural_controls.SBS2.n_train_90 (196,454) and .n_audit_10 (21,829); cells per k-mer with centre base fixed from benchmarks/results/p6_skyscraper_layers/nested_skyscraper_summary.json, key SBS2[i].n_states (16, 256, 4096, 65536, 1048576). Averages are plain division.",
+    "signature": "SBS2",
+    "n_train_90": 196454,
+    "n_audit_10": 21829,
+    "contexts": [
+      { "label": "3-mer", "flanks": 2, "cells": 16 },
+      { "label": "5-mer", "flanks": 4, "cells": 256 },
+      { "label": "7-mer", "flanks": 6, "cells": 4096 },
+      { "label": "9-mer", "flanks": 8, "cells": 65536 },
+      { "label": "11-mer", "flanks": 10, "cells": 1048576 }
+    ],
+    "pair_cells": 16,
+    "triple_cells": 64
+  },
+  "g2_share": {
+    "source": "WEFT benchmarks/results/a4_comparators/a4_summary.json, keys structural_controls.<sig>.pct_g2_outside_5mer, .weft_full_sig_o2, .n_total. Pair scan over +/-15 on the external tumour cohort; 434 pairs tested ((-1,+1) excluded because matched); share of summed G2 of passing pairs from pairs with at least one position beyond +/-2. 5 of 434 tested pairs lie wholly inside +/-2 (audit, third pass).",
+    "pairs_tested": 434,
+    "pairs_inside": 5,
+    "rows": [
+      { "sig": "SBS2", "label": "APOBEC enzyme", "n_total": 218283, "sig_o2": 28, "pct_outside": 93.8 },
+      { "sig": "SBS7a", "label": "ultraviolet light", "n_total": 214180, "sig_o2": 72, "pct_outside": 62.8 },
+      { "sig": "SBS17b", "label": "cause unknown", "n_total": 219280, "sig_o2": 123, "pct_outside": 82.9 },
+      { "sig": "SBS4", "label": "tobacco smoke", "n_total": 214681, "sig_o2": 23, "pct_outside": 46.5 }
+    ]
+  },
+  "leftovers": {
+    "source": "WEFT benchmarks/results/a4_comparators/a4_summary.json, keys structural_controls.<sig>.n_audit_10, 5mer_total_weight, 5mer_home_pm2bp_o1, 5mer_home_pm2bp_o2, 5mer_full30_o1, 5mer_full30_o2, indep30_total_weight, indep30_home_o1, indep30_missed_o2. In-house models fitted on 90% of windows, leftovers tested on the other 10%.",
+    "rows": [
+      { "sig": "SBS2", "n_audit": 21829, "pm2_weight": 5296.2, "pm2_home_o1": 1, "pm2_home_o2": 0, "pm2_full_o1": 3, "pm2_full_o2": 4, "indep_weight": 5259.4, "indep_o1": 0, "indep_o2": 1 },
+      { "sig": "SBS7a", "n_audit": 21418, "pm2_weight": 4714.1, "pm2_home_o1": 0, "pm2_home_o2": 0, "pm2_full_o1": 8, "pm2_full_o2": 9, "indep_weight": 4645.2, "indep_o1": 0, "indep_o2": 14 },
+      { "sig": "SBS17b", "n_audit": 21928, "pm2_weight": 4821.7, "pm2_home_o1": 0, "pm2_home_o2": 0, "pm2_full_o1": 25, "pm2_full_o2": 13, "indep_weight": 4360.3, "indep_o1": 0, "indep_o2": 16 },
+      { "sig": "SBS4", "n_audit": 21469, "pm2_weight": 5203.9, "pm2_home_o1": 0, "pm2_home_o2": 0, "pm2_full_o1": 8, "pm2_full_o2": 0, "indep_weight": 5193.8, "indep_o1": 1, "indep_o2": 1 }
+    ],
+    "home_singles": 2,
+    "home_pairs": 5,
+    "full_singles": 28,
+    "full_pairs": 434
+  }
+}

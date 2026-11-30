@@ -1,0 +1,109 @@
+#sec-05-audit .lead { font-size: 1.05rem; }
+#sec-05-audit .toc ol { margin: 8px 0 0; padding-left: 1.6em; columns: 2 260px; column-gap: 32px; }
+#sec-05-audit .toc li { margin: 2px 0; break-inside: avoid; }
+#sec-05-audit .toc a { color: var(--accent); text-decoration: none; }
+#sec-05-audit .toc a:hover { text-decoration: underline; }
+#sec-05-audit .ex { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 4px; scroll-margin-top: 12px; }
+#sec-05-audit .ex h3 { margin-top: 18px; }
+#sec-05-audit .opts { margin: 10px 0; min-height: 40px; }
+#sec-05-audit .real, #sec-05-audit .worked { min-height: 20px; }
+#sec-05-audit svg .outl-thin { stroke: var(--ink); stroke-width: 1; }
+#sec-05-audit svg .tv { font-size: 12px; fill: var(--ink); font-family: var(--mono); }
+#sec-05-audit .fig { width: 100%; height: auto; display: block; max-width: 720px; overflow: visible; }
+#sec-05-audit .row2 { display: flex; flex-wrap: wrap; gap: 8px; }
+#sec-05-audit .row2 > svg { flex: 1 1 280px; max-width: 360px; }
+#sec-05-audit .row3 { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+#sec-05-audit .row3 > svg { flex: 1 1 200px; max-width: 240px; }
+#sec-05-audit .ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+#sec-05-audit .ctl select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+#sec-05-audit .readout { font-family: var(--mono); font-size: 0.88rem; color: var(--ink); background: var(--surface-2); border-radius: 6px; padding: 6px 10px; margin: 6px 0; min-height: 1.6em; }
+#sec-05-audit .src { font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+#sec-05-audit .readout { overflow-wrap: anywhere; }
+#sec-05-audit .src code { font-size: 0.78rem; }
+#sec-05-audit .badge-row { display: flex; gap: 8px; align-items: center; margin: 4px 0 6px; flex-wrap: wrap; }
+#sec-05-audit .must { border-left: 3px solid var(--warn); background: var(--surface-2); padding: 8px 12px; border-radius: 0 6px 6px 0; }
+#sec-05-audit .real { margin: 14px 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface); }
+#sec-05-audit .real h4, #sec-05-audit .worked h4 { margin: 4px 0 8px; font-size: 0.98rem; }
+#sec-05-audit .tbl-wrap { overflow-x: auto; max-width: 100%; margin: 8px 0; }
+#sec-05-audit table.t { border-collapse: collapse; font-size: 0.86rem; min-width: 420px; }
+#sec-05-audit table.t th, #sec-05-audit table.t td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+#sec-05-audit table.t td.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
+#sec-05-audit table.t th.n { text-align: right; }
+#sec-05-audit table.t th { color: var(--muted); font-weight: 600; font-family: var(--font); min-width: 7ch; max-width: 22ch; }
+#sec-05-audit table.t td:first-child { min-width: 12ch; }
+#sec-05-audit .card { max-width: 560px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 8px 12px; }
+#sec-05-audit .card-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+#sec-05-audit .card-row:last-child { border-bottom: none; }
+#sec-05-audit .card-row svg { width: 40px; height: 28px; }
+#sec-05-audit .card-row b { display: block; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+#sec-05-audit .say { max-width: 560px; border-radius: 8px; padding: 8px 12px; margin: 8px 0; background: var(--surface-2); }
+#sec-05-audit .say.can { border-left: 4px solid var(--accent-2); }
+#sec-05-audit .say.cannot { border-left: 4px solid var(--bad); }
+#sec-05-audit .path { display: flex; flex-direction: column; gap: 6px; max-width: 600px; }
+#sec-05-audit .node { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--surface); }
+#sec-05-audit .node.done { opacity: 0.75; }
+#sec-05-audit .node.end { border-color: var(--accent); border-width: 2px; }
+#sec-05-audit .node .ans { color: var(--accent); font-weight: 600; }
+#sec-05-audit .arrow { color: var(--muted); padding-left: 18px; line-height: 1; }
+#sec-05-audit .closing li { margin: 6px 0; }
+
+/* SVG marks */
+#sec-05-audit svg .t { font-size: 15px; }
+#sec-05-audit svg .ts { font-size: 13px; fill: var(--muted); }
+#sec-05-audit svg .tl { font-size: 19px; font-weight: 650; }
+#sec-05-audit svg .tm { fill: var(--muted); }
+#sec-05-audit svg .tile-t { fill: #fff; font-family: var(--mono); font-weight: 700; }
+#sec-05-audit svg .ev { fill: var(--accent); }
+#sec-05-audit svg .nev { fill: var(--muted); }
+#sec-05-audit svg .up { stroke: var(--accent); }
+#sec-05-audit svg .dn { stroke: var(--muted); }
+#sec-05-audit svg .upf { fill: var(--accent); stroke: var(--bg); stroke-width: 0.5; }
+#sec-05-audit svg .dnf { fill: var(--muted); stroke: var(--bg); stroke-width: 0.5; }
+#sec-05-audit svg .wt { fill: var(--accent-2); fill-opacity: 0.45; stroke: var(--accent-2); stroke-width: 1.5; }
+#sec-05-audit svg .wtband { fill: var(--accent-2); fill-opacity: 0.18; stroke: none; }
+#sec-05-audit svg .ghost { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; }
+#sec-05-audit svg .pred { stroke: var(--ink); stroke-width: 2.5; }
+#sec-05-audit svg .predf { fill: var(--ink); fill-opacity: 0.35; }
+#sec-05-audit svg .ink { stroke: var(--ink); fill: none; }
+#sec-05-audit svg .inkf { fill: var(--ink); }
+#sec-05-audit svg .axis { stroke: var(--line); stroke-width: 1.2; fill: none; }
+#sec-05-audit svg .grid { stroke: var(--line); stroke-width: 0.8; fill: none; }
+#sec-05-audit svg .barline { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+#sec-05-audit svg .barlbl { fill: var(--warn); font-size: 13px; font-weight: 600; }
+#sec-05-audit svg .hitbar { fill: var(--bad); }
+#sec-05-audit svg .okbar { fill: var(--ink); fill-opacity: 0.6; }
+#sec-05-audit svg .hitlbl { fill: var(--bad); font-size: 13px; font-weight: 700; }
+#sec-05-audit svg .ruled { fill: var(--good); fill-opacity: 0.25; }
+#sec-05-audit svg .ruledlbl { fill: var(--good); font-size: 13px; font-weight: 600; }
+#sec-05-audit svg .cannot { fill-opacity: 1; }
+#sec-05-audit svg .hatch-bg { fill: var(--muted); fill-opacity: 0.2; }
+#sec-05-audit svg .hatch-ln { stroke: var(--muted); stroke-width: 1.6; stroke-opacity: 0.6; }
+#sec-05-audit svg .pos { fill: var(--accent); }
+#sec-05-audit svg .neg { fill: var(--muted); }
+#sec-05-audit svg .cellbox { fill: none; stroke: var(--line); }
+#sec-05-audit svg .outl { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+#sec-05-audit svg .net { stroke: var(--ink); stroke-width: 3.5; }
+#sec-05-audit svg .lamp { fill: none; stroke: var(--line); stroke-width: 1.5; }
+#sec-05-audit svg .lamp.on { fill: var(--good); stroke: var(--good); }
+#sec-05-audit svg .lamp.fa { fill: var(--warn); stroke: var(--warn); }
+#sec-05-audit svg .dot-m { fill: var(--muted); }
+#sec-05-audit svg .dot-a { fill: var(--accent-2); }
+#sec-05-audit svg .dot-k { fill: var(--ink); fill-opacity: 0.7; }
+#sec-05-audit svg .warnf { fill: var(--warn); fill-opacity: 0.45; stroke: var(--warn); }
+#sec-05-audit svg .goodf { fill: var(--good); }
+#sec-05-audit svg .badring { fill: var(--bad); stroke: var(--bad); stroke-width: 2; }
+#sec-05-audit svg .hit-area { fill: transparent; cursor: pointer; }
+#sec-05-audit svg .sel { fill: var(--accent); fill-opacity: 0.08; stroke: var(--accent); stroke-width: 1; }
+#sec-05-audit svg .bandbg { fill: var(--ink); fill-opacity: 0.04; }
+#sec-05-audit svg .dim { opacity: 0.25; }
+#sec-05-audit svg .station { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+#sec-05-audit svg .station.on { stroke: var(--accent); stroke-width: 3; }
+#sec-05-audit svg .a2 { stroke: var(--accent-2); fill: none; stroke-width: 2.5; }
+#sec-05-audit svg .ln-muted { stroke: var(--muted); stroke-width: 2; fill: none; }
+#sec-05-audit svg .ln-warn { stroke: var(--warn); stroke-width: 2.5; fill: none; }
+#sec-05-audit svg .ln-bad { stroke: var(--bad); stroke-width: 2.5; fill: none; }
+#sec-05-audit svg .ln-good { stroke: var(--good); stroke-width: 2.5; fill: none; }
+@media (max-width: 520px) {
+  #sec-05-audit table.t { font-size: 0.8rem; }
+  #sec-05-audit .toc ol { columns: 1; }
+}

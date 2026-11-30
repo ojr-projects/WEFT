@@ -241,3 +241,8 @@ data/
 *.parquet
 *.local.env
 *.pem
+
+# Explainer site (published with GitHub Pages): keep its small summary-data files,
+# ignore the report PDFs that are copied in at serve/deploy time.
+!explainer/sections/*/data/
+explainer/reports/

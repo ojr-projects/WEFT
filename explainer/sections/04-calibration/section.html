@@ -1,0 +1,60 @@
+<div class="c04">
+  <p class="c04-lead">The discovery engine scores thousands of shapes, so some will score high by luck alone. This section shows how the method measures how high luck goes, what the resulting bar promises, and how the method checks itself on data with no signal.</p>
+  <p>The steps open one at a time and are meant to be read in order.</p>
+  <p class="c04-small">Words used here. A <b>window</b> is a short stretch of DNA lined up on its anchor. An <b>event</b> window is one where the event happened (say, a mutation); a <b>background</b> window is a matched one where it did not. A <b>shape</b> is a set of 1, 2 or 3 positions. Its <b>score (G²)</b>, from <a href="#03-discovery">The discovery engine, step by step</a>, says how much the shape's base counts differ between event and background windows; here it is a black box that turns labels into one number per shape.</p>
+  <div class="kit-row c04-stage-tools">
+    <button type="button" class="kit-btn" data-c04-all="open">Open all steps</button>
+    <button type="button" class="kit-btn" data-c04-all="close">Close all steps</button>
+  </div>
+
+  <details class="c04-stage" data-stage="shuffle">
+    <summary><span class="c04-stage-num">1</span><span class="c04-stage-ttl">A shuffle moves labels, not sequences</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body"></div>
+  </details>
+  <details class="c04-stage" data-stage="fences">
+    <summary><span class="c04-stage-num">2</span><span class="c04-stage-ttl">Labels only move inside their stratum</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body"></div>
+  </details>
+  <details class="c04-stage" data-stage="maxone">
+    <summary><span class="c04-stage-num">3</span><span class="c04-stage-ttl">One shuffle, every shape rescored, keep the largest</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body"></div>
+  </details>
+  <details class="c04-stage" data-stage="bar">
+    <summary><span class="c04-stage-num">4</span><span class="c04-stage-ttl">Many shuffles make a pile, and the pile sets the bar</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body"></div>
+  </details>
+  <details class="c04-stage" data-stage="fwer">
+    <summary><span class="c04-stage-num">5</span><span class="c04-stage-ttl">What the bar buys: at most 1 scan in 20 with any false hit</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body"></div>
+  </details>
+  <details class="c04-stage" data-stage="minp">
+    <summary><span class="c04-stage-num">6</span><span class="c04-stage-ttl">When shapes are not on the same scale</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body"></div>
+  </details>
+  <details class="c04-stage" data-stage="tail">
+    <summary><span class="c04-stage-num">7</span><span class="c04-stage-ttl">P-values smaller than the shuffles can count</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body"></div>
+  </details>
+  <details class="c04-stage" data-stage="gates">
+    <summary><span class="c04-stage-num">8</span><span class="c04-stage-ttl">Null gates: running everything on data with no signal</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body"></div>
+  </details>
+  <details class="c04-stage" data-stage="blind">
+    <summary><span class="c04-stage-num">9</span><span class="c04-stage-ttl">What a null gate cannot see</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body"></div>
+  </details>
+
+  <details class="c04-stage c04-coda">
+    <summary><span class="c04-stage-num" aria-hidden="true">–</span><span class="c04-stage-ttl">What this does not tell you</span><span class="c04-stage-chev" aria-hidden="true">▶</span></summary>
+    <div class="c04-stage-body">
+      <ul>
+        <li>A hit is unlikely to be noise. It is a statistical association across many windows, not evidence of physical contact and not by itself a mechanism.</li>
+        <li>The bar limits false hits from noise. It does not protect against a systematic difference between event and background windows that the strata missed.</li>
+        <li>No hits does not mean no effect: small effects in small datasets stay under a strict bar. How large an effect a scan could have seen is covered in <a href="#05-audit">Auditing any model's blind spots</a>.</li>
+        <li>Hit counts grow with the amount of data, so counts from datasets of different sizes are not directly comparable.</li>
+        <li>P-values far below 1/(number of shuffles) come from a fitted curve. Use them to rank hits, not as measured probabilities.</li>
+        <li>Null gates passed at close to the intended rate for the discovery scans. One model-audit gate, the refit gate, did not pass at order 1; results that rest on it are treated as unconfirmed.</li>
+      </ul>
+    </div>
+  </details>
+</div>

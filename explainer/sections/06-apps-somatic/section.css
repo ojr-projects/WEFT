@@ -1,0 +1,66 @@
+/* Section 06-apps-somatic. Every selector is scoped to the section body. Theme tokens only. */
+#sec-06-apps-somatic .ex-lead { font-size: 1.05rem; }
+#sec-06-apps-somatic .ex-terms { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 6px 14px; margin: 12px 0; }
+#sec-06-apps-somatic .ex-terms dt { font-weight: 650; }
+#sec-06-apps-somatic .ex-terms dd { margin: 0; color: var(--ink); }
+#sec-06-apps-somatic .ex { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 4px; }
+#sec-06-apps-somatic .ex-mount { margin: 12px 0; min-height: 40px; }
+#sec-06-apps-somatic details.source { font-size: 0.85rem; color: var(--muted); margin: 8px 0 12px; }
+#sec-06-apps-somatic details.source summary { cursor: pointer; }
+#sec-06-apps-somatic details.source code { font-family: var(--mono); font-size: 0.82rem; word-break: break-word; }
+#sec-06-apps-somatic .ex-tagrow { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 0 0 8px; }
+#sec-06-apps-somatic .ex-real { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 5px; }
+#sec-06-apps-somatic .ex-tagnote { font-size: 0.82rem; color: var(--muted); }
+#sec-06-apps-somatic .ex-readout { font-family: var(--mono); font-size: 0.85rem; color: var(--ink); margin: 6px 0; min-height: 1.3em; }
+#sec-06-apps-somatic .ex-small { font-size: 0.84rem; color: var(--muted); margin: 6px 0; }
+#sec-06-apps-somatic .ex-small.ex-warn { color: var(--warn); }
+#sec-06-apps-somatic .ex-check { display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--ink); margin: 4px 12px 4px 0; cursor: pointer; }
+#sec-06-apps-somatic .ex-seg .kit-btn { font-size: 0.88rem; padding: 4px 10px; }
+#sec-06-apps-somatic .ex-pill-warn { display: inline-block; font-size: 0.78rem; font-weight: 700; color: var(--bg); background: var(--warn); border-radius: 999px; padding: 1px 9px; margin-right: 6px; }
+#sec-06-apps-somatic .scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+#sec-06-apps-somatic svg.fig { display: block; height: auto; max-width: 100%; }
+#sec-06-apps-somatic .scrollx svg.wide { min-width: 760px; }
+#sec-06-apps-somatic .wide-wrap svg.fig { min-width: 620px; }
+#sec-06-apps-somatic .ex-narrow { max-width: 620px; }
+#sec-06-apps-somatic .ex-narrow2 { max-width: 640px; }
+#sec-06-apps-somatic .ex-narrow3 { max-width: 760px; }
+#sec-06-apps-somatic svg text.tile-t { fill: var(--bg); }
+#sec-06-apps-somatic svg text.tile-u { fill: var(--ink); }
+#sec-06-apps-somatic svg text.muted-t { fill: var(--muted); }
+#sec-06-apps-somatic svg text.halo { fill: var(--ink); stroke: var(--bg); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
+#sec-06-apps-somatic svg .clickable { cursor: pointer; }
+#sec-06-apps-somatic svg g.hcell.hl rect:first-child { stroke: var(--accent-2); stroke-width: 3; }
+#sec-06-apps-somatic svg circle.hpt.hl { stroke: var(--accent-2); stroke-width: 3; r: 7; }
+#sec-06-apps-somatic svg .pulse { animation: sec06-pulse 0.9s ease-in-out infinite alternate; }
+@keyframes sec06-pulse { from { opacity: 1; } to { opacity: 0.25; } }
+#sec-06-apps-somatic .ex-grid7 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+#sec-06-apps-somatic .ex-grid7 svg, #sec-06-apps-somatic .ex-grid6 svg { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+#sec-06-apps-somatic .ex-grid6 { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+#sec-06-apps-somatic .ex-two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+#sec-06-apps-somatic .ex-ledger { display: grid; gap: 6px; font-size: 0.85rem; }
+#sec-06-apps-somatic .ex-ledger-h, #sec-06-apps-somatic .ex-ledger-r { display: grid; grid-template-columns: 1.4fr 1fr 60px 1fr auto; gap: 8px; align-items: center; }
+#sec-06-apps-somatic .ex-ledger-h { color: var(--muted); font-size: 0.78rem; }
+#sec-06-apps-somatic .ex-ledger-r { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--surface); cursor: pointer; }
+#sec-06-apps-somatic .ex-ledger-r:hover, #sec-06-apps-somatic .ex-ledger-r:focus { border-color: var(--accent); outline: none; }
+#sec-06-apps-somatic .ex-ledger-n { font-weight: 650; }
+#sec-06-apps-somatic svg.ex-link { width: 60px; height: 20px; }
+#sec-06-apps-somatic .ex-chip-good, #sec-06-apps-somatic .ex-chip-warn { font-size: 0.75rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; border: 1.5px solid; }
+#sec-06-apps-somatic .ex-chip-good { color: var(--good); border-color: var(--good); }
+#sec-06-apps-somatic .ex-chip-warn { color: var(--warn); border-color: var(--warn); }
+#sec-06-apps-somatic .ex-facts { font-size: 0.92rem; }
+#sec-06-apps-somatic .ex-tablewrap { overflow-x: auto; margin: 10px 0; }
+#sec-06-apps-somatic .ex-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+#sec-06-apps-somatic .ex-table th, #sec-06-apps-somatic .ex-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+#sec-06-apps-somatic .ex-table th { color: var(--muted); font-weight: 650; }
+@media (max-width: 700px) {
+  #sec-06-apps-somatic .ex-two { grid-template-columns: 1fr; }
+  #sec-06-apps-somatic .ex-terms { grid-template-columns: 1fr; }
+  #sec-06-apps-somatic .ex-terms dd { margin-bottom: 6px; }
+  #sec-06-apps-somatic .ex-ledger-h { display: none; }
+  #sec-06-apps-somatic .ex-ledger-r { grid-template-columns: 1fr 60px 1fr; }
+  #sec-06-apps-somatic .ex-ledger-r .ex-ledger-n { grid-column: 1 / -1; }
+  #sec-06-apps-somatic .ex-table thead { display: none; }
+  #sec-06-apps-somatic .ex-table tr { display: block; border: 1px solid var(--line); border-radius: 8px; margin: 0 0 10px; padding: 6px 4px; background: var(--surface); }
+  #sec-06-apps-somatic .ex-table td { display: block; border: none; padding: 4px 8px; }
+  #sec-06-apps-somatic .ex-table td::before { content: attr(data-label); display: block; font-size: 0.75rem; color: var(--muted); font-weight: 650; }
+}

@@ -1,0 +1,59 @@
+{
+  "power_chr9_5ss": {
+    "source": "WEFT benchmarks/results/b2_spliceai/B2_SPLICEAI_RESULTS.md section 3A; docs/interim_audit.md steer 11",
+    "n_sites": 29044,
+    "rows": [
+      {"model": "Constant",   "auroc": 0.5,     "total_weight": 5446, "mid_sites": 29044, "o1": 38, "o1_of": 38, "o2": 366, "o2_of": 703},
+      {"model": "MaxEntScan", "auroc": 0.98402, "total_weight": 1262, "mid_sites": 8147,  "o1": 28, "o1_of": 38, "o2": 51,  "o2_of": 703},
+      {"model": "SpliceAI",   "auroc": 0.99974, "total_weight": 166,  "mid_sites": 949,   "o1": 0,  "o1_of": 38, "o2": 0,   "o2_of": 703}
+    ]
+  },
+  "planted": {
+    "source": "WEFT benchmarks/results/b2_spliceai/b2_hard_decoy_5chrom.json (target_pair_hits, any_o2 at beta_0.0, total_weight_true); 3' row from B2_SPLICEAI_RESULTS.md section 2",
+    "betas": [0.5, 0.8, 1.2], "odds_ratios": [1.65, 2.23, 3.32], "n_reps": 20, "target_pair": [-4, 6],
+    "rows": [
+      {"label": "chr9, random decoys, 5' sites",            "total_weight": 167.0, "null_any_o2": 2, "found": [1, 7, 18]},
+      {"label": "Four chromosomes, hard decoys, 5' sites",  "total_weight": 266.2, "null_any_o2": 0, "found": [0, 3, 19]},
+      {"label": "Four chromosomes, hard decoys, 3' sites",  "total_weight": 213.0, "null_any_o2": 1, "found": [0, 0, 12]}
+    ]
+  },
+  "fitting_noise": {
+    "source": "WEFT docs/interim_audit.md steer 12 (40 random splits, saturated +/-2 bp table, nonPCAWG)",
+    "rows": [
+      {"split": "50:50", "SBS17b": [1.8, 1.9],   "SBS2": [1.8, 2.2],   "SBS7a": [1.6, 2.6],   "theory": 2.0},
+      {"split": "90:10", "SBS17b": [0.95, 1.06], "SBS2": [0.89, 1.12], "SBS7a": [0.98, 1.12], "theory": 1.11}
+    ]
+  },
+  "refit_null": {
+    "source": "WEFT benchmarks/results/p6_skyscraper_layers/nested_skyscraper_summary.json key refit_bootstrap_null",
+    "n_reps": 40,
+    "rows": [
+      {"sig": "SBS2",   "obs": [3.236, 2.906], "boot_q80": [4.026, 3.125], "boot_q95": [4.943, 3.371], "p_refit": [0.439, 0.561],  "fixed_perm_false_alarms": [2, 1]},
+      {"sig": "SBS17b", "obs": [5.032, 3.498], "boot_q80": [4.191, 3.415], "boot_q95": [5.111, 3.597], "p_refit": [0.0976, 0.122], "fixed_perm_false_alarms": [3, 2]}
+    ]
+  },
+  "sample_size": {
+    "source": "WEFT docs/interim_audit.md steer 17; A4_COMPARATORS_RESULTS.md section 1 for the smaller set",
+    "signature": "SBS17b", "order": 2,
+    "rows": [
+      {"n_audit": 80000, "pm2bp_model": 53, "independent_position_model": 51},
+      {"n_audit": 21600, "pm2bp_model": 13, "independent_position_model": 16}
+    ],
+    "seed_noise": {"source": "docs/interim_audit.md sixth pass", "same_data_two_seeds_o2_hits": [12, 15]}
+  },
+  "chr18_region": {
+    "source": "WEFT benchmarks/results/a3_germline/a3_chr18_diagnostic.json key chr18_A>C (gc_domain_split, baseline_distal, corr_mb_gc_vs_resid, per_pos_gc_minus_at_logit); middle row also in A3_GERMLINE_RESULTS.md section 3.1",
+    "o1_of": 20, "o2_of": 190, "model_average_share": 0.25, "corr_mb_gc_vs_resid": -0.7314, "positions_with_negative_gc_minus_at": 18,
+    "rows": [
+      {"group": "GC-poor (< 0.36)",     "n_mb": 15, "n": 59967,  "W": 10978.4, "variant_share": 0.276,  "o1": 11, "o2": 8},
+      {"group": "Middle (0.36-0.41)",   "n_mb": 12, "n": 45137,  "W": 8255.8,  "variant_share": 0.232,  "o1": 4,  "o2": 2},
+      {"group": "GC-rich (>= 0.41)",    "n_mb": 11, "n": 36900,  "W": 6764.7,  "variant_share": 0.2221, "o1": 1,  "o2": 0},
+      {"group": "All together",         "n_mb": 38, "n": 142004, "W": 25998.8, "variant_share": null,   "o1": 16, "o2": 15}
+    ]
+  },
+  "report_card_hard5ss": {
+    "source": "WEFT benchmarks/results/b2_spliceai/B2_SPLICEAI_RESULTS.md section 3B",
+    "spliceai":   {"W_all": 266.2, "W_boundary": 255.4, "o1": 0, "o2": 0, "o1_of": 38, "o2_of": 703},
+    "maxentscan": {"W": 2457.6, "o1": 34, "o2": 120, "o1_of": 38, "o2_of": 703}
+  }
+}

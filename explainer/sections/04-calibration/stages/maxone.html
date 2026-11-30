@@ -1,0 +1,5 @@
+<p>A scan tests many shapes at once; one real scan in the paper tests 378 pairs. After each shuffle every shape is rescored, and only the largest score is written down.</p>
+<p>That number says how high the best-looking shape scores when the labels mean nothing.</p>
+<div class="c04-mount"></div>
+<div class="c04-symbols"></div>
+<p class="c04-small">This is the "max statistic" step of the Westfall–Young procedure. Positions, pairs and triples are kept apart: each order has its own largest score per shuffle and its own bar. Positions used to define the strata (in the real scans, the two next to the anchor) are left out: their scores are fixed by construction and would win every shuffle. <span class="c04-src">Source: pilot/PILOT_RESULTS.md lesson 2; exclude_pos in rust/src/perm.rs.</span></p>

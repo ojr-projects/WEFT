@@ -1,0 +1,15 @@
+<style>
+#sec-03-discovery [data-stage="expected"] .d3-sym-steps li.d3x-now { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 4px; padding: 2px 6px 4px; margin-left: -6px; }
+#sec-03-discovery [data-stage="expected"] .d3x-flag { color: var(--accent); font-weight: 700; }
+</style>
+<p>Now take a shape with two positions. The 16-cell tables for events and background can differ for dull reasons. Events may simply like C at the first position. They may simply like G at the second. And the genome itself may have habits that link the two positions, in events and background alike. None of these is the two positions working <em>together</em> to mark out events.</p>
+<p>So the method builds an expected table that keeps all three of those dull facts exactly as observed, and adds nothing else. Each dull fact is a set of totals, and each has its own button below:</p>
+<ul>
+<li><strong>Rows.</strong> How often events (and, separately, background windows) show each letter at the first position: the row totals of each table. Every row is stretched or shrunk by one factor until its total matches the observed one.</li>
+<li><strong>Columns.</strong> The same for the second position: the column totals of each table.</li>
+<li><strong>Cells.</strong> The genome's own habit of linking the two positions: for each of the 16 letter pairs, events and background added together. Each pair's two cells are rescaled together, so this step keeps the merged count right without deciding which group the pair "belongs" to.</li>
+</ul>
+<p>Rescaling means multiplying: a row is multiplied by one number, so the split between its cells stays in proportion and no count can go below zero. Each step spoils the previous one a little, so go round again. After a few rounds nothing moves. This is called <strong>iterative proportional fitting</strong>.</p>
+<p>What the expected table is <em>not</em> told is how the pair pattern differs between events and background. In the finished table the events-to-background ratio of any cell is just a factor for its row times a factor for its column: no letter pair gets an extra boost of its own. Whatever the observed table has that this expected table lacks is the part only the pair can explain, and the next step measures it.</p>
+<div class="d3-mount"></div>
+<div class="d3-symbols"></div>

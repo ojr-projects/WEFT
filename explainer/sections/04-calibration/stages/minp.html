@@ -1,0 +1,13 @@
+<p>One shared bar is fair only if all shapes have noise scores of similar size. A shape tied to the strata can score high in every shuffle, set the bar, and hide quieter real effects.</p>
+<p>The <b>min-P</b> rule ranks each score against its own shape's shuffles (the share at least as large), so all shapes share one scale. Each shuffle keeps its smallest share, and the bar is set on those. The program reports both rules; if they disagree, look at why.</p>
+<div class="c04-mount"></div>
+<div class="c04-symbols"></div>
+<div class="c04-real">
+  <h4>This happened in the project</h4>
+  <p>An independent audit found this problem in the first version of the two-process contrast. Where the two processes had different base mixes next to the anchor, the bar rose from about 30 to as much as 551, and one pair scoring 278 was not called.</p>
+  <div data-real="ddrepair"></div>
+  <p>The repair was in the score itself: it is now computed inside each stratum and then combined, so the loud shapes are no longer loud. Afterwards the bar was 28.8 to 29.6 in every contrast, and the rank-based result is reported alongside as a cross-check.</p>
+  <p>Real contrasts can still differ: one exome contrast gave 5 pairs by the single bar and 11 by the rank-based rule; a negative-control contrast gave 0 by both.</p>
+  <p class="c04-src">Sources: docs/interim_audit.md steer 1 and second-pass status table; benchmarks/results/p5_pcawg/audit_followups/stratified_dd/validation/*.summary.json; benchmarks/results/a1_nonpcawg/A1_NONPCAWG_RESULTS.md sections 2 and 4.</p>
+</div>
+<p class="c04-small">Name for this: the min-P form of the Westfall–Young procedure. How the stratified score is built: see <a href="#03-discovery">The discovery engine, step by step</a>. The same fault and repair in model audits: see <a href="#05-audit">Auditing any model's blind spots</a>.</p>

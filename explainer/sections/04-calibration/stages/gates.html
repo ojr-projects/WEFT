@@ -1,0 +1,9 @@
+<p>A null gate checks on real DNA that the bar works: run the whole pipeline on data with nothing to find, and count how often it reports a hit. For mutation scans, some matched control windows are called "events" and compared with the other controls.</p>
+<p>About 1 run in 20 should report something. Many more means something other than the labels differs between the groups. Gates are run before looking at any real result.</p>
+<div class="c04-mount"></div>
+<div class="c04-symbols"></div>
+<h4>Gates for model audits</h4>
+<p>When the method audits a model (see <a href="#05-audit">Auditing any model's blind spots</a>), the signal-free data is made by simulating outcomes from the model's predictions, so by construction nothing is missing from the model. Some gates first bend the predictions out of calibration, to check that a badly calibrated model does not raise the bar or trigger false alarms.</p>
+<div data-real="modelgates"></div>
+<p class="kit-note">One gate did not pass. When the model was refitted inside every null run, 5 of 20 runs raised a false alarm for single positions, above the limit of 3. The recorded numbers for this gate also match a hard-coded branch of the script, so they are not the direct output of a run. Results that depend on this gate are treated as unconfirmed.</p>
+<p class="c04-small">Name for this: a negative control, or null calibration check.</p>

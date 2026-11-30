@@ -1,0 +1,9 @@
+<p>Counting has a floor. A score that beats every shuffle gets p = 1/(number of shuffles + 1), however far ahead it is.</p>
+<p>To rank such scores, the method fits a curve to the top of the pile of largest scores and extends it to the right. The p-value is read from the curve.</p>
+<p>That value is a reasoned guess, not a count: read a value like 10⁻¹⁴² as an ordering, not as a measured probability.</p>
+<div class="c04-mount"></div>
+<div class="c04-symbols"></div>
+<h4>The same thing in a real scan</h4>
+<div class="c04-fig" data-fig="ladder"></div>
+<p class="c04-small">Name for this: a generalised Pareto fit to the tail of the shuffle maxima (Knijnenburg and colleagues, 2009). The program fits the top 250 maxima, or fewer if a goodness-of-fit check fails, and keeps the counted value if no fit passes. It uses the curve only when at least 200 shuffles were run and fewer than 10 of them reached the score. In the scans shown the curve had no bend (ξ = 0), the straight line the toy draws.</p>
+<p class="c04-small">The real scan shown used 2,000 shuffles, so its floor is 1/2001; the paper's Methods describe the usual setting, 1,000. The audit's reading: the fitted tail errs on the cautious side for this kind of score, and values like 10⁻²⁰⁰ are only meaningful as ranks.</p>

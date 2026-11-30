@@ -1,0 +1,11 @@
+<p>Some differences between event and background windows are known and not of interest: a mutational process may favour one kind of neighbourhood, which has its own base mix.</p>
+<p>So windows that share such a feature form a <b>stratum</b> (plural strata), and a shuffle only swaps labels inside a stratum. Each stratum keeps its own number of event labels, so the shuffled data still carry the known nuisance and only a score beyond it stands out.</p>
+<p class="c04-small">Why pooling different groups can fake an effect: <a href="#03-discovery/groups">Why comparisons are kept inside groups</a>.</p>
+<div class="c04-mount"></div>
+<div class="c04-symbols"></div>
+<p><b>With the fence closed, the real effect at +2 is below the bar too: the loud positions raise the bar for every position. Step 6 deals with that.</b> In the real scans every stratum has the same event-to-background ratio, the case where one bar is fair.</p>
+<div class="c04-real">
+  <p>In the repository's pilot, a background not matched for GC content gave false alarms in 10 of 10 noise-only runs; a matched background gave 0 of 20. Matching the background and fencing the shuffle are two halves of one precaution.</p>
+  <p>In one real scan (SBS2, 52,501 event windows) there were 142 strata, each holding both event and background windows. A stratum with only one kind of label cannot be shuffled; the program warns if more than half of the event windows sit in such strata.</p>
+  <p class="c04-src">Source: pilot/PILOT_RESULTS.md row P1 &amp; P2; benchmarks/results/p5_pcawg/discovery/SBS2.summary.json; warning in rust/src/perm.rs.</p>
+</div>

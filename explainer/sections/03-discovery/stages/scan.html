@@ -1,0 +1,5 @@
+<p>Everything above was for one shape. The method does it for all of them: every single position, every pair, every triple in the window. For a window reaching 15 letters each side that is 30 positions, 435 pairs and 4,060 triples.</p>
+<p>The pairs fit naturally on a triangle: one axis for the first position, one for the second, one cell per pair, coloured by its G². Below is the real triangle for one mutation process. A handful of cells stand far above the rest. Which cells count as hits is decided by a threshold that comes from shuffling, explained in <a href="#04-calibration"><em>Significance testing and calibration</em></a>.</p>
+<p>Switch to the second process, a slow one with no strong sequence preferences. It still shows a few hits close to the mutated site. Nearly every process tested does. The cause of this floor is not known, and every count of hits sits on top of it.</p>
+<div class="d3-mount"></div>
+<div class="d3-symbols"></div>

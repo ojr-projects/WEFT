@@ -1,0 +1,86 @@
+{
+  "_note": "Real numbers for section 04-calibration. Every block carries the repository file it was read from (WEFT repository, read-only). Nothing here is toy data.",
+  "pcawg_gate": {
+    "source": "benchmarks/results/p5_pcawg/p5_pcawg_summary.json, key null_gate (n_cohorts, fwer_o1, fwer_o2, per_cohort). Protocol: benchmarks/splits/P5_PROTOCOL.md, control #1 vs controls #2-#3.",
+    "n_cohorts": 19, "fwer_o1": 2, "fwer_o2": 1,
+    "cohorts": [
+      {"cohort": "SBS1", "n_fg": 57461, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.936063936},
+      {"cohort": "SBS2", "n_fg": 52501, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.204795205},
+      {"cohort": "SBS13", "n_fg": 39554, "sig_o1": 1, "sig_o2": 0, "min_p_o2": 0.687312687},
+      {"cohort": "SBS3_C", "n_fg": 47392, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.933066933},
+      {"cohort": "SBS3_T", "n_fg": 41412, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.336663337},
+      {"cohort": "SBS4", "n_fg": 11522, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.965034965},
+      {"cohort": "SBS5_C", "n_fg": 95750, "sig_o1": 0, "sig_o2": 1, "min_p_o2": 0.042957043},
+      {"cohort": "SBS7a", "n_fg": 94873, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.776223776},
+      {"cohort": "SBS7b", "n_fg": 1512, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.117882118},
+      {"cohort": "SBS9", "n_fg": 20120, "sig_o1": 1, "sig_o2": 0, "min_p_o2": 0.838161838},
+      {"cohort": "SBS12", "n_fg": 18938, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.867132867},
+      {"cohort": "SBS17a", "n_fg": 66061, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.929070929},
+      {"cohort": "SBS17b", "n_fg": 99348, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.737262737},
+      {"cohort": "SBS18", "n_fg": 27378, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.537462537},
+      {"cohort": "SBS22", "n_fg": 22861, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.447552448},
+      {"cohort": "SBS36", "n_fg": 11345, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.821178821},
+      {"cohort": "SBS40_C", "n_fg": 97423, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.757242757},
+      {"cohort": "MMR_MSI_C", "n_fg": 4831, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.203796204},
+      {"cohort": "MMR_MSI_T", "n_fg": 19668, "sig_o1": 0, "sig_o2": 0, "min_p_o2": 0.513486513}
+    ]
+  },
+  "gates": [
+    {"id": "pcawg", "name": "Tumour genomes, control versus control (19 runs)", "perRun": true, "rows": [{"order": "single positions", "n": 19, "k": 2}, {"order": "pairs", "n": 19, "k": 1}], "source": "benchmarks/results/p5_pcawg/p5_pcawg_summary.json, null_gate"},
+    {"id": "a1", "name": "Independent cohort, control versus control (17 runs)", "perRun": false, "rows": [{"order": "single positions", "n": 17, "k": 0}, {"order": "pairs", "n": 17, "k": 0}, {"order": "triples", "n": 6, "k": 0}], "source": "benchmarks/results/a1_nonpcawg/A1_NONPCAWG_RESULTS.md section 2"},
+    {"id": "e6", "name": "100 noise-only screens on the reference genome", "perRun": false, "rows": [{"order": "single positions", "n": 100, "k": 2}, {"order": "pairs", "n": 100, "k": 1}, {"order": "triples", "n": 100, "k": 5}], "source": "benchmarks/results/e6_100null_audit.json, first entry, orders.o1/o2/o3.fwer_005, n_screens 100"},
+    {"id": "unmatched", "name": "Unmatched background (meant to fail)", "perRun": false, "builtToFail": true, "rows": [{"order": "single positions", "n": 10, "k": 10}, {"order": "pairs", "n": 10, "k": 10}], "source": "pilot/PILOT_RESULTS.md, row P1 & P2 (unmatched GC)"},
+    {"id": "matched", "name": "Pilot, same data with matched background", "perRun": false, "rows": [{"order": "single positions", "n": 20, "k": 0}, {"order": "pairs", "n": 20, "k": 0}], "source": "pilot/PILOT_RESULTS.md, row P1 & P2 (matched GC-selected)"}
+  ],
+  "model_gates": {
+    "source_note": "Pass rule for the 20-run gates: at most 3 of 20 (A3_GERMLINE_RESULTS.md section 1 column heading).",
+    "passMax": 3,
+    "rows": [
+      {"gate": "Germline audit, miscalibrated: C>T, Baymer 9-mer", "n": 20, "o1": 0, "o2": 0, "source": "benchmarks/results/a3_germline/A3_GERMLINE_RESULTS.md section 1"},
+      {"gate": "Germline audit, miscalibrated: C>T, Roulette", "n": 20, "o1": 0, "o2": 1, "source": "benchmarks/results/a3_germline/A3_GERMLINE_RESULTS.md section 1"},
+      {"gate": "Germline audit, miscalibrated: A>G, Baymer 9-mer", "n": 20, "o1": 0, "o2": 1, "source": "benchmarks/results/a3_germline/A3_GERMLINE_RESULTS.md section 1"},
+      {"gate": "Germline audit, miscalibrated: A>G, Roulette", "n": 20, "o1": 1, "o2": 1, "source": "benchmarks/results/a3_germline/A3_GERMLINE_RESULTS.md section 1"},
+      {"gate": "Splicing audit, miscalibrated, hard 5' sites, SpliceAI", "n": 20, "o1": 0, "o2": 0, "source": "benchmarks/results/b2_spliceai/B2_SPLICEAI_RESULTS.md section 2"},
+      {"gate": "Splicing audit, miscalibrated, hard 3' sites, SpliceAI", "n": 20, "o1": 1, "o2": 1, "source": "benchmarks/results/b2_spliceai/B2_SPLICEAI_RESULTS.md section 2"},
+      {"gate": "Refit gate (model refitted inside each null run), SBS17b", "n": 20, "o1": 5, "o2": 0, "refit": true, "source": "docs/interim_audit.md, steer 17"}
+    ]
+  },
+  "sbs2": {
+    "source": "benchmarks/results/p5_pcawg/discovery/SBS2.summary.json (n_fg, n_bg, n_strata, n_permutable_strata, n_perm, gpd_o1/o2/o3, sig_005_o2) and SBS2.order2.tsv (off1, off2, g2, p_emp, p_adj, excluded)",
+    "n_fg": 52501, "n_bg": 157503, "n_strata": 142, "n_permutable_strata": 142, "n_perm": 2000,
+    "n_pairs_tested": 378, "n_pairs_total": 435, "sig_005_o2": 13,
+    "median_g2": 9.504, "p90_g2": 20.1,
+    "gpd": {
+      "o1": {"shapes": 28, "label": "Single positions", "n_exc": 250, "threshold": 12.878133, "sigma": 2.174931, "xi": 0.0, "ad_pass": true},
+      "o2": {"shapes": 378, "label": "Pairs", "n_exc": 250, "threshold": 30.708718, "sigma": 2.319363, "xi": 0.0, "ad_pass": true},
+      "o3": {"shapes": 3276, "shapesNote": "up to 3,276", "label": "Triples", "n_exc": 250, "threshold": 65.935072, "sigma": 3.008012, "xi": 0.0, "ad_pass": true}
+    },
+    "hits_o2": [
+      {"off1": -4, "off2": 2, "g2": 780.71521136, "p_emp": 4.99750125e-4, "p_adj": 4.57322366e-142},
+      {"off1": -5, "off2": 2, "g2": 157.87301928, "p_emp": 4.99750125e-4, "p_adj": 1.93080544e-25},
+      {"off1": 3, "off2": 4, "g2": 152.55815711, "p_emp": 4.99750125e-4, "p_adj": 1.90955460e-24},
+      {"off1": 2, "off2": 3, "g2": 135.86332257, "p_emp": 4.99750125e-4, "p_adj": 2.55267015e-21},
+      {"off1": -3, "off2": -2, "g2": 133.44137847, "p_emp": 4.99750125e-4, "p_adj": 7.25265774e-21},
+      {"off1": -5, "off2": 3, "g2": 120.44630733, "p_emp": 4.99750125e-4, "p_adj": 1.96693093e-18},
+      {"off1": -3, "off2": 2, "g2": 113.67797515, "p_emp": 4.99750125e-4, "p_adj": 3.64033212e-17},
+      {"off1": -4, "off2": 3, "g2": 74.28410705, "p_emp": 4.99750125e-4, "p_adj": 8.66036653e-10},
+      {"off1": 4, "off2": 5, "g2": 59.63060039, "p_emp": 4.99750125e-4, "p_adj": 4.80137655e-7},
+      {"off1": -6, "off2": 4, "g2": 38.41617130, "p_emp": 4.49775112e-3, "p_adj": 4.50516024e-3},
+      {"off1": -5, "off2": -4, "g2": 38.07499018, "p_emp": 5.49725137e-3, "p_adj": 5.49725137e-3},
+      {"off1": -4, "off2": -3, "g2": 34.98830427, "p_emp": 1.99900050e-2, "p_adj": 1.99900050e-2},
+      {"off1": -3, "off2": 11, "g2": 33.11119725, "p_emp": 4.89755122e-2, "p_adj": 4.89755122e-2}
+    ]
+  },
+  "dd_repair": {
+    "source": "Before: docs/interim_audit.md steer 1 table. After: benchmarks/results/p5_pcawg/audit_followups/stratified_dd/validation/<contrast>.summary.json, keys perm_max_o2_q80 and perm_max_o2_q95. Values are percentiles of the shuffle maxima for pairs.",
+    "cleanBar": 31,
+    "rows": [
+      {"contrast": "SBS17a vs SBS3_T", "before": 551, "after": 29.31, "after95": 33.15},
+      {"contrast": "SBS7a vs SBS5_C", "before": 358, "after": 29.25, "after95": 32.59},
+      {"contrast": "SBS17b vs SBS3_T", "before": 324, "after": 29.40, "after95": 32.97},
+      {"contrast": "SBS2 vs SBS5_C", "before": 124, "after": 29.04, "after95": 32.99},
+      {"contrast": "SBS1 vs SBS5_C", "before": 112, "after": 29.18, "after95": 33.14},
+      {"contrast": "SBS2 vs SBS13", "before": 29, "after": 29.11, "after95": 32.58}
+    ]
+  }
+}

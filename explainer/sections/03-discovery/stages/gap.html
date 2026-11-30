@@ -1,0 +1,5 @@
+<p>Now there are two tables for the shape: observed and expected. Cell by cell, the observed count is above or below the expected one. G² rolls all 32 gaps (16 cells, two groups) into one number. Each cell's gap is turned into a non-negative piece, and the pieces are added up.</p>
+<p>Why not just add up the differences? Because the same difference means more when the expected count is small: missing by 8 out of 12 is a big surprise, missing by 8 out of 120 is ordinary scatter. So each piece compares the observed count with the expected one as a ratio, not only as a difference.</p>
+<p>Two things to hold on to. A G² near zero means the simpler pieces already explain the table. And G² grows with the number of windows even when the pattern stays the same: ten times the windows, with the same proportions, gives ten times the G². So it tells you how sure to be, not how strong the effect is.</p>
+<div class="d3-mount"></div>
+<div class="d3-symbols"></div>
