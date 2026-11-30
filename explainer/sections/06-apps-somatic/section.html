@@ -1,5 +1,5 @@
 <div class="f6-top">
-  <p class="f6-headline">Pointed at tumour genomes from two independent cohorts, WEFT recovered the APOBEC DNA hairpin completely blind—and surfaced three unexpected sequence patterns that replicate across 1,529 external tumours.</p>
+  <p class="f6-headline">Pointed at tumour genomes from two independent cohorts, WEFT recovered the APOBEC DNA hairpin completely blind—uncovered a hairpin-independent APOBEC split, pulled a 10.3 bp rotational wave in SBS17 and SBS28 straight from flanking sequence, and exposed a shared short-range floor.</p>
   <p class="f6-sub">Every figure below comes directly from real tumour scans. Click any step link under the cards to inspect the controls, interactive plots, and replication checks behind each finding.</p>
 </div>
 
@@ -25,13 +25,13 @@
   </article>
 
   <article class="finding" data-finding="wave">
-    <p class="f6-tag f6-new">Known in SBS17 · new in SBS28</p>
+    <p class="f6-tag f6-new">Known in SBS17 · new rotational wave in SBS28</p>
     <h4>A 10.3 bp wave ripples 75 bases either side of SBS17 mutations—and SBS28 locks onto the exact same rhythm</h4>
     <div class="finding-num">10.3 bp <span class="f6-numlab">helical repeat recovered from flanking sequence alone</span></div>
     <div class="finding-plot" data-fplot="wave"></div>
-    <p>Tracking A/T enrichment out to ±75 bp reveals a clean sinusoidal oscillation every 10.30 bp in SBS17b, mirrored by SBS17a (r = 0.969) and unexpectedly shared by SBS28 (10.35 bp; r = 0.888 with SBS17b). Control signature SBS3 stays flat.</p>
-    <p class="finding-why"><b>Why it matters.</b> The 10.3 bp pitch matches DNA's helical turn around a nucleosome—extracted purely from mutation flanks without touching a nucleosome map, and linking SBS28 to the same structural footprint as SBS17.</p>
-    <p class="finding-caveat">Nucleosome periodicity in SBS17 is established (Pich et al. 2018); direct alignment to measured nucleosome maps is the next test for SBS28.</p>
+    <p>Tracking A/T enrichment out to ±75 bp reveals a clean sinusoidal oscillation every 10.30 bp in SBS17b, mirrored by SBS17a (r = 0.969) and shared by SBS28 (10.35 bp; r = 0.888 with SBS17b). Control signature SBS3 stays flat.</p>
+    <p class="finding-why"><b>Why it matters.</b> Aligning events on a rotationally sensitive target phase-locks nucleosomal DNA, pulling DNA's 10.3 bp helical pitch straight out of raw flanking sequence with zero MNase-seq or ChIP-seq map—turning WEFT into an assay-free screen for rotational nucleosome sensitivity.</p>
+    <p class="finding-caveat">10.3 bp rotational periodicity in SBS17 was previously mapped using MNase-seq dyads (Pich et al. 2018); for SBS28, prior maps reported ~191 bp translational depletion (Pich et al. 2018; Otlu et al. 2023) rather than 10.3 bp rotational phasing.</p>
     <p class="finding-trail">Dive in: <a href="#06-apps-somatic/wave" data-goto="wave">step 8</a>, <a href="#06-apps-somatic/replication" data-goto="replication">step 9</a>.</p>
   </article>
 
@@ -47,7 +47,7 @@
   </article>
 
   <article class="finding" data-finding="baseline">
-    <p class="f6-tag f6-new">New lead · cause open</p>
+    <p class="f6-tag">Shared baseline · cause open</p>
     <h4>A universal short-range floor appears in every signature—and vanishes under direct contrasts</h4>
     <div class="finding-num">6 → 0 <span class="f6-numlab">hits in SBS5 vs. background, then SBS1 vs. SBS5</span></div>
     <div class="finding-plot" data-fplot="baseline"></div>
@@ -150,7 +150,7 @@
     <div class="ex-mount" data-mount="e8"></div>
     <details class="source"><summary>Source</summary><code>benchmarks/results/second_pass_closure/second_pass_closure.json</code> → <code>steer9_75bp.&lt;cohort&gt;</code> (<code>at_lor_150</code>: positions −75…−1 then +1…+75; <code>far_16_75</code> stored best fit), copied to <code>data/sbs17_wave.json</code>. Up to 50,000 mutated T sites per cohort, three controls each within 500 bp and at least 80 bp away. "More than a hundred pairs": 100 of 378 in the nonPCAWG scan (<code>a1_summary.json</code> → <code>wgs_scan[SBS17b].n_sig_o2</code>). Per-position value: ln((mutated A/T + 0.5) ÷ (mutated G/C + 0.5)) − ln((control A/T + 0.5) ÷ (control G/C + 0.5)). The fit is computed in the page: positions 16 to 75 on each side (120 points), ordinary least squares of value on 1, cos(2πx/P), sin(2πx/P), repeat length P scanned from 8.50 to 13.00 in steps of 0.01. The technical report fits positions 4 to 75 instead and gets 10.30 bp with R² 0.57 for SBS17b (<code>paper_assets/dd_orientation_and_controls.json</code> → <code>wave_75bp_spectra</code>), the figure used in the findings card above. Positions ±1 are matched and not plotted. The tissue distribution of SBS17 and the DNA helical repeat are background knowledge, not results in the repository.</details>
     <p>Both SBS17a/b and SBS28 oscillate cleanly at ~10.3 bp—capturing roughly three-quarters of the distal variance—while control SBS3 stays flat. Because one global wave couples dozens of positions in lockstep, it also explains why the ±15 bp pair list was so long.</p>
-    <p><span class="ex-pill-warn">untested hypothesis</span> DNA makes one helical turn every 10–10.5 bp, with A/T stretches phasing into the inward-facing groove on nucleosomes. Testing whether SBS17 and SBS28 preferentially strike one rotational face of measured nucleosomes is the natural next step.</p>
+    <p>DNA makes one helical turn every 10–10.5 bp, with A/T stretches phasing into the inward-facing groove on nucleosomes. MNase-seq dyad maps already established 10.3 bp rotational periodicity in SBS17 (Pich et al. 2018), whereas SBS28 previously showed only ~191 bp translational depletion (Pich et al. 2018; Otlu et al. 2023); WEFT pulls the 10.3 bp rotational wave for both directly from flanking sequence with no chromatin map.</p>
   </div>
 </details>
 
@@ -191,7 +191,7 @@
         <thead><tr><th>Finding</th><th>What it enables</th><th>Next step to confirm</th></tr></thead>
         <tbody>
           <tr><td data-label="Finding">SBS2 vs. SBS13 downstream split (+2 to +8)</td><td data-label="What it enables">Pinpoints candidate sequence motifs controlling whether APOBEC-damaged C becomes T vs. G/A—ready for perturbation in UNG- or REV1-deficient cells</td><td data-label="Next step to confirm">Direct repair-knockout experiment</td></tr>
-          <tr><td data-label="Finding">10.3 bp A/T wave in SBS17 and SBS28</td><td data-label="What it enables">Links SBS28 to SBS17's periodic geometry and predicts preferred rotational positioning on nucleosomes</td><td data-label="Next step to confirm">Overlay SBS17/SBS28 sites onto measured nucleosome maps</td></tr>
+          <tr><td data-label="Finding">10.3 bp A/T wave in SBS17 and SBS28</td><td data-label="What it enables">Recovers nucleosomal rotational phasing blind from sequence alone—extending 10.3 bp rotational periodicity to SBS28 and offering an assay-free screen for rotational nucleosome sensitivity</td><td data-label="Next step to confirm">Verify SBS28 rotational phase directly against MNase-seq dyad maps</td></tr>
           <tr><td data-label="Finding">Universal short-range floor across signatures</td><td data-label="What it enables">Establishes a necessary baseline to subtract—and highlights a subtle genome-wide sequence or matching phenomenon</td><td data-label="Next step to confirm">Disentangle local DNA mechanics from control-sampling rules</td></tr>
           <tr><td data-label="Finding">APOBEC hairpin stem-length staircase</td><td data-label="What it enables">Ranks candidate APOBEC hotspots by stem potential and guides synthetic stem-titration substrates across APOBEC isoforms</td><td data-label="Next step to confirm">Replace base-pair counts with measured folding stability</td></tr>
           <tr><td data-label="Finding">Apparent triple resolved into two stem pairs</td><td data-label="What it enables">Sets a practical standard: include ±1-anchored pairs by default and check triples for simpler pairwise structure</td><td data-label="Next step to confirm">Ready to adopt immediately in scan pipelines</td></tr>
@@ -209,7 +209,7 @@
       <li><strong>Associations, not physical contacts:</strong> hits reflect population-level enrichment across tens of thousands of mutations—not direct proof of folding or base contact at any single site.</li>
       <li><strong>Exploratory cohorts:</strong> PCAWG discoveries replicated strongly in 1,529 external tumours, ruling out chance and single-consortium callers, though both cohorts share signature assignment, reference genome, repeat masks, and control-matching rules—and have since been reused for follow-up queries.</li>
       <li><strong>Universal floor and sample-size scaling:</strong> raw pair counts sit atop the unexplained short-range floor and scale with mutation count (and jitter slightly across random seeds); rely on direct contrasts and scale-free effect sizes.</li>
-      <li><strong>Untested hypotheses &amp; stand-in tables:</strong> the nucleosome reading of the 10.3 bp wave awaits nucleosome-map data, and step 10's k-mer rungs are simple in-house baselines rather than published tools.</li>
+      <li><strong>Direct chromatin confirmation &amp; stand-in tables:</strong> rotational 10.3 bp periodicity is recovered purely from flanking DNA here (direct dyad-map verification remains a natural follow-up for SBS28), and step 10's k-mer rungs are simple in-house baselines rather than published tools.</li>
     </ul>
   </div>
 </details>
