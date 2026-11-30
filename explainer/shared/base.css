@@ -118,3 +118,11 @@ details.step .step-body { padding: 4px 14px 14px; min-width: 0; }
 .results-group { background: var(--results-bg); border: 1px solid var(--results-line); border-radius: calc(var(--radius) + 6px); margin: 16px -10px; padding: 8px 10px 2px; }
 .results-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--results-ink); padding: 2px 8px 0; }
 .results-group details.sec { margin: 8px 0; }
+
+/* ===== The "Alternative Stream" tutorial box ===== */
+:root { --stream-bg: #e1f1f2; --stream-line: #a8d4d8; --stream-ink: #0c656e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --stream-bg: #18292c; --stream-line: #2d555b; --stream-ink: #6bd3dc; } }
+:root[data-theme="dark"] { --stream-bg: #18292c; --stream-line: #2d555b; --stream-ink: #6bd3dc; }
+.stream-group { background: var(--stream-bg); border: 1px solid var(--stream-line); border-radius: calc(var(--radius) + 6px); margin: 16px -10px; padding: 8px 10px 2px; }
+.stream-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--stream-ink); padding: 2px 8px 0; }
+.stream-group details.sec { margin: 8px 0; }

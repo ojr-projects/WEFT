@@ -16,7 +16,7 @@
       <figcaption>46,113 APOBEC tumour mutations (Fig. 1h of the technical report). Each arc links two positions whose bases act together beyond what either position explains alone; taller arcs are stronger. Without any folding model, the stem of a DNA hairpin snaps into focus. Grey arcs below show the faint background baseline seen in clock-like mutations (SBS5).</figcaption>
     </figure>
     <p class="hero-lede">DNA motifs rarely work one letter at a time—yet existing tools force a trade-off between reach, interpretability, and statistical control. <strong>WEFT</strong> breaks that trade-off: it tests every pair or triple of positions across a wide window, gaps allowed, and delivers a single calibrated false-alarm rate across the whole scan. The hairpin map above took half a second—378 pairs across 30 bases, calibrated against 1,000 shuffles, straight from raw mutation counts. Covering just a quarter of that window with a contiguous 9-mer table requires 65,536 cells; WEFT needs 16 per pair, and across 402 pure-noise screens held its false-alarm rate at ≤5%. Point the same engine at a published predictor's residuals, and it pinpoints what the model missed—and exactly how big a miss the test had power to catch.</p>
-    <p>Explore the six interactive chapters below. Where a figure offers numbered Demonstration tabs, switch between them to see the same idea from another angle.</p>
+    <p>Explore the seven interactive chapters below—including a hands-on chromatin tutorial at the bottom. Where a figure offers numbered Demonstration tabs, switch between them to see the same idea from another angle.</p>
     <nav class="hero-links" aria-label="Reports and code">
       <a href="reports/weft_technical_report.pdf">Technical report (PDF)</a>
       <a href="reports/weft_process_report.pdf">Development report (PDF)</a>
@@ -43,11 +43,14 @@ const SECTIONS = [
   { id: '05-audit',        title: "Auditing any model's blind spots",           sub: 'Residuals, prediction bands, statistical power, and fitting noise' },
   { id: '06-apps-somatic', title: 'Mutational processes in tumours',            sub: 'APOBEC hairpins, a new SBS2 vs. SBS13 split, a 10.3 bp wave, and sparse models' },
   { id: '07-apps-models',  title: 'Auditing published models',                  sub: 'Baymer, Roulette, MaxEntScan, and SpliceAI put under the microscope' },
+  { id: '08-nucleosome-screen', title: 'Tutorial: Screening for nucleosome periodicity without a chromatin map', sub: 'Using aligned DNA sequence alone to recover 10.3 bp rotational phasing—benchmarked against MNase-seq dyads, signatures, TSSs, and CTCF' },
 ];
 
 const host = document.getElementById('sections');
 const RESULTS = new Set(['06-apps-somatic', '07-apps-models']);
+const STREAMS = new Set(['08-nucleosome-screen']);
 let resultsBox = null;
+let streamBox = null;
 const loaded = new Map();
 
 async function load(sec, body) {
@@ -85,6 +88,10 @@ SECTIONS.forEach((sec, i) => {
     // The two applications sections sit together in a tinted "Results" box
     if (!resultsBox) { resultsBox = kit.el('section', { class: 'results-group', 'aria-label': 'Results' }, kit.el('div', { class: 'results-label' }, 'Results')); host.append(resultsBox); }
     resultsBox.append(det);
+  } else if (STREAMS.has(sec.id)) {
+    // Alternative stream tutorial sits in its own teal-tinted box below Results
+    if (!streamBox) { streamBox = kit.el('section', { class: 'stream-group', 'aria-label': 'Alternative stream' }, kit.el('div', { class: 'stream-label' }, 'Alternative stream · Chromatin & Periodicity')); host.append(streamBox); }
+    streamBox.append(det);
   } else host.append(det);
 });
 

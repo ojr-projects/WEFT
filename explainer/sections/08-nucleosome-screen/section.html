@@ -1,0 +1,138 @@
+<div class="n8-top">
+  <p class="n8-eyebrow">Alternative stream · Assay-free chromatin &amp; periodicity screening</p>
+  <p class="n8-headline">You don't always need an MNase-seq or ChIP-seq map to tell whether a genomic process feels nucleosomes—if it prefers one rotational face of DNA, WEFT pulls the 10.3 bp wave straight from flanking sequence.</p>
+  <p class="n8-sub">Every curve below comes from real human genomic data: pooled 147-bp MNase-seq nucleosome dyads (Gaffney et al. 2012), nine independent non-PCAWG tumour signatures, RefSeq transcription start sites, and ENCODE CTCF peaks.</p>
+</div>
+
+<div class="findings n8-findings">
+  <article class="finding wide" data-finding="compass">
+    <p class="n8-tag n8-teal">Head-to-head against real MNase-seq dyads</p>
+    <h4>One rotational phase compass separates minor-in from minor-out processes—with zero chromatin map</h4>
+    <p>When DNA wraps around a histone octamer, A/T bases prefer the inward-facing minor groove every 10.3 bp while G/C bases prefer the outward-facing groove. Aligning thousands of events that favour one face phase-locks those nucleosomes together. Click any dot on the compass—or any pill below—to overlay its blind flanking-sequence wave directly onto measured human MNase-seq dyads.</p>
+    <div class="n8-compass-grid">
+      <div class="n8-compass-col">
+        <div class="finding-plot" data-nplot="compass"></div>
+        <p class="n8-readout" data-nread="compass" aria-live="polite">Click or hover a dot on the compass to inspect its 10.3 bp wave and phase.</p>
+      </div>
+      <div class="n8-wave-col">
+        <div class="n8-controls" data-nctrl="overlay"></div>
+        <div class="finding-plot" data-nplot="overlay"></div>
+        <p class="n8-readout" data-nread="overlay" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="finding-why"><b>Why it matters.</b> Measured human MNase-seq dyads sit at exactly <b>180.0°</b> (minor-out at 0 bp, A/T peak at −5.15 bp). Completely blind, UV melanoma (<b>SBS7a, 175.8°</b>) and tobacco smoking (<b>SBS4, 191.2°</b>) land right on top of the dyad minor-out pole—while oxidative <b>SBS18 (351.1°)</b>, <b>SBS17a/b (313°–317°)</b>, and our new rotational signal in <b>SBS28 (321.9°)</b> cluster on the opposite minor-in hemisphere.</p>
+    <p class="finding-caveat">Angle shows the A/T peak phase at 10.30 bp (0° = A/T peak at anchor / minor-in; 180° = A/T trough at anchor / minor-out). Radius shows sinusoid R² at 10.30 bp across distal offsets (±16 to ±75 bp for somatic cohorts; interior ±15 to ±62 bp detrended for MNase-seq dyads).</p>
+    <p class="finding-trail">Walk through the tutorial: <a href="#08-nucleosome-screen/physics" data-ngoto="physics">step 1</a> (phase-locking), <a href="#08-nucleosome-screen/dyads" data-ngoto="dyads">step 2</a> (MNase ground truth), <a href="#08-nucleosome-screen/signatures" data-ngoto="signatures">step 3</a> (9 signatures).</p>
+  </article>
+
+  <article class="finding" data-finding="benchmark">
+    <p class="n8-tag n8-teal">Validated blind</p>
+    <h4>6 of 6 well-studied signatures match their published MNase-seq rotational phase—plus a new wave in SBS28</h4>
+    <div class="finding-num">6 / 6 <span class="n8-numlab">classic signatures matched on rotational face without touching a chromatin map</span></div>
+    <div class="finding-plot" data-nplot="bars"></div>
+    <p>Pich et al. (2018) classified COSMIC signatures into minor-in (+1) and minor-out (−1) by mapping mutations onto MNase-seq nucleosome dyads. Running WEFT blind on raw hg19 flanking DNA reproduces every tested call—and uncovers 10.35 bp rotational periodicity in SBS28, where prior chromatin maps had reported only ~191 bp translational depletion.</p>
+    <p class="finding-why"><b>Why it matters.</b> Rare tumour types, primary biopsies, non-model organisms, and novel mutational signatures rarely have matched tissue MNase-seq maps—yet you always have coordinates and a reference genome.</p>
+    <p class="finding-caveat">SBS2 (APOBEC hairpin), SBS5, and SBS3 all stay near zero at 10.3 bp (R² ≤ 0.03), showing that strong local motifs do not create false rotational waves.</p>
+    <p class="finding-trail">Dive in: <a href="#08-nucleosome-screen/signatures" data-ngoto="signatures">step 3</a> (full signature explorer).</p>
+  </article>
+
+  <article class="finding" data-finding="boundary">
+    <p class="n8-tag">Honest physical boundary</p>
+    <h4>Why TSSs and CTCF sites still need ChIP-seq or MNase-seq: translational phasing isn't rotational locking</h4>
+    <div class="finding-num">±5 bp <span class="n8-numlab">half-turn jitter erases a 10.3 bp wave—even under a well-positioned nucleosome</span></div>
+    <div class="finding-plot" data-nplot="boundary"></div>
+    <p>Chromatin biologists routinely align ChIP-seq or MNase-seq reads around transcription start sites (TSSs) or CTCF barriers to map phased +1, +2, +3 nucleosome arrays (~190 bp spacing). We ran WEFT's sequence-only screen on 21,559 human RefSeq TSSs and 1,789 ENCODE CTCF sites: both flatten out at 10.3 bp (R² = 0.08 and 0.003).</p>
+    <p class="finding-why"><b>Why it matters.</b> This draws the exact boundary of the method. Because the +1 nucleosome jitters by ±10–20 bp from gene to gene, different promoters sit at random rotational angles and cancel out. WEFT detects <i>rotational phase-locking</i> (1–2 bp anchor precision), not locus-by-locus translational occupancy.</p>
+    <p class="finding-caveat">If your anchor varies by more than ~3 bp relative to the histone octamer, you still need MNase-seq or ChIP-seq to map nucleosome positions.</p>
+    <p class="finding-trail">Dive in: <a href="#08-nucleosome-screen/physics" data-ngoto="physics">step 1</a> (jitter simulator), <a href="#08-nucleosome-screen/landmarks" data-ngoto="landmarks">step 4</a> (TSS &amp; CTCF data).</p>
+  </article>
+</div>
+
+<h3 class="steps-head">Step-by-step tutorial: screening aligned sites for rotational nucleosome sensitivity</h3>
+<div class="steps-tools">
+  <button type="button" class="kit-btn" data-nsteps="open">Open all steps</button>
+  <button type="button" class="kit-btn" data-nsteps="close">Close all steps</button>
+</div>
+
+<details class="step" data-nstep="physics">
+  <summary><span class="step-num">1</span><span class="step-ttl">How phase-locking works—and how much anchor jitter breaks it</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>In bulk human reference DNA, the 10.3 bp nucleosomal A/T rhythm is nearly invisible because nucleosomes sit at arbitrary offsets relative to arbitrary coordinates. When a biological event strikes preferentially on one rotational face of DNA (minor groove facing inward toward histones, or outward into solution), aligning thousands of events on position 0 locks every wrapped DNA helix into the same rotational phase.</p>
+    <p>Drag the <b>anchor jitter</b> slider below to watch what happens as alignment precision degrades from 0 bp (exact rotational lock) to ±5 bp (half a helical turn, like gene-to-gene TSS spacing).</p>
+    <div class="n8-mount" data-nmount="jitter"></div>
+    <p class="kit-caption">Rule of thumb: rotational amplitude decays as exp(−2π²σ² / 10.3²). At σ = 1 bp, 83% of the wave survives; at σ = 2 bp, 48% survives; by σ = 4 bp, less than 5% remains.</p>
+  </div>
+</details>
+
+<details class="step" data-nstep="dyads">
+  <summary><span class="step-num">2</span><span class="step-ttl">Ground truth: what real MNase-seq nucleosome dyads look like in DNA sequence</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>Before trusting blind sequence scans, we ran the exact same ±75 bp matched-control A/T log-odds calculation on a gold-standard experimental chromatin map: 84,758 pooled 147-bp human lymphoblastoid MNase-seq fragment midpoints on chromosome 10 from <b>Gaffney et al. (2012, GSE36979)</b>—the same human nucleosome dataset used by Pich et al. (2018) and Brown et al. (2018).</p>
+    <p>Toggle between the <b>raw profile</b> and the <b>core-detrended interior (±15 to ±62 bp)</b> below. Notice two real experimental signatures: a huge enzymatic MNase A/T cleavage spike at ±73 bp (the two cut ends of every 147-bp fragment), sitting atop the textbook 10.20 bp nucleosomal oscillation whose A/T peaks sit at ±5.15, ±15.45, ±25.75 bp—exactly 180.0° out of phase with the G/C-rich minor-out dyad center.</p>
+    <div class="n8-mount" data-nmount="dyads"></div>
+    <details class="source"><summary>Source</summary><code>GSE36979_mnase_mids_combined_147.wig.gz</code> (Gaffney et al. 2012, hg18 chr10, 84,758 fragment-weighted midpoints vs. 3 local controls within ±500 bp excluding ±80 bp), processed by <code>benchmarks/rotational_nucleosome_screen.py</code> → <code>data/nucleosome_screen.json</code> (entry <code>MNase_dyads</code>).</details>
+  </div>
+</details>
+
+<details class="step" data-nstep="signatures">
+  <summary><span class="step-num">3</span><span class="step-ttl">Benchmark: 9 tumour signatures tested blind against Pich et al. (2018)</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>Next, we threw away the MNase-seq map completely and scanned nine independent non-PCAWG whole-genome signatures (1,529 tumours, hg19) using only mutation coordinates and local trinucleotide-matched controls within ±500 bp. Pick any signature below to inspect its raw ±75 bp A/T profile, its 8–14 bp periodogram, and how its blind rotational phase compares to published MNase-seq results.</p>
+    <div class="n8-mount" data-nmount="sigs"></div>
+    <details class="source"><summary>Source</summary>Non-PCAWG WGS cohorts (<code>data/nonpcawg/WGS_Other.20180413.simple.gz</code>, posterior P ≥ 0.70, up to 50,000 loci per signature on <code>hg19.fa.gz</code>, 3 local trinucleotide-matched controls at ±80..±500 bp). Literature reference phases: Pich et al. (2018) <i>Cell</i> 175:1074–1087 Fig. 4A &amp; Fig. S3C; Otlu et al. (2023) <i>Cell Reports</i> 42:112930 Fig. 6.</details>
+  </div>
+</details>
+
+<details class="step" data-nstep="landmarks">
+  <summary><span class="step-num">4</span><span class="step-ttl">Classic chromatin landmarks (TSS &amp; CTCF)—and where this stream shines next</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>What happens if you point the exact same sequence-only screen at classic chromatin-biology anchors where ChIP-seq and MNase-seq show famous phased nucleosome arrays? We tested <b>21,559 strand-oriented human RefSeq TSSs</b> (centered at +115 bp, inside the +1 nucleosome) and <b>1,789 oriented ENCODE GM12878 CTCF motif centers</b> (centered at +130 bp, inside the flanking nucleosome).</p>
+    <div class="n8-mount" data-nmount="landmarks"></div>
+    <p>Both show weak or absent 10.3 bp rotational signal (R² = 0.084 for TSS, 0.003 for CTCF)—confirming the physics from Step 1. That clarifies exactly which biological questions fit WEFT's assay-free rotational screen versus traditional MNase-seq/ChIP-seq:</p>
+    <div class="n8-tablewrap">
+      <table class="n8-table">
+        <thead><tr><th>Aligned event stream</th><th>Expected precision</th><th>Good fit for assay-free WEFT screen?</th><th>What a 10.3 bp hit tells you</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Event stream">Somatic mutational signatures (WGS)</td><td data-label="Precision">1 bp (mutated base)</td><td data-label="Fit"><span class="n8-pill-yes">Yes · proven</span></td><td data-label="Insight">Whether damage or repair prefers minor-in (0°) vs. minor-out (180°) nucleosomal DNA—even in rare tumours without chromatin maps</td></tr>
+          <tr><td data-label="Event stream">Retroviral / transposon insertions (HIV, Sleeping Beauty, Tn5)</td><td data-label="Precision">1 bp (integration site)</td><td data-label="Fit"><span class="n8-pill-yes">Yes · strong candidate</span></td><td data-label="Insight">Integrases like HIV-1 famously target outward-facing major/minor grooves on nucleosomes; WEFT screens rotational bias from insertion coordinates alone</td></tr>
+          <tr><td data-label="Event stream">CRISPR/Cas9, base-editor &amp; nuclease cut maps (GUIDE-seq, BLISS, END-seq)</td><td data-label="Precision">1 bp (cleavage site)</td><td data-label="Fit"><span class="n8-pill-yes">Yes · strong candidate</span></td><td data-label="Insight">Detects rotational accessibility bias on nucleosome-wrapped targets without paired MNase-seq in every cell line</td></tr>
+          <tr><td data-label="Event stream">Single-base DNA damage maps (CPD-seq, XR-seq, 8-oxoG-seq)</td><td data-label="Precision">1 bp (lesion site)</td><td data-label="Fit"><span class="n8-pill-yes">Yes · strong candidate</span></td><td data-label="Insight">Checks minor-in vs. minor-out lesion formation and repair polarity in any species with a reference genome</td></tr>
+          <tr><td data-label="Event stream">TSSs, enhancers &amp; CTCF barriers</td><td data-label="Precision">±10–20 bp nucleosome jitter</td><td data-label="Fit"><span class="n8-pill-no">No · use MNase/ChIP</span></td><td data-label="Insight">Translational ~190 bp arrays smear out rotational phase; sequence-only scans cannot replace locus-specific ChIP/MNase occupancy maps</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="source"><summary>Source</summary>UCSC hg19 <code>refGene.txt.gz</code> (21,559 unique strand-oriented TSSs centered at +115 bp, quadratic-detrended for promoter GC gradient) and ENCODE GM12878 CTCF peaks (<code>wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.gz</code>, 1,789 high-scoring oriented JASPAR MA0139.1 motif centers shifted +130 bp).</details>
+  </div>
+</details>
+
+<details class="step" data-nstep="recipe">
+  <summary><span class="step-num">5</span><span class="step-ttl">Run it yourself: 3-step command recipe &amp; interpretation checklist</span><span class="step-chev">▶</span></summary>
+  <div class="step-body">
+    <p>To screen any set of single-base genomic coordinates (mutations, cleavage sites, integration sites, or motif centers) for rotational nucleosome sensitivity using only a reference FASTA:</p>
+    <ol class="n8-recipe">
+      <li>
+        <strong>Fast ±15 bp pairwise triage with <code>weft discrete</code> (takes &lt; 1 second).</strong>
+        Extract ±15 bp windows around your anchor and 3 local matched controls within ±500 bp (excluding ±32 bp). A compact local motif (like APOBEC hairpins) lights up a tight cluster of pairs; a rotational nucleosome wave lights up a window-spanning periodic lattice across the entire ruler.
+        <pre class="n8-code"><code>./rust/target/release/weft discrete \
+  -i my_events_pm15.tsv.gz -o results/triage \
+  --max-order 2 --n-perm 1000 --matched-offsets -1,1</code></pre>
+      </li>
+      <li>
+        <strong>Extend to ±75 bp and compute matched A/T log-odds + 8–14 bp periodogram.</strong>
+        Extract ±75 bp windows around each event and 3 local matched controls at ±80 to ±500 bp (matching central trinucleotide and excluding overlap), compute per-offset <code>ln((fg_AT/fg_GC) / (bg_AT/bg_GC))</code>, and fit an OLS sinusoid across <code>|offset| ∈ [16, 75]</code>.
+        <pre class="n8-code"><code># Inspect the built-in 12-dataset reference benchmark &amp; helper
+python3 benchmarks/rotational_nucleosome_screen.py</code></pre>
+      </li>
+      <li>
+        <strong>Read the periodogram &amp; phase compass with five quick guardrails:</strong>
+        <ul>
+          <li><b>Distal window check (<code>16..75 bp</code>):</b> Always confirm the 10.3 bp peak survives past ±15 bp so a short-range motif or hairpin cannot mimic a wave.</li>
+          <li><b>Match local background (±500 bp):</b> Local matching cancels megabase GC isochores and replication-timing domains automatically.</li>
+          <li><b>Detrend broad domes only when needed:</b> If your anchor sits inside a strong GC gradient (like a nucleosome core or promoter), remove a smooth low-order curve before fitting the sinusoid.</li>
+          <li><b>Check sample size:</b> Strong minor-in waves (amplitude ~0.05–0.10, like SBS17/SBS28) pop out clearly by <code>n ≈ 5,000–10,000</code> sites; subtler waves (amplitude ~0.01–0.02, like SBS18/SBS7a/SBS4) benefit from <code>n ≈ 30,000–50,000</code> sites.</li>
+          <li><b>Interpret phase relative to dyads:</b> A/T peaks near 0° indicate <i>minor-groove-in</i> preference; A/T troughs at 0° (peaks near ±5.15 bp / 180°) indicate <i>minor-groove-out</i> preference, matching the nucleosome dyad center.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</details>
