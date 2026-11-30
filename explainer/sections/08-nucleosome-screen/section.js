@@ -80,19 +80,45 @@ function fitSinusoid(offs, vals, P = 10.30, lo = 16, hi = 75) {
   return { c0, cc, cs, amp: Math.hypot(cc, cs), r2: ssTot > 1e-12 ? 1 - ssRes / ssTot : 0 };
 }
 
+let CLIP_SEQ = 0;
+
 function drawWaveSvg(offs, series, opts = {}) {
   const W = opts.w || 580, H = opts.h || 205;
   const ml = 46, mr = 14, mt = 18, mb = 28;
   const xOf = lin(-75, 75, ml, W - mr);
-  const finite = series.filter((v) => v != null && Number.isFinite(v));
-  const refFinite = (opts.ref || []).filter((v) => v != null && Number.isFinite(v));
-  let maxAbs = opts.yMax || Math.max(0.025, ...finite.map(Math.abs), ...refFinite.map(Math.abs)) * 1.15;
+  const lo = opts.fitLo ?? 16, hi = opts.fitHi ?? 75;
+  const zoomDistal = opts.zoomDistal !== false;
+
+  // Compute y-scale from distal window by default so huge +-2..5 bp motif spikes (e.g. 15x in SBS7a)
+  // don't crush the 10.3 bp distal wave into a flat line.
+  const pickRange = (arr) => {
+    const out = [];
+    for (let i = 0; i < offs.length; i++) {
+      const v = arr[i];
+      if (v == null || !Number.isFinite(v)) continue;
+      if (!zoomDistal || (Math.abs(offs[i]) >= lo && Math.abs(offs[i]) <= hi)) out.push(Math.abs(v));
+    }
+    return out;
+  };
+  const sVals = pickRange(series);
+  const rVals = opts.ref ? pickRange(opts.ref) : [];
+  let maxAbs = opts.yMax;
+  if (!maxAbs) {
+    if (opts.norm && zoomDistal) {
+      maxAbs = Math.max(2.4, Math.min(3.4, Math.max(0, ...sVals, ...rVals) * 1.12));
+    } else {
+      maxAbs = Math.max(0.015, ...sVals, ...rVals) * 1.18;
+    }
+  }
   if (!Number.isFinite(maxAbs) || maxAbs <= 0) maxAbs = 0.05;
   const yOf = lin(-maxAbs, maxAbs, H - mb, mt);
   const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, class: 'n8-svg' });
 
+  const clipId = `n8clip-${++CLIP_SEQ}`;
+  const defs = S('defs', {}, S('clipPath', { id: clipId }, S('rect', { x: ml, y: mt, width: W - ml - mr, height: H - mt - mb })));
+  svg.append(defs);
+
   // Distal window shading
-  const lo = opts.fitLo ?? 16, hi = opts.fitHi ?? 75;
   svg.append(S('rect', { x: xOf(-hi), y: mt, width: xOf(-lo) - xOf(-hi), height: H - mt - mb, fill: 'var(--surface-2)', opacity: 0.7 }));
   svg.append(S('rect', { x: xOf(lo), y: mt, width: xOf(hi) - xOf(lo), height: H - mt - mb, fill: 'var(--surface-2)', opacity: 0.7 }));
   // Zero line & anchor line
@@ -127,14 +153,17 @@ function drawWaveSvg(offs, series, opts = {}) {
     return d;
   };
 
+  const clipped = series.some((v, i) => v != null && Math.abs(offs[i]) > (opts.skipCenter ?? 1) && Math.abs(v) > maxAbs * 1.02);
+  const gPlot = S('g', { 'clip-path': `url(#${clipId})` });
+
   if (opts.ref) {
-    svg.append(S('path', {
+    gPlot.append(S('path', {
       d: pathFor(opts.ref), fill: 'none', stroke: 'var(--ink)',
       'stroke-width': 1.6, 'stroke-dasharray': '4,3', opacity: 0.65,
     }));
   }
 
-  svg.append(S('path', {
+  gPlot.append(S('path', {
     d: pathFor(series), fill: 'none', stroke: opts.color || 'var(--accent)',
     'stroke-width': 1.85, opacity: 0.92,
   }));
@@ -146,11 +175,15 @@ function drawWaveSvg(offs, series, opts = {}) {
       const y = f.c0 + f.cc * Math.cos((2 * Math.PI * x) / (opts.fitP || 10.30)) + f.cs * Math.sin((2 * Math.PI * x) / (opts.fitP || 10.30));
       d += (x === -75 ? 'M' : 'L') + `${xOf(x).toFixed(1)},${yOf(y).toFixed(1)}`;
     }
-    svg.append(S('path', { d, fill: 'none', stroke: 'var(--bad)', 'stroke-width': 1.5, opacity: 0.85 }));
+    gPlot.append(S('path', { d, fill: 'none', stroke: 'var(--bad)', 'stroke-width': 1.5, opacity: 0.85 }));
   }
+  svg.append(gPlot);
 
   if (opts.title) {
     svg.append(T(ml + 4, mt - 5, opts.title, { 'font-size': 10.5, 'font-weight': 650 }));
+  }
+  if (clipped) {
+    svg.append(T(W - mr - 2, mt + 10, 'center motif clipped to zoom wave', { 'text-anchor': 'end', 'font-size': 8.5, class: 'n8-muted' }));
   }
   return svg;
 }
@@ -212,6 +245,7 @@ function buildCompass(root) {
   const dyad = byId.MNase_dyads;
   let selectedId = 'SBS7a';
   let normalize = true;
+  let zoomDistal = true;
 
   const quickIds = ['SBS7a', 'SBS4', 'SBS17b', 'SBS28', 'SBS18', 'SBS2', 'TSS_all_plus1nuc', 'CTCF_plus1nuc'];
   const btns = {};
@@ -223,7 +257,12 @@ function buildCompass(root) {
   });
   const normCb = E('input', { type: 'checkbox', checked: true });
   normCb.addEventListener('change', () => { normalize = normCb.checked; renderOverlay(); });
-  ctrlHost.append(E('label', { class: 'n8-check' }, normCb, ' Normalise amplitude (compare phase directly)'));
+  const zoomCb = E('input', { type: 'checkbox', checked: true });
+  zoomCb.addEventListener('change', () => { zoomDistal = zoomCb.checked; renderOverlay(); });
+  ctrlHost.append(
+    E('label', { class: 'n8-check' }, normCb, ' Normalise amplitude'),
+    E('label', { class: 'n8-check' }, zoomCb, ' Zoom y-axis to distal wave'),
+  );
 
   const dots = {};
 
@@ -316,6 +355,7 @@ function buildCompass(root) {
       ref: isDyad ? null : refArr,
       color: GROUP_COLOR[e.group],
       norm: normalize,
+      zoomDistal,
       showFit: e.fit.r2_103 >= 0.12,
       fitP: 10.30,
       fitLo: isDyad ? 15 : 16,
@@ -448,7 +488,7 @@ function buildStepDyads(root) {
     const arr = showRaw ? dyad.at_lor_raw : dyad.at_lor;
     grid.append(
       drawWaveSvg(DATA.offsets, arr, {
-        w: 520, h: 210, color: 'var(--ink)', showFit: !showRaw, fitP: 10.20, fitLo: 15, fitHi: 62,
+        w: 520, h: 210, color: 'var(--ink)', zoomDistal: !showRaw, showFit: !showRaw, fitP: 10.20, fitLo: 15, fitHi: 62,
         title: showRaw ? 'Raw ±75 bp A/T log-odds (note ±73 bp MNase cleavage spikes = +2.39)' : 'Core-detrended interior ±15..±62 bp (10.20 bp wave, peak −5.15 bp)',
       }),
       drawPeriodogramSvg(dyad.fit.spec, { w: 340, h: 210, color: 'var(--ink)', title: 'MNase dyads periodogram (±15..±62 bp)' }),
@@ -474,15 +514,18 @@ function buildStepSigs(root) {
   const grid = E('div', { class: 'n8-grid2' });
   const readout = E('p', { class: 'n8-readout' });
   const btns = {};
+  let curId = 'SBS28';
+  let zoomDist = true;
 
   function show(id) {
+    curId = id;
     const e = sigs.find((s) => s.id === id) || sigs[0];
     Object.entries(btns).forEach(([k, b]) => b.setAttribute('aria-pressed', k === e.id ? 'true' : 'false'));
     clear(grid);
     grid.append(
       drawWaveSvg(DATA.offsets, e.at_lor, {
-        w: 520, h: 210, color: GROUP_COLOR[e.group], showFit: e.fit.r2_103 >= 0.12, fitP: 10.30, fitLo: 16, fitHi: 75,
-        title: `${e.name} — raw ±75 bp A/T log-odds (n = ${fmtN(e.n)})`,
+        w: 520, h: 210, color: GROUP_COLOR[e.group], zoomDistal: zoomDist, showFit: e.fit.r2_103 >= 0.12, fitP: 10.30, fitLo: 16, fitHi: 75,
+        title: `${e.name} — ±75 bp A/T log-odds (n = ${fmtN(e.n)})`,
       }),
       drawPeriodogramSvg(e.fit.spec, { w: 340, h: 210, color: GROUP_COLOR[e.group], title: `${e.short} periodogram (±16..±75 bp)` }),
     );
@@ -495,6 +538,9 @@ function buildStepSigs(root) {
     btns[e.id] = b;
     rowBtns.append(b);
   });
+  const zcb = E('input', { type: 'checkbox', checked: true });
+  zcb.addEventListener('change', () => { zoomDist = zcb.checked; show(curId); });
+  rowBtns.append(E('label', { class: 'n8-check' }, zcb, ' Zoom y-axis to distal wave'));
   host.append(rowBtns, grid, readout);
   show('SBS28');
 }
