@@ -107,3 +107,4 @@
   #sec-05-audit table.t { font-size: 0.8rem; }
   #sec-05-audit .toc ol { columns: 1; }
 }
+#sec-05-audit details.coda li { margin: 6px 0; }

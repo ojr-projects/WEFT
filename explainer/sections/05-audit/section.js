@@ -1405,6 +1405,15 @@ const REAL = { 7: real7, 8: real8, 9: real9, 10: real10, 11: real11, 12: real12 
 export function init(root, kit) {
   K = kit; E = kit.el; S = kit.svg;
   if (!root || !kit) return;
+  // Collapsed steps: "Open all / Close all", and #05-audit/ex<N> opens one step
+  const steps = [...root.querySelectorAll('details.step')];
+  root.querySelectorAll('[data-steps]').forEach((b) => b.addEventListener('click', () => { steps.forEach((d) => { d.open = b.dataset.steps === 'open'; }); }));
+  const fromHash = () => {
+    const m = location.hash.match(/^#05-audit[\/-](ex\d+|limits)$/);
+    const d = m && steps.find((x) => x.dataset.step === m[1]);
+    if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
+  };
+  addEventListener('hashchange', fromHash); fromHash();
   root.querySelectorAll('[data-ex]').forEach((host) => {
     const list = EX[host.dataset.ex]; if (!list) return;
     K.onVisible(host, () => { try { K.optionTabs(host, list.map(([render, label]) => ({ label, render }))); } catch (e) { fail(host, e); } });

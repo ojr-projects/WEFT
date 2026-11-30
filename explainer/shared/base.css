@@ -110,3 +110,11 @@ details.step[open] > summary .step-num { background: var(--accent); color: var(-
 details.step.coda .step-num { border-style: dashed; border-color: var(--muted); color: var(--muted); }
 details.step .step-body { padding: 4px 14px 14px; min-width: 0; }
 @media (max-width: 560px) { details.step .step-body { padding: 4px 8px 10px; } .findings { grid-template-columns: 1fr; } }
+
+/* ===== The "Results" box around the two applications sections ===== */
+:root { --results-bg: #e2f1e3; --results-line: #b4d8b8; --results-ink: #256b3f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --results-bg: #1c2b20; --results-line: #33523a; --results-ink: #7fd09a; } }
+:root[data-theme="dark"] { --results-bg: #1c2b20; --results-line: #33523a; --results-ink: #7fd09a; }
+.results-group { background: var(--results-bg); border: 1px solid var(--results-line); border-radius: calc(var(--radius) + 6px); margin: 16px -10px; padding: 8px 10px 2px; }
+.results-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--results-ink); padding: 2px 8px 0; }
+.results-group details.sec { margin: 8px 0; }

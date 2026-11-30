@@ -46,6 +46,8 @@ const SECTIONS = [
 ];
 
 const host = document.getElementById('sections');
+const RESULTS = new Set(['06-apps-somatic', '07-apps-models']);
+let resultsBox = null;
 const loaded = new Map();
 
 async function load(sec, body) {
@@ -79,7 +81,11 @@ SECTIONS.forEach((sec, i) => {
       kit.el('span', { class: 'chev' }, '▶')),
     body);
   det.addEventListener('toggle', () => { if (det.open) load(sec, body); });
-  host.append(det);
+  if (RESULTS.has(sec.id)) {
+    // The two applications sections sit together in a tinted "Results" box
+    if (!resultsBox) { resultsBox = kit.el('section', { class: 'results-group', 'aria-label': 'Results' }, kit.el('div', { class: 'results-label' }, 'Results')); host.append(resultsBox); }
+    resultsBox.append(det);
+  } else host.append(det);
 });
 
 document.getElementById('open-all').onclick = () => host.querySelectorAll('details').forEach((d) => { d.open = true; });
