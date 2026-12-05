@@ -122,6 +122,7 @@ Per `docs/DEV_INSIGHTS.md` §5 (Local WSL2: Ryzen 9 7900X 24T, RTX 4070 12 GB VR
    - Max **12 threads total** locally across concurrent jobs (`RAYON_NUM_THREADS=6` when running 2 tracks concurrently), keeping WSL RAM strictly below 12 GB.
    - Max **1 GPU job** at a time on the local RTX 4070; anything bigger goes to AWS.
 4. **Master Portfolio Dashboard:** Track the live `Checkpoint`, `AUDIT_DEBT` (`GREEN` / `YELLOW` / `RED` / `KILLED`), and compute target (`Local` vs. `AWS`) of all 7 repos in `adventures/PORTFOLIO_STATUS.md`.
+5. **Mandatory Continuous Push:** Every worker agent MUST run `git push origin main` **immediately after EVERY commit** (after verifying explicit-path staging, no blobs `> 50 MB`, and zero `.pem`/`.key`/`.env` secrets — wrapped in `flock` in multi-chat repos like `weft-hillclimb`). Never leave committed milestones sitting unpushed locally!
 
 ---
 
